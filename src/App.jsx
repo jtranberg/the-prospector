@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import "./App.css";
 
-import DashboardPage from "./pages/DashboardPage";
+import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
 import ProspectsPage from "./pages/ProspectsPage";
 import CookiePolicyPage from "./pages/CookiePolicyPage";
 import ContactPage from "./pages/ContactPage";
@@ -25,6 +25,8 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import ChangePasswordPage from "./pages/auth/ChangePasswordPage";
 import DeleteAccountDataPage from "./pages/auth/DeleteAccountDataPage";
+
+import WorkspaceSettingsPage from "./pages/workspace/WorkspaceSettingsPage";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
@@ -142,7 +144,15 @@ function App() {
                     <span>{user?.name || "Scout"}</span>
                     <small>{user?.role || "SCOUT"} • Secure Session</small>
                   </div>
-
+                  <Link
+                    to="/workspace-settings"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    Workspace Settings
+                  </Link>
                   <Link
                     to="/change-password"
                     onClick={() => {
@@ -225,7 +235,7 @@ function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <DashboardPage prospects={rankedProspects} />
+              <RoleDashboardRouter prospects={rankedProspects} />
             </ProtectedRoute>
           }
         />
@@ -260,6 +270,15 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        <Route
+          path="/workspace-settings"
+          element={
+            <ProtectedRoute>
+              <WorkspaceSettingsPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/change-password"

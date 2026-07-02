@@ -15,6 +15,11 @@ const userSchema = new mongoose.Schema(
       maxlength: 100,
       default: "",
     },
+    workspaceType: {
+      type: String,
+      enum: ["SCOUT", "TEAM", "PLAYER", "FAMILY", "MEDIA", "FAN"],
+      default: "SCOUT",
+    },
 
     email: {
       type: String,

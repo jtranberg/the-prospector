@@ -135,3 +135,21 @@ export async function deleteMyData(token) {
 
   return data;
 }
+
+export async function updateWorkspace(token, workspaceName) {
+  const response = await fetch(`${API_URL}/api/auth/workspace`, {
+    method: "PATCH",
+    headers: getHeaders(token),
+    body: JSON.stringify({ workspaceName }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data.error || "Unable to update workspace");
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}

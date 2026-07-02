@@ -10,11 +10,11 @@ export default function RegisterPage() {
   const [form, setForm] = useState({
     name: "",
     workspaceName: "",
+    workspaceType: "SCOUT",
     email: "",
     password: "",
     confirmPassword: "",
   });
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -48,6 +48,7 @@ export default function RegisterPage() {
       await register({
         name: form.name,
         workspaceName: form.workspaceName,
+        workspaceType: form.workspaceType,
         email: form.email,
         password: form.password,
       });
@@ -67,9 +68,7 @@ export default function RegisterPage() {
 
         <h1>Register</h1>
 
-        <p className="muted">
-          Create your personalized Prospector workspace.
-        </p>
+        <p className="muted">Create your personalized Prospector workspace.</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
@@ -87,7 +86,6 @@ export default function RegisterPage() {
               placeholder="Jay Tranberg"
             />
           </label>
-
           <label>
             My Prospector Name
             <small className="muted">
@@ -100,15 +98,33 @@ export default function RegisterPage() {
               name="workspaceName"
               value={form.workspaceName}
               onChange={updateField}
-              placeholder="Jay's Prospector"
+              placeholder="My Prospector"
               maxLength={100}
             />
           </label>
-
           <p className="muted">
             Leave this blank and we&apos;ll create one automatically.
           </p>
-
+          <label>
+            I am registering as
+            <small className="muted"><br></br>
+              Select the experience that best matches how you'll use The
+              Prospector. You can change this later.
+            </small>
+            <select
+              className="scout-input"
+              name="workspaceType"
+              value={form.workspaceType}
+              onChange={updateField}
+            >
+              <option value="SCOUT">Scout / Prospector</option>
+              <option value="PLAYER">Player</option>
+              <option value="FAMILY">Family</option>
+              <option value="MEDIA">Media</option>
+              <option value="TEAM">Team</option>
+              <option value="FAN">Fan</option>
+            </select>
+          </label>
           <label>
             Email
             <input
@@ -121,7 +137,6 @@ export default function RegisterPage() {
               required
             />
           </label>
-
           <label>
             Password
             <input
@@ -134,7 +149,6 @@ export default function RegisterPage() {
               required
             />
           </label>
-
           <label>
             Confirm Password
             <input
@@ -147,9 +161,7 @@ export default function RegisterPage() {
               required
             />
           </label>
-
           {error && <p className="error-text">{error}</p>}
-
           <button className="button-link" type="submit" disabled={loading}>
             {loading ? "Creating Prospector..." : "Create My Prospector"}
           </button>

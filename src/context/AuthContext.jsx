@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./authContextObject";
 
 import {
@@ -14,6 +9,7 @@ import {
   login as loginRequest,
   register as registerRequest,
   resetPassword as resetPasswordRequest,
+  updateWorkspace as updateWorkspaceRequest,
 } from "../services/authService";
 
 const TOKEN_KEY = "prospector-auth-token";
@@ -99,14 +95,25 @@ export function AuthProvider({ children }) {
         throw new Error("You must be logged in to change your password");
       }
 
-      return changePasswordRequest(
-        token,
-        currentPassword,
-        newPassword,
-      );
+      return changePasswordRequest(token, currentPassword, newPassword);
     },
     [token],
   );
+
+  const updateWorkspace = useCallback(
+  async (workspaceName) => {
+    if (!token) {
+      throw new Error("You must be logged in to update your workspace");
+    }
+
+    const data = await updateWorkspaceRequest(token, workspaceName);
+
+    setUser(data.user);
+
+    return data.user;
+  },
+  [token],
+);
 
   const forgotPassword = useCallback(async (email) => {
     return forgotPasswordRequest(email);
@@ -129,38 +136,37 @@ export function AuthProvider({ children }) {
   }, [token, logout]);
 
   const value = useMemo(
-    () => ({
-      token,
-      user,
-      authLoading,
-      isAuthenticated: Boolean(user && token),
+  () => ({
+    token,
+    user,
+    authLoading,
+    isAuthenticated: Boolean(user && token),
 
-      register,
-      login,
-      logout,
+    register,
+    login,
+    logout,
 
-      changePassword,
-      forgotPassword,
-      resetPassword,
-      deleteMyData,
-    }),
-    [
-      token,
-      user,
-      authLoading,
-      register,
-      login,
-      logout,
-      changePassword,
-      forgotPassword,
-      resetPassword,
-      deleteMyData,
-    ],
-  );
+    updateWorkspace,
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    deleteMyData,
+  }),
+  [
+    token,
+    user,
+    authLoading,
+    register,
+    login,
+    logout,
+    updateWorkspace,
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    deleteMyData,
+  ],
+);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

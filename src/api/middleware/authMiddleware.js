@@ -28,7 +28,7 @@ export async function requireAuth(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findById(decoded.userId).select(
-      "_id name workspaceName email role isActive",
+      "_id name workspaceName workspaceType email role isActive",
     );
 
     if (!user || !user.isActive) {
@@ -41,6 +41,7 @@ export async function requireAuth(req, res, next) {
       id: user._id.toString(),
       name: user.name,
       workspaceName: user.workspaceName,
+      workspaceType: user.workspaceType,
       email: user.email,
       role: user.role,
     };

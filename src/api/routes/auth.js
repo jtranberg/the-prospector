@@ -14,6 +14,7 @@ function getSafeUser(user) {
     id: user._id.toString(),
     name: user.name,
     workspaceName: user.workspaceName,
+    workspaceType: user.workspaceType,
     email: user.email,
     role: user.role,
   };
@@ -25,11 +26,16 @@ function hashResetToken(token) {
 
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, workspaceName } = req.body;
+    const { name, email, password, workspaceName, workspaceType } = req.body;
 
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
     const cleanName = String(name || "").trim();
     const cleanWorkspaceName = String(workspaceName || "").trim();
+    const cleanWorkspaceType = String(workspaceType || "SCOUT")
+      .trim()
+      .toUpperCase();
 
     if (!cleanEmail || !password) {
       return res.status(400).json({
@@ -57,6 +63,7 @@ router.post("/register", async (req, res) => {
       name: cleanName,
       workspaceName:
         cleanWorkspaceName || `${cleanName || "Scout"}'s Prospector`,
+      workspaceType: cleanWorkspaceType,
       email: cleanEmail,
       passwordHash,
       role: "SCOUT",
@@ -81,7 +88,9 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
 
     if (!cleanEmail || !password) {
       return res.status(400).json({
@@ -129,6 +138,47 @@ router.get("/me", requireAuth, async (req, res) => {
   return res.json({
     user: req.user,
   });
+});
+
+router.patch("/workspace", requireAuth, async (req, res) => {
+  try {
+    const { workspaceName } = req.body;
+
+    const cleanWorkspaceName = String(workspaceName || "").trim();
+
+    if (!cleanWorkspaceName) {
+      return res.status(400).json({
+        error: "Workspace name is required",
+      });
+    }
+
+    if (cleanWorkspaceName.length > 100) {
+      return res.status(400).json({
+        error: "Workspace name must be 100 characters or less",
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        workspaceName: cleanWorkspaceName,
+      },
+      {
+        new: true,
+      },
+    );
+
+    return res.json({
+      ok: true,
+      user: getSafeUser(user),
+    });
+  } catch (error) {
+    console.error("Update workspace error:", error);
+
+    return res.status(500).json({
+      error: "Could not update workspace settings",
+    });
+  }
 });
 
 router.post("/change-password", requireAuth, async (req, res) => {
@@ -187,7 +237,9 @@ router.post("/change-password", requireAuth, async (req, res) => {
 router.post("/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
 
     if (!cleanEmail) {
       return res.status(400).json({
