@@ -133,7 +133,7 @@ const workspaceName =
         <h1>Prospect Database</h1>
 
         <p className="muted">
-          MongoDB-backed global prospect database with paginated browsing,
+          Global prospect database with paginated browsing,
           search, scoring, and selected player enrichment.
         </p>
 
@@ -147,7 +147,7 @@ const workspaceName =
           />
 
           <button className="button-link" type="submit" disabled={loadingPage}>
-            {loadingPage ? "Searching..." : "Search Mongo"}
+            {loadingPage ? "Searching..." : "Search Database"}
           </button>
 
           {activeSearchTerm && (
@@ -164,7 +164,7 @@ const workspaceName =
 
         {activeSearchTerm && (
           <p className="muted">
-            Searching Mongo for "{activeSearchTerm}" —{" "}
+            Searching Database for "{activeSearchTerm}" —{" "}
             {activeTotal.toLocaleString()} result
             {activeTotal === 1 ? "" : "s"}.
           </p>
@@ -173,7 +173,7 @@ const workspaceName =
 
       <section className="stats-grid">
         <StatCard
-          label="Mongo Prospects"
+          label="Prospects"
           value={dbStats?.total ?? "Loading..."}
         />
 
@@ -183,7 +183,7 @@ const workspaceName =
         />
 
         <StatCard
-          label="DB Enriched"
+          label="Preserved"
           value={dbStats?.enriched ?? "Loading..."}
         />
 
