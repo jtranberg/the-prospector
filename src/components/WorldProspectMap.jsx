@@ -152,7 +152,11 @@ function isTinyOverseasFragment(pathGenerator, geo) {
   return width < 18 && height < 18;
 }
 
-export default function WorldProspectMap({ countries = [], onCountryClick }) {
+export default function WorldProspectMap({
+  countries = [],
+  prospects = [],
+  onCountryClick,
+}) {
   const [hovered, setHovered] = useState(null);
 
   // Convert TopoJSON into GeoJSON features.
@@ -184,11 +188,30 @@ export default function WorldProspectMap({ countries = [], onCountryClick }) {
     return geoPath(projection);
   }, [geographies]);
 
+
+  const countriesFromProspects = useMemo(() => {
+  if (countries.length > 0) return countries;
+
+  const totals = new Map();
+
+  prospects.forEach((player) => {
+    const nationality = player.nationality || "Unknown";
+
+    if (!nationality || nationality === "Unknown") return;
+
+    totals.set(nationality, (totals.get(nationality) || 0) + 1);
+  });
+
+  return Array.from(totals.entries()).map(([name, count]) => ({
+    _id: name,
+    count,
+  }));
+}, [countries, prospects]);
   // Convert nationality stats into a lookup by alpha-2 country code.
   const countByCode = useMemo(() => {
     const map = new Map();
 
-    countries.forEach((country) => {
+    countriesFromProspects.forEach((country) => {
       const name = getCountryName(country);
       const count = getCountryCount(country);
       const code = getCountryCode(name);
@@ -202,7 +225,7 @@ export default function WorldProspectMap({ countries = [], onCountryClick }) {
     });
 
     return map;
-  }, [countries]);
+  }, [countriesFromProspects]);
 
   return (
     <section className="dashboard-card world-map-card">
@@ -210,7 +233,7 @@ export default function WorldProspectMap({ countries = [], onCountryClick }) {
         <div>
           <h2>Global Hockey Intelligence</h2>
           <p>
-            {countries.length} countries represented in the prospect database.
+            {countriesFromProspects.length} countries represented in the prospect database.
           </p>
         </div>
 

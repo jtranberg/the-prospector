@@ -10,27 +10,21 @@ import { useAuth } from "../../hooks/useAuth";
 export default function RoleDashboardRouter({ prospects }) {
   const { user } = useAuth();
 
-  const workspaceType = user?.workspaceType || "SCOUT";
+  const workspaceType = (
+    user?.workspaceType ||
+    user?.role ||
+    "SCOUT"
+  ).toUpperCase();
 
-  if (workspaceType === "PLAYER") {
-    return <PlayerDashboardPage />;
-  }
+  // 👇 TEMPORARY DEBUG
+  console.log("USER:", user);
+  console.log("workspaceType:", workspaceType);
 
-  if (workspaceType === "FAMILY") {
-    return <FamilyDashboardPage />;
-  }
-
-  if (workspaceType === "MEDIA") {
-    return <MediaDashboardPage />;
-  }
-
-  if (workspaceType === "TEAM") {
-    return <TeamDashboardPage />;
-  }
-
-  if (workspaceType === "FAN") {
-    return <FanDashboardPage />;
-  }
+  if (workspaceType === "PLAYER") return <PlayerDashboardPage />;
+  if (workspaceType === "FAMILY") return <FamilyDashboardPage />;
+  if (workspaceType === "MEDIA") return <MediaDashboardPage />;
+  if (workspaceType === "TEAM") return <TeamDashboardPage />;
+  if (workspaceType === "FAN") return <FanDashboardPage />;
 
   return <DashboardPage prospects={prospects} />;
 }

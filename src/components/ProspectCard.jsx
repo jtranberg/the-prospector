@@ -242,18 +242,53 @@ function getPodcastBrief(player, ppg, score, decision, intelBadge) {
   };
 }
 
-function ProspectCard({ player, getProspectScore }) {
+function ProspectCard({
+  player,
+  getProspectScore,
+
+  cardMode = "SCOUT",
+
+  showScoutIntel,
+  showPodcastBrief,
+  showGoogle,
+  showFamilyLink,
+
+  showEnrich,
+  onEnrich,
+  enriching = false,
+}) {
   const [manualFormOpen, setManualFormOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [manualSaving, setManualSaving] = useState(false);
   const [savedManual, setSavedManual] = useState(null);
   const [manualForm, setManualForm] = useState(() => buildManualForm(player));
 
-  // Do not render the card if no player was provided.
   if (!player) return null;
 
-  // Use the latest parent player data, then overlay the latest saved manual data.
-  // This lets the card update immediately after saving scout intel.
+  const normalizedCardMode = String(cardMode || "SCOUT").toUpperCase();
+
+  const workspaceLabels = {
+    SCOUT: "Prospector",
+    FAMILY: "Family Hub",
+    PLAYER: "Player",
+    TEAM: "Team",
+    MEDIA: "Media Desk",
+    FAN: "Fan Hub",
+    ADMIN: "Administrator",
+  };
+
+  const canShowScoutIntel =
+    showScoutIntel ?? ["SCOUT", "TEAM", "ADMIN"].includes(normalizedCardMode);
+
+  const canShowPodcastBrief =
+    showPodcastBrief ?? ["SCOUT", "MEDIA", "ADMIN"].includes(normalizedCardMode);
+
+  const canShowGoogle = showGoogle ?? true;
+  const canShowEnrich = showEnrich ?? true;
+
+  const canShowFamilyLink =
+    showFamilyLink ?? ["FAMILY", "PLAYER"].includes(normalizedCardMode);
+
   const activePlayer = {
     ...player,
     ...(savedManual || {}),
@@ -329,6 +364,13 @@ function ProspectCard({ player, getProspectScore }) {
     }
   }
 
+  // Placeholder for the next backend step.
+  // Later this should POST to something like /api/family/players/:eliteId
+  // so the athlete is permanently linked to the family/player workspace.
+  function handleFamilyLink() {
+    console.log("Add to family:", eliteId);
+  }
+
   // Opens a targeted Google search for podcast research.
   // This is intentionally external for now; later it can become a Gemini/backend endpoint.
   function handleStoryFinder() {
@@ -382,6 +424,30 @@ function ProspectCard({ player, getProspectScore }) {
   <p>{activePlayer.league || "Unknown League"}</p>
 </div>
 
+{/* Current card edition attribution */}
+{activePlayer.lastEnrichedBy && (
+  <div className="card-attribution">
+    <small className="card-attribution-label">
+      Records Preserved By
+    </small>
+
+    <strong className="card-attribution-name">
+      {activePlayer.lastEnrichedBy.workspaceName}
+    </strong>
+
+    <span className="card-attribution-role">
+  {workspaceLabels[
+    activePlayer.lastEnrichedBy.workspaceType
+  ] || activePlayer.lastEnrichedBy.workspaceType}
+</span>
+
+    <small className="card-attribution-date">
+      {new Date(
+        activePlayer.lastEnrichedBy.enrichedAt,
+      ).toLocaleDateString()}
+    </small>
+  </div>
+)}
 <div className={`hockey-card-score ${getScoreClass(score)}`}>
   <span>Draft Signal</span>
   <strong>{score}</strong>
@@ -442,32 +508,56 @@ function ProspectCard({ player, getProspectScore }) {
           <p>{scoutNote}</p>
         </div>
 
-        <button
-          className="intel-button"
-          type="button"
-          onClick={() => setManualFormOpen((open) => !open)}
-        >
-          {manualFormOpen ? "Close Intel" : "Add Scout Intel ⭐"}
-        </button>
+        {/* SCOUT / TEAM / ADMIN only: manual scouting controls. */}
+{canShowScoutIntel && (
+  <button
+    className="intel-button"
+    type="button"
+    onClick={() => setManualFormOpen((open) => !open)}
+  >
+    {manualFormOpen ? "Close Intel" : "Add Scout Intel ⭐"}
+  </button>
+)}
 
-        <button
-          className="story-button"
-          type="button"
-          onClick={() => setBriefOpen((open) => !open)}
-        >
-          🎙 {briefOpen ? "Close Podcast Brief" : "Podcast Brief"}
-        </button>
+{/* FAMILY / PLAYER only: future relationship / claim action. */}
+{canShowFamilyLink && (
+  <button className="intel-button" type="button" onClick={handleFamilyLink}>
+    Add To My Family
+  </button>
+)}
 
-        <button
-          className="story-button"
-          type="button"
-          onClick={handleStoryFinder}
-        >
-          🔍 Research Online
-        </button>
+{/* All roles by default: card enrichment / edition update. */}
+{canShowEnrich && (
+  <button
+    className="intel-button"
+    type="button"
+    onClick={onEnrich}
+    disabled={enriching || !onEnrich}
+  >
+    {enriching ? "Enriching..." : "Create New Edition"}
+  </button>
+)}
+
+{/* SCOUT / MEDIA / ADMIN only: podcast talking-point brief. */}
+{canShowPodcastBrief && (
+  <button
+    className="story-button"
+    type="button"
+    onClick={() => setBriefOpen((open) => !open)}
+  >
+    🎙 {briefOpen ? "Close Podcast Brief" : "Podcast Brief"}
+  </button>
+)}
+
+{/* All roles by default: external research stays available. */}
+{canShowGoogle && (
+  <button className="story-button" type="button" onClick={handleStoryFinder}>
+    🔍 Research Online
+  </button>
+)}
       </div>
 
-      {briefOpen && (
+      {canShowPodcastBrief && briefOpen && (
         <div className="podcast-brief-panel">
           <span className="podcast-brief-title">🎙 Podcast Brief</span>
 
@@ -764,7 +854,7 @@ function ProspectCard({ player, getProspectScore }) {
         </div>
       </details>
 
-      {manualFormOpen && (
+      {canShowScoutIntel && manualFormOpen && (
         <div className="scout-intel-panel">
           <span className="scout-intel-title">
             Optional Scout Intelligence ⭐

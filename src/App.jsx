@@ -25,6 +25,7 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import ChangePasswordPage from "./pages/auth/ChangePasswordPage";
 import DeleteAccountDataPage from "./pages/auth/DeleteAccountDataPage";
+import WorldProspectMap from "./components/WorldProspectMap";
 
 import WorkspaceSettingsPage from "./pages/workspace/WorkspaceSettingsPage";
 
@@ -218,16 +219,6 @@ function App() {
             </>
           )}
         </div>
-
-        <a
-          href="https://appintelligence.ca"
-          target="_blank"
-          rel="noreferrer"
-          className="ai-badge nav-ai-badge"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          Powered by App Intelligence.ca
-        </a>
       </nav>
 
       <Routes>
@@ -245,6 +236,17 @@ function App() {
           element={
             <ProtectedRoute>
               <ProspectsPage prospects={rankedProspects} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/map"
+          element={
+            <ProtectedRoute>
+              <WorldProspectMap
+                prospects={rankedProspects}
+                getProspectScore={getProspectScore}
+              />
             </ProtectedRoute>
           }
         />

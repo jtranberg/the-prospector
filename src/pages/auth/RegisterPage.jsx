@@ -3,6 +3,83 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
+function getWorkspaceLabels(workspaceType) {
+  switch (workspaceType) {
+    case "PLAYER":
+      return {
+        eyebrow: "Create Your Career",
+        intro: "Create your personal career space.",
+        workspaceLabel: "Career Name",
+        workspacePlaceholder: "My Hockey Journey",
+        workspaceDescription:
+          "The name of your career space. It appears on your dashboard, timeline, and player experience.",
+        submit: "Create My Career",
+        loading: "Creating Career...",
+      };
+
+    case "FAMILY":
+      return {
+        eyebrow: "Create Your Family Hub",
+        intro: "Create your family career preservation hub.",
+        workspaceLabel: "Family Hub Name",
+        workspacePlaceholder: "The Smith Family",
+        workspaceDescription:
+          "The name of your family hub. It appears on your dashboard and shared family experiences.",
+        submit: "Create My Family Hub",
+        loading: "Creating Family Hub...",
+      };
+
+    case "MEDIA":
+      return {
+        eyebrow: "Create Your Media Desk",
+        intro: "Create your media contribution space.",
+        workspaceLabel: "Media Desk Name",
+        workspacePlaceholder: "Victoria Sports Media",
+        workspaceDescription:
+          "The name of your media desk. It appears on contributions, enrichments, and published media.",
+        submit: "Create My Media Desk",
+        loading: "Creating Media Desk...",
+      };
+
+    case "TEAM":
+      return {
+        eyebrow: "Create Your Team HQ",
+        intro: "Create your team intelligence workspace.",
+        workspaceLabel: "Team HQ Name",
+        workspacePlaceholder: "Cowichan Capitals",
+        workspaceDescription:
+          "The name of your Team HQ. It appears throughout your scouting and organizational workspace.",
+        submit: "Create My Team HQ",
+        loading: "Creating Team HQ...",
+      };
+
+    case "FAN":
+      return {
+        eyebrow: "Create Your Fan Hub",
+        intro: "Create your personalized fan experience.",
+        workspaceLabel: "Fan Hub Name",
+        workspacePlaceholder: "Jay's Hockey Hub",
+        workspaceDescription:
+          "The name of your fan hub. It appears on your dashboard and saved player experiences.",
+        submit: "Create My Fan Hub",
+        loading: "Creating Fan Hub...",
+      };
+
+    case "SCOUT":
+    default:
+      return {
+        eyebrow: "Create Your Prospector",
+        intro: "Create your private scouting workspace.",
+        workspaceLabel: "Prospector Name",
+        workspacePlaceholder: "My Prospector",
+        workspaceDescription:
+          "The name of your private scouting workspace. It appears on your dashboard, browser tab, reports, and shared player cards.",
+        submit: "Create My Prospector",
+        loading: "Creating Prospector...",
+      };
+  }
+}
+
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -15,8 +92,11 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
   });
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const labels = getWorkspaceLabels(form.workspaceType);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -29,7 +109,6 @@ export default function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     setError("");
 
     if (form.password !== form.confirmPassword) {
@@ -64,11 +143,11 @@ export default function RegisterPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card auth-card">
-        <p className="eyebrow">Create Your Prospector</p>
+        <p className="eyebrow">{labels.eyebrow}</p>
 
         <h1>Register</h1>
 
-        <p className="muted">Create your personalized Prospector workspace.</p>
+        <p className="muted">{labels.intro}</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
@@ -86,29 +165,30 @@ export default function RegisterPage() {
               placeholder="Jay Tranberg"
             />
           </label>
+
           <label>
-            My Prospector Name
-            <small className="muted">
-              The name of your private scouting workspace. It appears on your
-              dashboard, browser tab, reports, and shared player cards.
-            </small>
+            {labels.workspaceLabel}
+            <small className="muted">{labels.workspaceDescription}</small>
             <input
               className="scout-input"
               type="text"
               name="workspaceName"
               value={form.workspaceName}
               onChange={updateField}
-              placeholder="My Prospector"
+              placeholder={labels.workspacePlaceholder}
               maxLength={100}
             />
           </label>
+
           <p className="muted">
             Leave this blank and we&apos;ll create one automatically.
           </p>
+
           <label>
             I am registering as
-            <small className="muted"><br></br>
-              Select the experience that best matches how you'll use The
+            <small className="muted">
+              <br />
+              Select the experience that best matches how you&apos;ll use The
               Prospector. You can change this later.
             </small>
             <select
@@ -118,13 +198,14 @@ export default function RegisterPage() {
               onChange={updateField}
             >
               <option value="SCOUT">Scout / Prospector</option>
-              <option value="PLAYER">Player</option>
-              <option value="FAMILY">Family</option>
-              <option value="MEDIA">Media</option>
-              <option value="TEAM">Team</option>
-              <option value="FAN">Fan</option>
+              <option value="PLAYER">Player / Career</option>
+              <option value="FAMILY">Family Hub</option>
+              <option value="MEDIA">Media Desk</option>
+              <option value="TEAM">Team HQ</option>
+              <option value="FAN">Fan Hub</option>
             </select>
           </label>
+
           <label>
             Email
             <input
@@ -137,6 +218,7 @@ export default function RegisterPage() {
               required
             />
           </label>
+
           <label>
             Password
             <input
@@ -149,6 +231,7 @@ export default function RegisterPage() {
               required
             />
           </label>
+
           <label>
             Confirm Password
             <input
@@ -161,9 +244,11 @@ export default function RegisterPage() {
               required
             />
           </label>
+
           {error && <p className="error-text">{error}</p>}
+
           <button className="button-link" type="submit" disabled={loading}>
-            {loading ? "Creating Prospector..." : "Create My Prospector"}
+            {loading ? labels.loading : labels.submit}
           </button>
         </form>
 

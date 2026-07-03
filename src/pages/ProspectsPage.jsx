@@ -5,6 +5,8 @@ import StatCard from "../components/StatCard";
 import { getProspectScore, getPPG } from "../lib/prospectScoring";
 import { loadProspectStats, loadProspectPage } from "../lib/liveProspects";
 
+import { useAuth } from "../hooks/useAuth";
+
 const PAGE_SIZE = 50;
 
 function ProspectsPage() {
@@ -12,7 +14,18 @@ function ProspectsPage() {
   const [prospects, setProspects] = useState([]);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState("points");
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearchTerm, setActiveSearchTerm] = useState("");
+  const [searchTotal, setSearchTotal] = useState(0);
+
   const [loadingPage, setLoadingPage] = useState(false);
+
+  const { user } = useAuth();
+
+const workspaceName =
+  user?.workspaceName?.trim() ||
+  (user?.name ? `${user.name}'s Prospector` : "Prospect Database");
 
   useEffect(() => {
     async function loadStats() {
@@ -36,24 +49,29 @@ function ProspectsPage() {
           page,
           limit: PAGE_SIZE,
           sort,
+          q: activeSearchTerm,
         });
 
         setProspects(data.players || data.prospects || []);
+        setSearchTotal(data.total || 0);
       } catch (error) {
         console.error("Unable to load prospect page:", error);
         setProspects([]);
+        setSearchTotal(0);
       } finally {
         setLoadingPage(false);
       }
     }
 
     loadPage();
-  }, [page, sort]);
+  }, [page, sort, activeSearchTerm]);
+
+  const activeTotal = activeSearchTerm ? searchTotal : dbStats?.total || 0;
 
   const totalPages = useMemo(() => {
-    if (!dbStats?.total) return 1;
-    return Math.ceil(dbStats.total / PAGE_SIZE);
-  }, [dbStats]);
+    if (!activeTotal) return 1;
+    return Math.ceil(activeTotal / PAGE_SIZE);
+  }, [activeTotal]);
 
   const topProspect = prospects.reduce((best, player) => {
     if (!best) return player;
@@ -75,6 +93,18 @@ function ProspectsPage() {
     setPage(1);
   }
 
+  function handleSearch(event) {
+    event.preventDefault();
+    setActiveSearchTerm(searchTerm.trim());
+    setPage(1);
+  }
+
+  function clearSearch() {
+    setSearchTerm("");
+    setActiveSearchTerm("");
+    setPage(1);
+  }
+
   function goToPreviousPage() {
     setPage((current) => Math.max(current - 1, 1));
   }
@@ -85,15 +115,60 @@ function ProspectsPage() {
 
   return (
     <main className="app-shell">
-      <section className="hero">
-        <p className="eyebrow">ScoutBoard Database</p>
+      <section className="dashboard-card database-hero-card">
+        <img
+          src="/databaseHero.png"
+          alt="Prospect Database"
+          className="hero-image"
+        />
+
+        <div className="hero-overlay">
+          <h1>{workspaceName}</h1>
+        </div>
+      </section>
+
+      <section className="dashboard-card">
+        
 
         <h1>Prospect Database</h1>
 
-        <p>
-          MongoDB-backed prospect database synced from Elite Prospects, with
-          paginated browsing, local scoring, and selected player enrichment.
+        <p className="muted">
+          MongoDB-backed global prospect database with paginated browsing,
+          search, scoring, and selected player enrichment.
         </p>
+
+        <form className="family-player-search" onSubmit={handleSearch}>
+          <input
+            className="scout-input"
+            type="text"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search by player, country, team, league, position, or Elite ID"
+          />
+
+          <button className="button-link" type="submit" disabled={loadingPage}>
+            {loadingPage ? "Searching..." : "Search Mongo"}
+          </button>
+
+          {activeSearchTerm && (
+            <button
+              className="button-link secondary"
+              type="button"
+              onClick={clearSearch}
+              disabled={loadingPage}
+            >
+              Clear
+            </button>
+          )}
+        </form>
+
+        {activeSearchTerm && (
+          <p className="muted">
+            Searching Mongo for "{activeSearchTerm}" —{" "}
+            {activeTotal.toLocaleString()} result
+            {activeTotal === 1 ? "" : "s"}.
+          </p>
+        )}
       </section>
 
       <section className="stats-grid">
@@ -133,15 +208,17 @@ function ProspectsPage() {
       <section className="dashboard-card">
         <div className="section-header">
           <div>
-            <h2>All Synced Prospects</h2>
+            <h2>
+              {activeSearchTerm ? "Search Results" : "All Synced Prospects"}
+            </h2>
 
             <p>
               Showing {(page - 1) * PAGE_SIZE + 1}–
-              {Math.min(page * PAGE_SIZE, dbStats?.total || 0)}
+              {Math.min(page * PAGE_SIZE, activeTotal || 0)}
               {" • "}
               Page {page} of {totalPages}
               {" • "}
-              {dbStats?.total?.toLocaleString() ?? "Loading..."} Total Prospects
+              {activeTotal.toLocaleString()} Total Prospects
             </p>
           </div>
 
@@ -186,8 +263,10 @@ function ProspectsPage() {
 
         {loadingPage ? (
           <p className="muted">Loading prospects...</p>
-        ) : (
+        ) : prospects.length > 0 ? (
           <ProspectTable prospects={prospects} />
+        ) : (
+          <p className="muted">No prospects found.</p>
         )}
       </section>
     </main>

@@ -16,6 +16,7 @@ function getHeaders(token) {
 export async function register({
   name,
   workspaceName,
+  workspaceType,
   email,
   password,
 }) {
@@ -25,6 +26,7 @@ export async function register({
     body: JSON.stringify({
       name,
       workspaceName,
+      workspaceType,
       email,
       password,
     }),

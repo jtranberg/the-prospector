@@ -1,23 +1,510 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+// import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import ProspectCard from "../../components/ProspectCard";
+import WorldProspectMap from "../../components/WorldProspectMap";
+import { getProspectScore } from "../../lib/prospectScoring";
+import { loadNationalityStats } from "../../lib/liveProspects";
+
+const LAST_MEDIA_PLAYER_KEY = "media-last-player";
+const RECENT_MEDIA_SEARCHES_KEY = "media-recent-searches";
+const MEDIA_CONTRIBUTIONS_KEY = "media-contributions";
+
+function loadFromStorage(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export default function MediaDashboardPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+
+  const workspaceName = user?.workspaceName || "Media Prospector";
+
+  const isCertifiedMedia = Boolean(user?.prospectorCertId);
+
+  const [selectedPlayer, setSelectedPlayer] = useState(() =>
+    loadFromStorage(LAST_MEDIA_PLAYER_KEY, null),
+  );
+
+  const [recentSearches, setRecentSearches] = useState(() =>
+    loadFromStorage(RECENT_MEDIA_SEARCHES_KEY, []),
+  );
+
+  const [contributions, setContributions] = useState(() =>
+    loadFromStorage(MEDIA_CONTRIBUTIONS_KEY, []),
+  );
+
+  const [nationalityStats, setNationalityStats] = useState([]);
+
+  const [playerQuery, setPlayerQuery] = useState(() => {
+    return selectedPlayer?.name || selectedPlayer?.eliteId || "";
+  });
+
+  const [mediaForm, setMediaForm] = useState({
+    title: "",
+    type: "Photo",
+    credit: user?.name || "",
+    notes: "",
+    fileName: "",
+  });
+
+  const [searchError, setSearchError] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [enriching, setEnriching] = useState(false);
+
+  useEffect(() => {
+    async function loadMediaMapStats() {
+      try {
+        const nationalityData = await loadNationalityStats();
+        setNationalityStats(nationalityData);
+      } catch (error) {
+        console.error("Unable to load media map stats:", error);
+      }
+    }
+
+    loadMediaMapStats();
+  }, []);
+
+  function getPlayerId(player) {
+    return String(player?.eliteId || player?.id || "");
+  }
+
+  function updateMediaField(event) {
+    const { name, value } = event.target;
+
+    setMediaForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
+  }
+
+  function handleMediaFile(event) {
+    const file = event.target.files?.[0];
+
+    setMediaForm((current) => ({
+      ...current,
+      fileName: file?.name || "",
+    }));
+  }
+
+  function saveRecentSearch(player) {
+    const eliteId = getPlayerId(player);
+
+    if (!eliteId) return;
+
+    const nextSearches = [
+      {
+        name: player.name || "Unknown Player",
+        eliteId,
+        nationality: player.nationality || "",
+        position: player.position || "",
+        team: player.team || "",
+      },
+      ...recentSearches.filter((item) => String(item.eliteId) !== eliteId),
+    ].slice(0, 6);
+
+    setRecentSearches(nextSearches);
+    localStorage.setItem(
+      RECENT_MEDIA_SEARCHES_KEY,
+      JSON.stringify(nextSearches),
+    );
+  }
+
+  function saveSelectedPlayer(player) {
+    setSelectedPlayer(player);
+    localStorage.setItem(LAST_MEDIA_PLAYER_KEY, JSON.stringify(player));
+    saveRecentSearch(player);
+  }
+
+  function saveContribution(event) {
+    event.preventDefault();
+
+    if (!selectedPlayer || !isCertifiedMedia) return;
+
+    const contribution = {
+      id: crypto.randomUUID(),
+      playerName: selectedPlayer.name || "Unknown Player",
+      eliteId: getPlayerId(selectedPlayer),
+      title: mediaForm.title || "Untitled Media",
+      type: mediaForm.type,
+      credit: mediaForm.credit || user?.name || "Media Contributor",
+      notes: mediaForm.notes,
+      fileName: mediaForm.fileName,
+      certId: user?.prospectorCertId,
+      createdAt: new Date().toISOString(),
+      status: "Pending Review",
+    };
+
+    const nextContributions = [contribution, ...contributions].slice(0, 20);
+
+    setContributions(nextContributions);
+    localStorage.setItem(
+      MEDIA_CONTRIBUTIONS_KEY,
+      JSON.stringify(nextContributions),
+    );
+
+    setMediaForm({
+      title: "",
+      type: "Photo",
+      credit: user?.name || "",
+      notes: "",
+      fileName: "",
+    });
+  }
+
+  async function searchPlayer(query) {
+    const response = await fetch(
+      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+        query.trim(),
+      )}&limit=1`,
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Player not found");
+    }
+
+    const player =
+      data.prospects?.[0] || data.players?.[0] || data.results?.[0];
+
+    if (!player) {
+      throw new Error("No player found.");
+    }
+
+    return player;
+  }
+
+  async function runPlayerSearch(query) {
+    if (!query.trim()) return;
+
+    try {
+      setSearching(true);
+      setSearchError("");
+
+      const player = await searchPlayer(query);
+
+      setPlayerQuery(player.name || player.eliteId || query);
+      saveSelectedPlayer(player);
+    } catch (err) {
+      setSelectedPlayer(null);
+      localStorage.removeItem(LAST_MEDIA_PLAYER_KEY);
+      setSearchError(err.message || "Could not find player.");
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  async function handlePlayerSearch(event) {
+    event.preventDefault();
+    await runPlayerSearch(playerQuery);
+  }
+
+  async function handleRecentSearch(player) {
+    setPlayerQuery(player.name || player.eliteId);
+    await runPlayerSearch(player.eliteId || player.name);
+  }
+
+  async function handleEnrichPlayer() {
+    if (!selectedPlayer || !isCertifiedMedia) return;
+
+    const playerId = selectedPlayer.eliteId || selectedPlayer.id;
+
+    try {
+      setEnriching(true);
+      setSearchError("");
+
+      const response = await fetch(
+        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not enrich player.");
+      }
+
+      const enrichedPlayer = data.prospect || data.player || data;
+
+      saveSelectedPlayer(enrichedPlayer);
+    } catch (err) {
+      setSearchError(err.message || "Could not enrich player.");
+    } finally {
+      setEnriching(false);
+    }
+  }
 
   return (
     <main className="app-shell">
-      <section className="dashboard-card">
-        <p className="eyebrow">Media Dashboard</p>
-        <h1>{user?.workspaceName || "Media Prospector"}</h1>
+      <section className="dashboard-card media-hero-card">
+  <img
+    src="/mediaHero.png"
+    alt="Media Dashboard"
+    className="hero-image"
+  />
 
-        <p className="muted">
-          Contribute professional media, document athletic moments, and build
-          verified historical records.
-        </p>
+  <div className="hero-overlay">
+    <h1>{workspaceName}</h1>
+  </div>
+</section>
 
-        <Link className="button-link" to="/prospects">
-          Attach Media to Player
-        </Link>
+<section className="dashboard-card">
+  <p className="eyebrow">Media Dashboard</p>
+
+  <h1>{workspaceName}</h1>
+
+  <p className="muted">
+    Help preserve athletic careers through verified media, professional
+    photography, articles, interviews, and historical documentation.
+  </p>
+
+  {!isCertifiedMedia && (
+    <div className="dashboard-card">
+      <p className="eyebrow">Certification Required</p>
+
+      <h2>Prospector Certified Media ID</h2>
+
+      <p className="muted">
+        Uploading media and publishing enrichments requires a verified
+        Prospector Certification. Every approved contribution becomes part of a
+        trusted permanent player record.
+      </p>
+
+      <a
+        className="button-link"
+        href="mailto:appintelligence.ca@gmail.com?subject=Prospector Media Certification Request"
+      >
+        Request Certification
+      </a>
+    </div>
+  )}
+
+  <form
+    className="family-player-search"
+    onSubmit={handlePlayerSearch}
+  >
+    <input
+      className="scout-input"
+      type="text"
+      value={playerQuery}
+      onChange={(event) => setPlayerQuery(event.target.value)}
+      placeholder="Search player name or Elite ID"
+    />
+
+    <button
+      className="button-link"
+      type="submit"
+      disabled={searching}
+    >
+      {searching ? "Searching..." : "Find Player"}
+    </button>
+  </form>
+
+  {searchError && (
+    <p className="error-text">{searchError}</p>
+  )}
+</section>
+
+      <section className="dashboard-card intelligence-card">
+        <div className="section-header">
+          <div>
+            <p className="eyebrow">Media Coverage Map</p>
+            <h2>Global Hockey Storylines</h2>
+            <p>
+              Explore countries, find players, and identify where verified
+              media can help preserve more hockey journeys.
+            </p>
+          </div>
+        </div>
+
+        <WorldProspectMap countries={nationalityStats} />
+      </section>
+
+      {selectedPlayer && (
+        <section className="dashboard-card">
+          <div className="section-header">
+            <div>
+              <p className="eyebrow">Media Target</p>
+              <h2>{selectedPlayer.name || "Selected Player"}</h2>
+              <p>
+                {selectedPlayer.team || "Team unavailable"} •{" "}
+                {selectedPlayer.position || "Position unavailable"} •{" "}
+                {selectedPlayer.nationality || "Nationality unavailable"}
+              </p>
+            </div>
+          </div>
+
+          <ProspectCard
+            player={selectedPlayer}
+            getProspectScore={getProspectScore}
+            cardMode="MEDIA"
+            onEnrich={isCertifiedMedia ? handleEnrichPlayer : undefined}
+            enriching={enriching}
+          />
+        </section>
+      )}
+
+      {selectedPlayer && (
+        <section className="dashboard-card">
+          <p className="eyebrow">Media Upload</p>
+          <h2>Contribute Verified Career Media</h2>
+
+          <form className="media-upload-form" onSubmit={saveContribution}>
+            <input
+              className="scout-input"
+              name="title"
+              value={mediaForm.title}
+              onChange={updateMediaField}
+              placeholder="Media title or moment name"
+              disabled={!isCertifiedMedia}
+            />
+
+            <select
+              className="scout-input"
+              name="type"
+              value={mediaForm.type}
+              onChange={updateMediaField}
+              disabled={!isCertifiedMedia}
+            >
+              <option>Photo</option>
+              <option>Game Moment</option>
+              <option>Article</option>
+              <option>Interview</option>
+              <option>Milestone</option>
+            </select>
+
+            <input
+              className="scout-input"
+              name="credit"
+              value={mediaForm.credit}
+              onChange={updateMediaField}
+              placeholder="Credit / photographer / publication"
+              disabled={!isCertifiedMedia}
+            />
+
+            <input
+              className="scout-input"
+              type="file"
+              accept="image/*,video/*,.pdf"
+              onChange={handleMediaFile}
+              disabled={!isCertifiedMedia}
+            />
+
+            <textarea
+              className="scout-input"
+              name="notes"
+              value={mediaForm.notes}
+              onChange={updateMediaField}
+              placeholder="Context, event, game, date, or verification notes"
+              disabled={!isCertifiedMedia}
+            />
+
+            <button
+              className="button-link"
+              type="submit"
+              disabled={!isCertifiedMedia}
+            >
+              Save Contribution for Review
+            </button>
+          </form>
+
+          {!isCertifiedMedia && (
+            <p className="muted">
+              Upload is locked until this account has a Prospector Cert ID.
+            </p>
+          )}
+        </section>
+      )}
+
+      {recentSearches.length > 0 && (
+        <section className="dashboard-card">
+          <p className="eyebrow">Recent Media Searches</p>
+          <h2>Continue Working</h2>
+
+          <div className="dashboard-actions">
+            {recentSearches.map((player) => (
+              <button
+                key={player.eliteId}
+                className="button-link secondary"
+                type="button"
+                onClick={() => handleRecentSearch(player)}
+                disabled={searching}
+              >
+                {player.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {contributions.length > 0 && (
+        <section className="dashboard-card">
+          <p className="eyebrow">My Contributions</p>
+          <h2>Pending Media Submissions</h2>
+
+          <div className="dashboard-grid">
+            {contributions.map((item) => (
+              <article className="dashboard-card" key={item.id}>
+                <p className="eyebrow">
+                  {item.type} • {item.status}
+                </p>
+
+                <h3>{item.title}</h3>
+
+                <p className="muted">
+                  {item.playerName} • #{item.eliteId}
+                </p>
+
+                <p className="muted">
+                  Credit: {item.credit}
+                  {item.fileName ? ` • ${item.fileName}` : ""}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="dashboard-grid">
+        <article className="dashboard-card">
+          <p className="eyebrow">Images</p>
+          <h2>Upload Career Media</h2>
+
+          <p className="muted">
+            Add professional photos and important moments that become part of a
+            player&apos;s career timeline after review.
+          </p>
+        </article>
+
+        <article className="dashboard-card">
+          <p className="eyebrow">Enrichment</p>
+          <h2>Update Player Cards</h2>
+
+          <p className="muted">
+            Certified contributors can enrich profiles with verified media and
+            career context.
+          </p>
+        </article>
+
+        <article className="dashboard-card">
+          <p className="eyebrow">Legacy</p>
+          <h2>Career Preservation</h2>
+
+          <p className="muted">
+            Your contributions help build a trusted historical record players,
+            families, teams, and fans can revisit.
+          </p>
+        </article>
       </section>
     </main>
   );

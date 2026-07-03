@@ -3,6 +3,7 @@ import express from "express";
 import fetch from "node-fetch";
 import { getCache, setCache } from "../utils/cache.js";
 import Prospect from "../models/Prospect.js";
+import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -704,18 +705,10 @@ router.get("/live", async (req, res) => {
 });
 
 // POST /api/prospects/enrich/:id
-// Enriches one player and saves detail to Mongo.
-router.post("/enrich/:id", async (req, res) => {
+// Enriches one player, saves Elite detail to Mongo, and stamps the current user/workspace.
+router.post("/enrich/:id", requireAuth, async (req, res) => {
   try {
     const eliteId = req.params.id;
-
-    const cacheKey = `elite-enrich-${eliteId}`;
-    const cached = getCache(cacheKey);
-
-    if (cached) {
-      console.log("⚡ Enrich skipped from cache:", cacheKey);
-      return res.json(cached);
-    }
 
     console.log(`🔎 Enriching Elite player ${eliteId}`);
 
@@ -736,30 +729,11 @@ router.post("/enrich/:id", async (req, res) => {
 
     const data = JSON.parse(rawText);
     const rawPlayer = data?.data || data;
-    console.log("=================================");
-    console.log("ELITE DETAIL PLAYER");
-    console.log("ID:", eliteId);
-    console.log("TOP LEVEL KEYS:");
-    console.log(Object.keys(rawPlayer || {}));
 
-    console.log("HEIGHT:");
-    console.dir(rawPlayer.height, { depth: 5 });
-
-    console.log("WEIGHT:");
-    console.dir(rawPlayer.weight, { depth: 5 });
-
-    console.log("BIRTH:");
-    console.log(rawPlayer.dateOfBirth);
-    console.log(rawPlayer.yearOfBirth);
-
-    console.log("SHOOTS:");
-    console.log(rawPlayer.shoots);
-
-    console.log("FULL PLAYER SAMPLE:");
-    console.dir(rawPlayer, { depth: 4 });
-    console.log("=================================");
+    console.log("Enriched player keys:", Object.keys(rawPlayer || {}));
 
     const prospect = normalizeProspectForMongo(rawPlayer);
+    const enrichmentTime = new Date();
 
     const saved = await Prospect.findOneAndUpdate(
       { eliteId: String(prospect.eliteId) },
@@ -767,41 +741,36 @@ router.post("/enrich/:id", async (req, res) => {
         $set: {
           ...prospect,
 
-          // ScoutBoard enrichment metadata
           enriched: true,
-          enrichedAt: new Date(),
-          lastEliteSyncAt: new Date(),
+          enrichedAt: enrichmentTime,
+          lastEliteSyncAt: enrichmentTime,
+
+          // Current visible card attribution.
+          lastEnrichedBy: {
+            userId: req.user.id,
+            name: req.user.name,
+            workspaceName: req.user.workspaceName,
+            workspaceType: req.user.workspaceType,
+            enrichedAt: enrichmentTime,
+          },
         },
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: "after",
       },
     ).lean();
 
-    const payload = {
+    return res.json({
       success: true,
       source: "elite_prospects",
       action: "enriched",
-      eliteId: String(eliteId),
-      name: saved.name,
-      team: saved.team,
-      league: saved.league,
-      games: saved.games,
-      goals: saved.goals,
-      assists: saved.assists,
-      points: saved.points,
-      enriched: saved.enriched,
-      enrichedAt: saved.enrichedAt,
-    };
-
-    setCache(cacheKey, payload, 60 * 60 * 1000);
-
-    res.json(payload);
+      prospect: saved,
+    });
   } catch (error) {
     console.error("Prospect enrich error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       error: "Prospect enrich failed",
       message: error.message,
     });
