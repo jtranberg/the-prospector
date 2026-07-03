@@ -19,6 +19,16 @@ dotenv.config({
 const app = express();
 const PORT = process.env.PORT || 5050;
 
+let authConnection;
+
+export function getAuthConnection() {
+  if (!authConnection) {
+    throw new Error("Auth database is not connected yet");
+  }
+
+  return authConnection;
+}
+
 app.use(
   cors({
     origin: ["http://localhost:5173", "https://the-prospector.netlify.app"],
@@ -41,7 +51,12 @@ async function startServer() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
 
-    console.log("✅ MongoDB connected");
+    authConnection = await mongoose
+      .createConnection(process.env.MONGODB_AUTH_URI)
+      .asPromise();
+
+    console.log("✅ Prospector MongoDB connected");
+    console.log("✅ Auth MongoDB connected");
 
     app.listen(PORT, () => {
       console.log(`🚀 The Prospector API running on http://localhost:${PORT}`);
