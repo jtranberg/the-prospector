@@ -109,13 +109,13 @@ function App() {
             Prospect Database
           </Link>
 
-          <Link
+          {/* <Link
             to="/trust"
             className="nav-pill"
             onClick={() => setMobileMenuOpen(false)}
           >
             Trust Center
-          </Link>
+          </Link> */}
 
           <Link
             to="/contact"
@@ -135,16 +135,17 @@ function App() {
                 onClick={() => setAccountMenuOpen((open) => !open)}
                 aria-expanded={accountMenuOpen}
               >
-                {user?.name || "Scout"} ▾
+                {user?.workspaceName || user?.name || "Account"} ▾
               </button>
 
               {accountMenuOpen && (
                 <div className="account-dropdown">
                   <div className="account-summary">
                     <strong>{user?.workspaceName || "My Prospector"}</strong>
-                    <span>{user?.name || "Scout"}</span>
-                    <small>{user?.role || "SCOUT"} • Secure Session</small>
+                    {/* <span>{user?.name || user?.email || "Account"}</span> */}
+                    {/* <small>{user?.role || "USER"}</small> */}
                   </div>
+
                   <Link
                     to="/workspace-settings"
                     onClick={() => {
@@ -154,6 +155,17 @@ function App() {
                   >
                     Workspace Settings
                   </Link>
+
+                  <Link
+                    to="/trust"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    Trust Center
+                  </Link>
+
                   <Link
                     to="/change-password"
                     onClick={() => {
@@ -175,16 +187,6 @@ function App() {
                   </Link>
 
                   <span className="session-badge">Secure Session</span>
-
-                  <Link
-                    to="/trust"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Trust Center
-                  </Link>
 
                   <button
                     type="button"
