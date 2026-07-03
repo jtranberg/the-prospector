@@ -33,7 +33,7 @@ for /f %%A in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd-HHmm
 set FILE_NAME=Prospector-%TIMESTAMP%.archive.gz
 
 echo ===============================
-echo Dave Hall's Prospector Backup
+echo The Prospector Backup
 echo ===============================
 echo.
 echo Project folder:

@@ -1,6 +1,6 @@
 # skills.md
 
-# Dave Hall's Prospector
+# The Prospector
 
 Version: 1.0
 

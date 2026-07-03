@@ -1,18 +1,22 @@
+/* eslint-disable no-undef */
 import jwt from "jsonwebtoken";
 
 export function createAuthToken(user) {
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is missing from environment variables");
+  if (!process.env.JWT_AUTH_SECRET) {
+    throw new Error(
+      "JWT_AUTH_SECRET is missing from environment variables",
+    );
   }
 
   return jwt.sign(
     {
       userId: user._id.toString(),
       email: user.email,
-      role: user.role,
+      platformRole: user.platformRole,
     },
-    process.env.JWT_SECRET,
+    process.env.JWT_AUTH_SECRET,
     {
+      
       expiresIn: process.env.JWT_EXPIRES_IN || "7d",
     },
   );

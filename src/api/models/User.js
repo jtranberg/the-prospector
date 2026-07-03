@@ -2,24 +2,7 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      trim: true,
-      maxlength: 80,
-    },
-
-    // Personalized private-label workspace
-    workspaceName: {
-      type: String,
-      trim: true,
-      maxlength: 100,
-      default: "",
-    },
-    workspaceType: {
-      type: String,
-      enum: ["SCOUT", "TEAM", "PLAYER", "FAMILY", "MEDIA", "FAN"],
-      default: "SCOUT",
-    },
+    name: { type: String, trim: true, maxlength: 80 },
 
     email: {
       type: String,
@@ -30,29 +13,44 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
+    avatarUrl: { type: String, default: "" },
+
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: true,
+      index: true,
+    },
+
     passwordHash: {
       type: String,
       required: true,
       select: false,
     },
 
-    role: {
+    platformRole: {
       type: String,
-      enum: ["ADMIN", "SCOUT", "VIEWER"],
-      default: "SCOUT",
+      enum: ["SUPER_ADMIN", "USER"],
+      default: "USER",
     },
 
-    lastLoginAt: {
+    emailVerified: { type: Boolean, default: false },
+
+    emailVerificationToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    emailVerificationExpires: {
       type: Date,
       default: null,
+      select: false,
     },
 
-    passwordChangedAt: {
-      type: Date,
-      default: null,
-    },
+    lastLoginAt: { type: Date, default: null },
+    passwordChangedAt: { type: Date, default: null },
 
-    // Password reset support
     resetPasswordToken: {
       type: String,
       default: null,
@@ -68,13 +66,15 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true,
+      index: true,
     },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
-const User = mongoose.model("User", userSchema);
-
-export default User;
+export default function getUserModel(connection) {
+  return (
+    connection.models.User ||
+    connection.model("User", userSchema)
+  );
+}

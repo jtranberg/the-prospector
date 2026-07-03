@@ -748,9 +748,8 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
           // Current visible card attribution.
           lastEnrichedBy: {
             userId: req.user.id,
+            workspaceId: req.user.workspaceId,
             name: req.user.name,
-            workspaceName: req.user.workspaceName,
-            workspaceType: req.user.workspaceType,
             enrichedAt: enrichmentTime,
           },
         },
@@ -981,28 +980,28 @@ router.get("/pipeline-summary", async (req, res) => {
       },
     ).lean();
 
-   function scorePlayer(player) {
-  let score = 0;
+    function scorePlayer(player) {
+      let score = 0;
 
-  const ppg = Number(player.ppg) || 0;
-  const games = Number(player.games) || 0;
-  const points = Number(player.points) || 0;
+      const ppg = Number(player.ppg) || 0;
+      const games = Number(player.games) || 0;
+      const points = Number(player.points) || 0;
 
-  if (ppg >= 2) score += 50;
-  else if (ppg >= 1.5) score += 42;
-  else if (ppg >= 1) score += 34;
-  else if (ppg >= 0.5) score += 20;
+      if (ppg >= 2) score += 50;
+      else if (ppg >= 1.5) score += 42;
+      else if (ppg >= 1) score += 34;
+      else if (ppg >= 0.5) score += 20;
 
-  if (points >= 50) score += 30;
-  else if (points >= 25) score += 22;
-  else if (points >= 10) score += 14;
+      if (points >= 50) score += 30;
+      else if (points >= 25) score += 22;
+      else if (points >= 10) score += 14;
 
-  if (games >= 20) score += 20;
-  else if (games >= 10) score += 12;
-  else if (games > 0) score += 6;
+      if (games >= 20) score += 20;
+      else if (games >= 10) score += 12;
+      else if (games > 0) score += 6;
 
-  return Math.min(score, 100);
-}
+      return Math.min(score, 100);
+    }
 
     const summary = {
       totalScored: prospects.length,

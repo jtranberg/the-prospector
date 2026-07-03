@@ -39,6 +39,15 @@ const workspaceSchema = new mongoose.Schema(
       maxlength: 100,
     },
 
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+
     ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -69,14 +78,30 @@ const workspaceSchema = new mongoose.Schema(
         default: "",
       },
 
+      heroImageUrl: {
+        type: String,
+        default: "",
+      },
+
       primaryColor: {
         type: String,
         default: "#5cc489",
       },
 
+      secondaryColor: {
+        type: String,
+        default: "#101827",
+      },
+
       tagline: {
         type: String,
         default: "Global Hockey Intelligence Platform",
+      },
+
+      website: {
+        type: String,
+        default: "",
+        trim: true,
       },
     },
 
@@ -95,6 +120,26 @@ const workspaceSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
+
+      allowProspectEnrichment: {
+        type: Boolean,
+        default: true,
+      },
+
+      allowAIReports: {
+        type: Boolean,
+        default: false,
+      },
+
+      allowExports: {
+        type: Boolean,
+        default: true,
+      },
+
+      allowAPI: {
+        type: Boolean,
+        default: false,
+      },
     },
 
     isActive: {
@@ -108,6 +153,9 @@ const workspaceSchema = new mongoose.Schema(
   },
 );
 
-const Workspace = mongoose.model("Workspace", workspaceSchema);
-
-export default Workspace;
+export default function getWorkspaceModel(connection) {
+  return (
+    connection.models.Workspace ||
+    connection.model("Workspace", workspaceSchema)
+  );
+}

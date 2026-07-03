@@ -25,7 +25,7 @@ if "%MONGODB_URI%"=="" (
 
 echo.
 echo ===========================================
-echo        Dave Hall's Prospector
+echo        The Prospector
 echo          DATABASE RESTORE
 echo ===========================================
 echo.

@@ -138,11 +138,11 @@ export async function deleteMyData(token) {
   return data;
 }
 
-export async function updateWorkspace(token, workspaceName) {
+export async function updateWorkspace(token, workspaceUpdates) {
   const response = await fetch(`${API_URL}/api/auth/workspace`, {
     method: "PATCH",
     headers: getHeaders(token),
-    body: JSON.stringify({ workspaceName }),
+    body: JSON.stringify(workspaceUpdates),
   });
 
   const data = await response.json();
