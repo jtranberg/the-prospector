@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # System Architecture
 
-Dave Hall's Prospector is designed as a modular, layered platform that separates presentation, business logic, data management, analytics, and governance into independent responsibilities.
+TheProspector is designed as a modular, layered platform that separates presentation, business logic, data management, analytics, and governance into independent responsibilities.
 
 This architecture improves maintainability, scalability, testing, and future feature development while supporting a continuously growing global hockey intelligence database.
 

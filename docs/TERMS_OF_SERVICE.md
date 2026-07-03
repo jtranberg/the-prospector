@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Terms of Service
 
-Welcome to Dave Hall's Prospector.
+Welcome to TheProspector.
 
 These Terms of Service govern access to and use of the platform. By accessing or using the software, users acknowledge that they have read, understood, and agree to these terms.
 
@@ -22,7 +22,7 @@ These terms are intended to promote responsible platform use while protecting us
 
 # Purpose of the Platform
 
-Dave Hall's Prospector is designed to support:
+TheProspector is designed to support:
 
 * Hockey scouting
 * Player research
@@ -142,7 +142,7 @@ for additional information regarding data handling and platform safeguards.
 
 # Limitation of Liability
 
-Dave Hall's Prospector is intended to assist professional workflows.
+TheProspector is intended to assist professional workflows.
 
 The platform provides information and analytical tools but does not guarantee scouting outcomes, player performance, recruiting success, or organizational decisions.
 
@@ -185,6 +185,6 @@ Questions regarding these Terms of Service may be directed to App Intelligence t
 
 # Agreement
 
-By using Dave Hall's Prospector, users acknowledge these Terms of Service and agree to use the platform responsibly, ethically, and in accordance with applicable laws and organizational policies.
+By using TheProspector, users acknowledge these Terms of Service and agree to use the platform responsibly, ethically, and in accordance with applicable laws and organizational policies.
 
 Thank you for helping us build a trusted and professional hockey intelligence platform.

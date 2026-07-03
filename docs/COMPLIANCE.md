@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Standards & Compliance
 
-Dave Hall's Prospector is developed with a commitment to responsible software engineering, privacy, security, transparency, accessibility, and continuous improvement.
+TheProspector is developed with a commitment to responsible software engineering, privacy, security, transparency, accessibility, and continuous improvement.
 
 This document describes the governance principles that guide the design, development, deployment, and operation of the platform.
 
@@ -197,6 +197,6 @@ Each release is evaluated for opportunities to improve privacy, security, transp
 
 # Commitment
 
-Dave Hall's Prospector is committed to building software that organizations can confidently evaluate, deploy, and maintain.
+TheProspector is committed to building software that organizations can confidently evaluate, deploy, and maintain.
 
 Trust is earned through consistent engineering, transparent documentation, responsible technology practices, and a long-term commitment to quality.

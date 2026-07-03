@@ -128,7 +128,7 @@ export async function publishPlayerCard(
       </div>
 
       <div class="prospector-brand-pill">
-        <strong>DAVE HALL'S PROSPECTOR</strong>
+        <strong>THEPROSPECTOR</strong>
         <span>Global Hockey Intelligence Platform</span>
       </div>
     `;

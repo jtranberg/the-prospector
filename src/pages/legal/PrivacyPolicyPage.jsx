@@ -7,7 +7,7 @@ export default function PrivacyPolicyPage() {
     <LegalLayout
       eyebrow="Privacy Policy"
       title="Privacy-first scouting intelligence."
-      intro="Dave Hall's Prospector is designed to support hockey research, scouting notes, player evaluation, and team workflows while respecting user privacy and responsible data handling."
+      intro="TheProspector is designed to support hockey research, scouting notes, player evaluation, and team workflows while respecting user privacy and responsible data handling."
     >
       <h2>Information We Collect</h2>
       <p>

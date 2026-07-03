@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -20,7 +20,7 @@ All Rights Reserved.
 
 # Ownership
 
-Dave Hall's Prospector, including its source code, software architecture, documentation, visual design, analytics, user interface, and original platform components, is the intellectual property of App Intelligence unless otherwise stated.
+TheProspector, including its source code, software architecture, documentation, visual design, analytics, user interface, and original platform components, is the intellectual property of App Intelligence unless otherwise stated.
 
 This software is protected by applicable copyright laws and international intellectual property treaties.
 
@@ -67,7 +67,7 @@ Documentation may not be redistributed for commercial purposes without written p
 
 # Third-Party Intellectual Property
 
-Dave Hall's Prospector may organize, display, or reference information originating from third-party organizations.
+TheProspector may organize, display, or reference information originating from third-party organizations.
 
 Examples include:
 
@@ -136,6 +136,6 @@ Licensing inquiries, commercial licensing requests, partnership opportunities, a
 
 # Final Statement
 
-Dave Hall's Prospector represents a significant investment in software engineering, product design, documentation, analytics, and responsible artificial intelligence.
+TheProspector represents a significant investment in software engineering, product design, documentation, analytics, and responsible artificial intelligence.
 
 This license exists to protect that investment while supporting the continued development of a professional hockey intelligence platform for organizations, scouts, coaches, and hockey operations professionals worldwide.

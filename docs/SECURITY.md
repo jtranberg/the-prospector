@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Security
 
-Security is a foundational design principle of Dave Hall's Prospector.
+Security is a foundational design principle of TheProspector.
 
 The platform is developed with the objective of protecting user information, scouting intelligence, application integrity, and operational reliability through practical engineering and responsible software development.
 
@@ -177,4 +177,4 @@ Planned improvements include:
 
 Effective security supports productivity without creating unnecessary complexity.
 
-Dave Hall's Prospector is developed with the objective of providing a secure, maintainable, and trustworthy platform for modern hockey intelligence while continuing to improve through ongoing engineering and operational refinement.
+TheProspector is developed with the objective of providing a secure, maintainable, and trustworthy platform for modern hockey intelligence while continuing to improve through ongoing engineering and operational refinement.

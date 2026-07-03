@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Changelog
 
-All notable changes to Dave Hall's Prospector are documented in this file.
+All notable changes to TheProspector are documented in this file.
 
 The project follows a continuous improvement model, with each release focused on delivering measurable value while maintaining stability, security, and maintainability.
 
@@ -153,7 +153,7 @@ Patch releases focus on stability, bug fixes, documentation, and performance imp
 
 # Continuous Development
 
-Dave Hall's Prospector is actively maintained.
+TheProspector is actively maintained.
 
 Platform improvements are delivered incrementally through ongoing development, documentation updates, user feedback, and engineering refinement.
 

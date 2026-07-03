@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# The Prospector
 
 **Version:** 1.0 Professional Edition
 
@@ -10,9 +10,9 @@
 
 ---
 
-# About Dave Hall's Prospector
+# About The Prospector
 
-Dave Hall's Prospector is a modern hockey intelligence platform developed to support player discovery, scouting research, analytics, and hockey operations.
+The Prospector is a modern hockey intelligence platform developed to support player discovery, scouting research, analytics, and hockey operations.
 
 Originally conceived as a private scouting advantage, the platform has evolved into a professional software system capable of organizing hundreds of thousands of player records while providing meaningful intelligence through analytics, visualization, and AI-assisted workflows.
 
@@ -158,7 +158,7 @@ Every feature is evaluated against a consistent set of engineering principles.
 
 # Our Goal
 
-Dave Hall's Prospector exists to help hockey organizations discover talent more efficiently, organize scouting knowledge more effectively, and make better-informed decisions through thoughtful software engineering.
+The Prospector exists to help hockey organizations discover talent more efficiently, organize scouting knowledge more effectively, and make better-informed decisions through thoughtful software engineering.
 
 Technology reveals patterns.
 

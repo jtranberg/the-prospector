@@ -5,7 +5,7 @@ export default function TermsOfServicePage() {
     <LegalLayout
       eyebrow="Terms of Service"
       title="Rules for responsible platform use."
-      intro="These terms explain the expected use of Dave Hall's Prospector, including account responsibilities, acceptable use, data ownership, and platform limitations."
+      intro="These terms explain the expected use of TheProspector, including account responsibilities, acceptable use, data ownership, and platform limitations."
     >
       <h2>Use of the Platform</h2>
       <p>

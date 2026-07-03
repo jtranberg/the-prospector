@@ -56,7 +56,7 @@ export default function CookieConsentBanner() {
         <strong>🍪 Cookie Notice</strong>
 
         <p>
-          Dave Hall's Prospector uses essential cookies and local storage for
+          TheProspector uses essential cookies and local storage for
           authentication, security, and user preferences. Optional analytics
           will only be enabled with your consent.
         </p>

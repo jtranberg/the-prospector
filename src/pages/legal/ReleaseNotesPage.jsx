@@ -5,7 +5,7 @@ const releases = [
     version: "Version 1.0",
     date: "June 2026",
     updates: [
-      "Initial production release of Dave Hall's Prospector",
+      "Initial production release of TheProspector",
       "Global hockey prospect database established",
       "Worldwide prospect search",
       "Interactive player intelligence cards",

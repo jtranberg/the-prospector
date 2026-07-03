@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# The Prospector
 ![App Intelligence](https://img.shields.io/badge/Built%20by-App%20Intelligence-blue?style=for-the-badge&logo=github)
 
 ![Version](https://img.shields.io/badge/version-1.0%20Professional-blue?style=flat-square)
@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="docs/ABOUT.md">
-    <img src="./public/prospectorHero.png" alt="Dave Hall's Prospector" width="100%">
+    <img src="./public/prospectorHero.png" alt="The Prospector" width="100%">
   </a>
 </p>
 
@@ -50,9 +50,9 @@
 
 ---
 
-## Dave Hall's Prospector Intelligence Platform
+## Ther Prospector Intelligence Platform
 
-Dave Hall's Prospector is a professional hockey intelligence platform designed to help scouts, coaches, recruiters, and hockey operations staff discover, evaluate, organize, and research hockey talent from around the world.
+The Prospector is a professional hockey intelligence platform designed to help scouts, coaches, recruiters, and hockey operations staff discover, evaluate, organize, and research hockey talent from around the world.
 
 Originally developed as a private scouting advantage, the platform has evolved into a comprehensive intelligence system combining global player data, analytics, visualization, AI-assisted workflows, and enterprise-grade governance.
 

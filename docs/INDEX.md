@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Documentation Index
 
-Welcome to the official documentation for Dave Hall's Prospector.
+Welcome to the official documentation for TheProspector.
 
 This documentation library provides technical, operational, governance, and development guidance for the platform.
 
@@ -85,7 +85,7 @@ Development guidance includes:
 
 # Platform Summary
 
-Dave Hall's Prospector is a modern hockey intelligence platform designed for:
+TheProspector is a modern hockey intelligence platform designed for:
 
 * Professional scouting
 * Hockey operations
@@ -170,7 +170,7 @@ Current Release
 
 # App Intelligence
 
-Dave Hall's Prospector is developed and maintained by App Intelligence.
+TheProspector is developed and maintained by App Intelligence.
 
 The platform demonstrates modern software engineering through:
 
@@ -189,4 +189,4 @@ The goal of this documentation is simple:
 
 Build software that is as understandable as it is powerful.
 
-Clear documentation, thoughtful engineering, and transparent governance help ensure that Dave Hall's Prospector remains maintainable, trustworthy, and ready for long-term growth.
+Clear documentation, thoughtful engineering, and transparent governance help ensure that TheProspector remains maintainable, trustworthy, and ready for long-term growth.

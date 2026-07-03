@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Privacy Policy
 
-Dave Hall's Prospector is committed to protecting user privacy while providing a professional hockey intelligence platform for scouting, player evaluation, analytics, and research.
+TheProspector is committed to protecting user privacy while providing a professional hockey intelligence platform for scouting, player evaluation, analytics, and research.
 
 This Privacy Policy describes the types of information the platform may process, how that information is used, and the principles guiding responsible data management.
 
@@ -200,6 +200,6 @@ Questions regarding this Privacy Policy or privacy-related requests may be direc
 
 # Privacy Commitment
 
-Dave Hall's Prospector is developed with the goal of balancing powerful scouting intelligence with responsible data handling.
+TheProspector is developed with the goal of balancing powerful scouting intelligence with responsible data handling.
 
 Protecting user trust is an ongoing commitment that guides both platform design and future development.

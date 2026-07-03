@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Contributing Guide
 
-Thank you for your interest in Dave Hall's Prospector.
+Thank you for your interest in TheProspector.
 
 This document describes the engineering standards, development workflow, documentation practices, and coding conventions used throughout the project.
 
@@ -240,7 +240,7 @@ Before merging changes, verify:
 
 # Continuous Improvement
 
-Dave Hall's Prospector is developed through incremental improvement.
+TheProspector is developed through incremental improvement.
 
 Every contribution—whether code, documentation, testing, or design—helps strengthen the platform.
 
@@ -248,4 +248,4 @@ The goal is not simply to add features.
 
 The goal is to build software that hockey organizations can trust, maintain, and rely upon for years to come.
 
-Thank you for contributing to Dave Hall's Prospector.
+Thank you for contributing to TheProspector.

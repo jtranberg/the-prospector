@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Responsible Artificial Intelligence
 
-Dave Hall's Prospector uses artificial intelligence to improve research efficiency, data organization, and scouting workflows.
+TheProspector uses artificial intelligence to improve research efficiency, data organization, and scouting workflows.
 
 AI is implemented as an assistive technology designed to enhance the work of hockey professionals—not replace their expertise, judgment, or decision-making.
 
@@ -173,4 +173,4 @@ These principles guide the evolution of every AI-assisted capability introduced 
 
 Artificial intelligence should help hockey professionals make better-informed decisions—not make those decisions for them.
 
-Dave Hall's Prospector is committed to building AI that is practical, understandable, responsible, and always in service of the people who know the game best.
+TheProspector is committed to building AI that is practical, understandable, responsible, and always in service of the people who know the game best.

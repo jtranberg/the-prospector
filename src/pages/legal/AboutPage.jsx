@@ -5,7 +5,7 @@ export default function AboutPage() {
     <LegalLayout
       eyebrow="About The Prospector"
       title="A secret weapon for modern hockey scouting."
-      intro="Dave Hall's Prospector began as a focused scouting tool and grew into a global hockey intelligence platform for player discovery, research, enrichment, and evaluation."
+      intro="TheProspector began as a focused scouting tool and grew into a global hockey intelligence platform for player discovery, research, enrichment, and evaluation."
     >
       <h2>Why It Was Built</h2>
       <p>

@@ -5,7 +5,7 @@ export default function CompliancePage() {
     <LegalLayout
       eyebrow="Standards & Compliance"
       title="Building trust through responsible platform practices."
-      intro="Dave Hall's Prospector is developed with a commitment to privacy, transparency, security, accessibility, and responsible AI. As the platform evolves, our governance practices evolve with it."
+      intro="TheProspector is developed with a commitment to privacy, transparency, security, accessibility, and responsible AI. As the platform evolves, our governance practices evolve with it."
     >
       <h2>Privacy by Design</h2>
 

@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Data Sources
 
-Dave Hall's Prospector combines publicly available hockey information, licensed data where applicable, organization-generated scouting intelligence, and AI-assisted enrichment to create a comprehensive hockey intelligence platform.
+TheProspector combines publicly available hockey information, licensed data where applicable, organization-generated scouting intelligence, and AI-assisted enrichment to create a comprehensive hockey intelligence platform.
 
 The platform is designed around transparency regarding where information originates and how it is used.
 
@@ -169,6 +169,6 @@ All new integrations will continue to emphasize transparency, responsible data u
 
 # Commitment
 
-Dave Hall's Prospector is committed to building a trustworthy hockey intelligence platform where users understand where information comes from, how it is processed, and how it supports informed scouting decisions.
+TheProspector is committed to building a trustworthy hockey intelligence platform where users understand where information comes from, how it is processed, and how it supports informed scouting decisions.
 
 Transparency in data sourcing is a core part of earning and maintaining user trust.

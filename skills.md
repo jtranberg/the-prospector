@@ -8,7 +8,7 @@ Version: 1.0
 
 # Project Summary
 
-Dave Hall's Prospector is an AI-assisted hockey intelligence platform designed to aggregate, normalize, enrich, and visualize global player data for scouts, coaches, and hockey operations staff.
+The Prospector is an AI-assisted hockey intelligence platform designed to aggregate, normalize, enrich, and visualize global player data for scouts, coaches, and hockey operations staff.
 
 The application combines a continually growing MongoDB prospect database with Elite Prospects data enrichment to provide fast player discovery, statistical analysis, scouting insights, and interactive dashboards.
 

@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Release Notes
 
-This document summarizes major platform milestones, new capabilities, engineering improvements, and documentation updates for Dave Hall's Prospector.
+This document summarizes major platform milestones, new capabilities, engineering improvements, and documentation updates for TheProspector.
 
 Each release reflects the platform's ongoing evolution as a modern hockey intelligence system.
 
@@ -24,7 +24,7 @@ Each release reflects the platform's ongoing evolution as a modern hockey intell
 
 ## Overview
 
-Version 1.0 establishes the core platform architecture and introduces the first complete professional release of Dave Hall's Prospector.
+Version 1.0 establishes the core platform architecture and introduces the first complete professional release of TheProspector.
 
 This release transforms the project from a scouting utility into a comprehensive hockey intelligence platform.
 
@@ -150,7 +150,7 @@ See **ROADMAP.md** for additional details.
 
 # Acknowledgements
 
-Dave Hall's Prospector represents the continued evolution of App Intelligence's commitment to building practical, maintainable, and responsible software for professional hockey organizations.
+TheProspector represents the continued evolution of App Intelligence's commitment to building practical, maintainable, and responsible software for professional hockey organizations.
 
 Version 1.0 establishes the foundation for future growth while demonstrating modern engineering practices, thoughtful product design, and transparent platform governance.
 
@@ -158,6 +158,6 @@ Version 1.0 establishes the foundation for future growth while demonstrating mod
 
 # Thank You
 
-Thank you to everyone who has contributed ideas, testing, feedback, and support during the development of Dave Hall's Prospector.
+Thank you to everyone who has contributed ideas, testing, feedback, and support during the development of TheProspector.
 
 Every release reflects a commitment to continuous improvement and to building software that helps hockey professionals discover talent more efficiently and make better-informed decisions.

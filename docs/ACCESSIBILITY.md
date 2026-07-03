@@ -1,4 +1,4 @@
-# Dave Hall's Prospector
+# TheProspector
 
 **Version:** 1.0 Professional Edition
 
@@ -12,7 +12,7 @@
 
 # Accessibility
 
-Dave Hall's Prospector is committed to providing an accessible, usable, and inclusive experience for scouts, coaches, analysts, administrators, and hockey operations staff.
+TheProspector is committed to providing an accessible, usable, and inclusive experience for scouts, coaches, analysts, administrators, and hockey operations staff.
 
 Accessibility is considered an ongoing engineering commitment rather than a one-time objective. As the platform evolves, accessibility improvements remain an important part of product development.
 
@@ -59,7 +59,7 @@ Visual consistency helps users quickly understand the platform and focus on scou
 
 # Responsive Design
 
-Dave Hall's Prospector is designed to function across a variety of screen sizes.
+TheProspector is designed to function across a variety of screen sizes.
 
 Current support includes:
 
@@ -160,6 +160,6 @@ The goal is to ensure that improvements to the platform also improve its usabili
 
 # Commitment
 
-Dave Hall's Prospector is committed to building software that is practical, understandable, and accessible.
+TheProspector is committed to building software that is practical, understandable, and accessible.
 
 Accessibility is viewed as an essential aspect of professional software quality and will continue to evolve alongside the platform through continuous engineering and user feedback.

@@ -386,7 +386,7 @@ console.log(user);
             <h2>🏒 Welcome to ScoutBoard</h2>
 
             <p>
-              Welcome to the Dave Hall's Global Hockey Intelligence Platform.
+              Welcome to the TheGlobal Hockey Intelligence Platform.
               The Prospector currently contains over{" "}
               <strong>204,000+ hockey prospects from 107 countries</strong> and
               continues to grow.
