@@ -12,8 +12,6 @@ import playerProfileRoutes from "./routes/playerProfiles.js";
 
 import helmet from "helmet";
 
-
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -22,8 +20,13 @@ dotenv.config({
 });
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5050;
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 let authConnection;
 
 export function getAuthConnection() {

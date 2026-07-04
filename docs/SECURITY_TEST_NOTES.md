@@ -405,3 +405,27 @@ Notes:
 Endpoint does not expose secrets, but publicly reveals platform-level scouting/pipeline counts.
 If this is intended for public dashboard marketing, acceptable.
 If this is internal SaaS intelligence, protect with requireAuth.
+
+
+### Manual Prospect Update - No Token
+
+Command:
+PATCH /api/prospects/360881/manual
+
+Status:
+❌ Critical Fail
+
+Issues:
+Unauthenticated request successfully updated a prospect.
+Public users can write manualNotes to MongoDB.
+Response returns full Mongo document including rawElite and upstream API-key links.
+
+Expected:
+401 Authentication required
+
+Fix:
+Protect route with requireAuth.
+Use workspace/user ownership model for notes if notes are SaaS/private.
+Return sanitized prospect DTO only.
+
+
