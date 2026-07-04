@@ -102,13 +102,13 @@ function App() {
             Prospect Database
           </Link>
 
-          {/* <Link
+          <Link
             to="/trust"
             className="nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
             Trust Center
-          </Link> */}
+          </Link>
 
           <Link
             to="/contact"

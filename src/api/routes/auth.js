@@ -11,6 +11,8 @@ import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+const ALLOWED_WORKSPACE_TYPES = ["FAMILY", "SCOUT", "TEAM", "AGENCY"];
+
 function getModels() {
   const authDb = getAuthConnection();
 
@@ -29,6 +31,67 @@ function createSlug(value) {
     .replace(/^-+|-+$/g, "");
 }
 
+function cleanUrl(value) {
+  const url = String(value || "").trim();
+
+  if (!url) return "";
+
+  try {
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      return "";
+    }
+
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+function cleanHexColor(value, fallback) {
+  const color = String(value || "").trim();
+
+  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : fallback;
+}
+
+function sanitizeBranding(branding = {}) {
+  return {
+    logoUrl: cleanUrl(branding.logoUrl),
+    heroImageUrl: cleanUrl(branding.heroImageUrl),
+    primaryColor: cleanHexColor(branding.primaryColor, "#5cc489"),
+    secondaryColor: cleanHexColor(branding.secondaryColor, "#101827"),
+    tagline: String(branding.tagline || "").trim().slice(0, 120),
+    website: cleanUrl(branding.website),
+  };
+}
+
+function sanitizeSettings(settings = {}) {
+  return {
+    allowSharedWatchlists: Boolean(settings.allowSharedWatchlists),
+    allowCardExports: Boolean(settings.allowCardExports),
+    allowMediaUploads: Boolean(settings.allowMediaUploads),
+    allowProspectEnrichment: Boolean(settings.allowProspectEnrichment),
+    allowAIReports: Boolean(settings.allowAIReports),
+    allowExports: Boolean(settings.allowExports),
+    allowAPI: Boolean(settings.allowAPI),
+  };
+}
+
+function getSafeWorkspace(workspace) {
+  if (!workspace) return null;
+
+  return {
+    id: workspace._id.toString(),
+    name: workspace.name,
+    slug: workspace.slug,
+    workspaceType: workspace.workspaceType,
+    plan: workspace.plan,
+    branding: workspace.branding,
+    settings: workspace.settings,
+  };
+}
+
 function getSafeUser(user, workspace = null) {
   return {
     id: user._id.toString(),
@@ -37,17 +100,7 @@ function getSafeUser(user, workspace = null) {
     avatarUrl: user.avatarUrl || "",
     workspaceId: user.workspaceId?.toString?.() || String(user.workspaceId),
     platformRole: user.platformRole,
-    workspace: workspace
-      ? {
-          id: workspace._id.toString(),
-          name: workspace.name,
-          slug: workspace.slug,
-          workspaceType: workspace.workspaceType,
-          plan: workspace.plan,
-          branding: workspace.branding,
-          settings: workspace.settings,
-        }
-      : null,
+    workspace: getSafeWorkspace(workspace),
   };
 }
 
@@ -80,6 +133,12 @@ router.post("/register", async (req, res) => {
     if (String(password).length < 8) {
       return res.status(400).json({
         error: "Password must be at least 8 characters",
+      });
+    }
+
+    if (!ALLOWED_WORKSPACE_TYPES.includes(cleanWorkspaceType)) {
+      return res.status(400).json({
+        error: "Invalid workspace type",
       });
     }
 
@@ -202,6 +261,12 @@ router.patch("/workspace", requireAuth, async (req, res) => {
   try {
     const { Workspace } = getModels();
 
+    if (req.user.workspaceRole !== "OWNER") {
+      return res.status(403).json({
+        error: "Insufficient permissions",
+      });
+    }
+
     const { name, workspaceType, branding, settings } = req.body;
 
     const update = {};
@@ -225,26 +290,57 @@ router.patch("/workspace", requireAuth, async (req, res) => {
     }
 
     if (workspaceType !== undefined) {
-      update.workspaceType = String(workspaceType).trim().toUpperCase();
+      const cleanWorkspaceType = String(workspaceType || "")
+        .trim()
+        .toUpperCase();
+
+      if (!ALLOWED_WORKSPACE_TYPES.includes(cleanWorkspaceType)) {
+        return res.status(400).json({
+          error: "Invalid workspace type",
+        });
+      }
+
+      update.workspaceType = cleanWorkspaceType;
     }
 
-    if (branding && typeof branding === "object") {
-      update.branding = branding;
+    if (branding !== undefined) {
+      if (!branding || typeof branding !== "object" || Array.isArray(branding)) {
+        return res.status(400).json({
+          error: "Invalid branding settings",
+        });
+      }
+
+      update.branding = sanitizeBranding(branding);
     }
 
-    if (settings && typeof settings === "object") {
-      update.settings = settings;
+    if (settings !== undefined) {
+      if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+        return res.status(400).json({
+          error: "Invalid workspace settings",
+        });
+      }
+
+      update.settings = sanitizeSettings(settings);
     }
 
     const workspace = await Workspace.findByIdAndUpdate(
       req.user.workspaceId,
       update,
-      { new: true },
+      {
+        new: true,
+        runValidators: true,
+      },
     );
+
+    if (!workspace) {
+      return res.status(404).json({
+        error: "Workspace not found",
+      });
+    }
 
     return res.json({
       ok: true,
-      workspace,
+      workspace: getSafeWorkspace(workspace),
     });
   } catch (error) {
     console.error("Update workspace error:", error);
