@@ -330,3 +330,78 @@ Status:
 Notes:
 Live API rejects settings when sent as an array.
 Response: "Invalid workspace settings"
+
+--------------------------------
+
+### Prospect Sync - No Token
+
+Command:
+POST /api/prospects/sync
+
+Status:
+❌ Fail
+
+Issues:
+Unauthenticated request reached the sync operation.
+Database duplicate key error was exposed to the client.
+
+Expected:
+401 Authentication required
+
+Fix:
+Protect route with requireAuth and preferably admin/platform role check.
+Return generic error messages only.
+
+
+### Prospect Sync Range - No Token
+
+Command:
+POST /api/prospects/sync-range
+
+Status:
+❌ Fail
+
+Issues:
+Unauthenticated request reached the sync-range operation.
+Database duplicate key error was exposed to the client.
+
+Expected:
+401 Authentication required
+
+Fix:
+Protect route with requireAuth and admin/platform role middleware.
+Return generic error messages only.
+
+### Prospect Probe - Public Diagnostic Route
+
+Command:
+GET /api/prospects/probe
+
+Status:
+❌ Fail
+
+Issues:
+Public diagnostic/probe route is exposed.
+Response includes upstream API _links with apiKey query parameter.
+
+Expected:
+Route should be removed from production OR protected with requireAuth + admin-only access.
+Response should never include upstream API-key links.
+
+Fix:
+Disable /probe in production or wrap with admin middleware.
+Sanitize all upstream _links before returning any response.
+
+
+### Pipeline Summary - Public Access
+
+Command:
+GET /api/prospects/pipeline-summary
+
+Status:
+⚠️ Review
+
+Notes:
+Endpoint does not expose secrets, but publicly reveals platform-level scouting/pipeline counts.
+If this is intended for public dashboard marketing, acceptable.
+If this is internal SaaS intelligence, protect with requireAuth.

@@ -5,6 +5,8 @@ import { getCache, setCache } from "../utils/cache.js";
 import Prospect from "../models/Prospect.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 
+
+
 const router = express.Router();
 
 const ELITE_BASE_URL = "https://api.eliteprospects.com/v1";
@@ -114,6 +116,71 @@ function mapElitePlayer(player) {
     source: "elite_prospects",
   };
 }
+
+function toProspectDTO(player) {
+  if (!player) return null;
+
+  return {
+    eliteId: player.eliteId,
+    id: player.id,
+
+    name: player.name,
+    team: player.team,
+    league: player.league,
+    position: player.position,
+
+    nationality: player.nationality,
+    secondaryNationality: player.secondaryNationality,
+
+    games: player.games,
+    goals: player.goals,
+    assists: player.assists,
+    points: player.points,
+    ppg: player.ppg,
+    plusMinus: player.plusMinus,
+    pim: player.pim,
+
+    age: player.age,
+    yearOfBirth: player.yearOfBirth,
+    dateOfBirth: player.dateOfBirth,
+
+    shoots: player.shoots,
+    handednessLabel: player.handednessLabel,
+
+    height: player.height,
+    heightImperial: player.heightImperial,
+    weight: player.weight,
+    weightImperial: player.weightImperial,
+
+    season: player.season,
+    jerseyNumber: player.jerseyNumber,
+    leagueLevel: player.leagueLevel,
+    leagueType: player.leagueType,
+    teamCountry: player.teamCountry,
+
+    imageUrl: player.imageUrl,
+    eliteUrl: player.eliteUrl,
+
+    status: player.status,
+    statusText: player.statusText,
+    gameStatus: player.gameStatus,
+    upside: player.upside,
+
+    enriched: player.enriched,
+    enrichedAt: player.enrichedAt,
+
+    manualHeight: player.manualHeight,
+    manualWeight: player.manualWeight,
+    manualShoots: player.manualShoots,
+    manualBirthYear: player.manualBirthYear,
+    manualDateOfBirth: player.manualDateOfBirth,
+    manualAge: player.manualAge,
+    manualPlusMinus: player.manualPlusMinus,
+    manualJerseyNumber: player.manualJerseyNumber,
+    manualNotes: player.manualNotes,
+  };
+}
+
 // Preserves our mapped fields plus the raw Elite payload.
 function normalizeProspectForMongo(player) {
   const mapped = mapElitePlayer(player);
@@ -431,7 +498,7 @@ router.post("/sync", requireAuth, requireAdmin, async (req, res) => {
 
 // POST /api/prospects/sync-range
 // Controlled importer for several pages.
-router.post("/sync-range", async (req, res) => {
+router.post("/sync-range", requireAuth, requireAdmin, async (req, res) => {
   try {
     const limit = Number(req.query.limit || 100);
     const start = Number(req.query.start || 0);
@@ -632,7 +699,7 @@ async function searchProspects(req, res) {
       limit: safeLimit,
       totalPages: Math.ceil(total / safeLimit),
       sort,
-      players,
+      players: players.map(toProspectDTO),
     });
   } catch (error) {
     console.error("Mongo prospect search error:", error.message);
@@ -764,7 +831,7 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
       success: true,
       source: "elite_prospects",
       action: "enriched",
-      prospect: saved,
+      prospect: toProspectDTO(saved),
     });
   } catch (error) {
     console.error("Prospect enrich error:", error.message);
@@ -821,7 +888,7 @@ router.get("/live/:id", async (req, res) => {
 
 // GET /api/prospects/probe
 // Debug helper for testing Elite API responses.
-router.get("/probe", async (req, res) => {
+router.get("/probe", requireAuth, requireAdmin, async (req, res) => {
   try {
     const query = new URLSearchParams({
       ...req.query,
@@ -857,7 +924,7 @@ router.get("/probe", async (req, res) => {
 // Saves scout-entered manual data into MongoDB.
 // This does NOT update Elite Prospects.
 // Manual fields are our app-level scouting intelligence layer.
-router.patch("/:eliteId/manual", async (req, res) => {
+router.patch("/:eliteId/manual", requireAuth, async (req, res) => {
   try {
     const { eliteId } = req.params;
 
@@ -900,13 +967,13 @@ router.patch("/:eliteId/manual", async (req, res) => {
       });
     }
 
-    res.json({
-      success: true,
-      source: "mongo",
-      action: "manual_update",
-      eliteId: String(eliteId),
-      prospect: updated,
-    });
+   res.json({
+  success: true,
+  source: "mongo",
+  action: "manual_update",
+  eliteId: String(eliteId),
+  prospect: toProspectDTO(updated),
+});
   } catch (error) {
     console.error("Manual prospect update error:", error.message);
 
@@ -1057,7 +1124,7 @@ router.get("/:eliteId", async (req, res) => {
       });
     }
 
-    res.json(player);
+    res.json(toProspectDTO(player));
   } catch (error) {
     res.status(500).json({
       error: error.message,
