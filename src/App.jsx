@@ -82,20 +82,13 @@ function App() {
               (user?.name ? `${user.name}'s Prospector` : "The Prospector")}
           </strong>
 
-          <button
-            className="hamburger-button"
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label="Toggle navigation menu"
-          >
-            ☰
-          </button>
+          
         </div>
 
         <div className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
           <Link
             to="/"
-            className="nav-pill"
+            className="nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
             Dashboard
@@ -103,7 +96,7 @@ function App() {
 
           <Link
             to="/prospects"
-            className="nav-pill"
+            className="nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
             Prospect Database
@@ -111,7 +104,7 @@ function App() {
 
           {/* <Link
             to="/trust"
-            className="nav-pill"
+            className="nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
             Trust Center
@@ -119,7 +112,7 @@ function App() {
 
           <Link
             to="/contact"
-            className="nav-pill"
+            className="nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
             Contact
@@ -205,7 +198,7 @@ function App() {
             <>
               <Link
                 to="/login"
-                className="nav-pill"
+                className="nav-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Login
@@ -213,7 +206,7 @@ function App() {
 
               <Link
                 to="/register"
-                className="nav-pill"
+                className="nav-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Register
@@ -221,6 +214,15 @@ function App() {
             </>
           )}
         </div>
+        <button
+            className="hamburger-button"
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+        
       </nav>
 
       <Routes>
