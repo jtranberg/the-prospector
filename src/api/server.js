@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 
 import prospectsRoutes from "./routes/prospects.js";
 import authRoutes from "./routes/auth.js";
+import playerProfileRoutes from "./routes/playerProfiles.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +32,10 @@ export function getAuthConnection() {
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "https://the-prospector.netlify.app"],
+    origin: [
+      "http://localhost:5173",
+      "https://the-prospector.netlify.app",
+    ],
   }),
 );
 
@@ -44,13 +48,17 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
+app.use("/api/player-profiles", playerProfileRoutes);
 
 async function startServer() {
   try {
+    // Main Prospector database
     await mongoose.connect(process.env.MONGODB_URI);
 
+    // Authentication / Workspace database
     authConnection = await mongoose
       .createConnection(process.env.MONGODB_AUTH_URI)
       .asPromise();
@@ -59,7 +67,9 @@ async function startServer() {
     console.log("✅ Auth MongoDB connected");
 
     app.listen(PORT, () => {
-      console.log(`🚀 The Prospector API running on http://localhost:${PORT}`);
+      console.log(
+        `🚀 The Prospector API running on http://localhost:${PORT}`,
+      );
     });
   } catch (error) {
     console.error("❌ MongoDB connection failed");

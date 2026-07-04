@@ -2616,3 +2616,28 @@ td small {
     0 4px 18px rgba(0,0,0,.85),
     0 0 30px rgba(0,0,0,.7);
 }
+
+.section-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-toggle h2 {
+  margin-top: 0;
+}
+
+.toggle-icon {
+  flex: 0 0 auto;
+  color: #5cc489;
+  font-size: 1.35rem;
+  font-weight: 900;
+}

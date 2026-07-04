@@ -41,6 +41,10 @@ export default function PlayerDashboardPage() {
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
 
+  // Controls whether the long player profile creation form is visible.
+  // Keeps the dashboard clean until the player chooses to create a profile.
+  const [showCreateProfile, setShowCreateProfile] = useState(false);
+
   useEffect(() => {
     async function loadMapStats() {
       try {
@@ -181,57 +185,301 @@ export default function PlayerDashboardPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card player-hero-card">
-  <img
-    src="/playerHero.png"
-    alt="Player Dashboard"
-    className="hero-image"
-  />
+        <img
+          src="/playerHero.png"
+          alt="Player Dashboard"
+          className="hero-image"
+        />
 
-  <div className="hero-overlay">
-    <h1>{workspaceName}</h1>
-  </div>
-</section>
+        <div className="hero-overlay">
+          <h1>{workspaceName}</h1>
+        </div>
+      </section>
 
-<section className="dashboard-card">
-  <p className="eyebrow">Player Dashboard</p>
+      <section className="dashboard-card">
+        <p className="eyebrow">Player Dashboard</p>
 
-  <h1>{workspaceName}</h1>
+        <h1>{workspaceName}</h1>
 
-  <p className="muted">
-    Claim your profile, build your career timeline, preserve milestones,
-    and showcase your hockey journey.
-  </p>
+        <p className="muted">
+          Claim your profile, build your career timeline, preserve milestones,
+          and showcase your hockey journey.
+        </p>
 
-  <form
-    className="family-player-search"
-    onSubmit={handlePlayerSearch}
-  >
-    <input
-      className="scout-input"
-      type="text"
-      value={playerQuery}
-      onChange={(event) => setPlayerQuery(event.target.value)}
-      placeholder="Search your name or Elite ID"
-    />
+        <form className="family-player-search" onSubmit={handlePlayerSearch}>
+          <input
+            className="scout-input"
+            type="text"
+            value={playerQuery}
+            onChange={(event) => setPlayerQuery(event.target.value)}
+            placeholder="Search your name or Elite ID"
+          />
 
-    <button
-      className="button-link"
-      type="submit"
-      disabled={searching}
-    >
-      {searching ? "Searching..." : "Find My Profile"}
-    </button>
-  </form>
+          <button className="button-link" type="submit" disabled={searching}>
+            {searching ? "Searching..." : "Find My Profile"}
+          </button>
+        </form>
 
-  {searchError && (
-    <p className="error-text">{searchError}</p>
-  )}
+        {searchError && <p className="error-text">{searchError}</p>}
+      </section>
 
-  <p className="muted">
-    Can't find yourself? You will soon be able to submit a verified player
-    profile for review and inclusion.
-  </p>
-</section>
+      <section className="dashboard-card">
+        {/* Accordion header for the full create-profile form */}
+        <button
+          className="section-toggle"
+          type="button"
+          onClick={() => setShowCreateProfile((current) => !current)}
+          aria-expanded={showCreateProfile}
+        >
+          <div>
+            <p className="eyebrow">Create Player Profile</p>
+            <h2>Add Your Player Card</h2>
+          </div>
+
+          <span className="toggle-icon">
+            {showCreateProfile ? "▲" : "▼"}
+          </span>
+        </button>
+
+        <p className="muted">
+          Can't find your player profile? Create your own verified player
+          profile and begin building your permanent hockey record. If you don't
+          yet have an Elite ID, simply leave it blank — you can link it later.
+        </p>
+
+        {/* Keep the dashboard compact until the player opens this section */}
+        {showCreateProfile && (
+          <form className="player-profile-form">
+            <div className="form-section">
+              <h3>Player Information</h3>
+
+              <div className="form-grid">
+                <label>
+                  Player Name *
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="name"
+                    placeholder="John Smith"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Elite ID (optional)
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="eliteId"
+                    placeholder="123456"
+                  />
+                </label>
+
+                <label>
+                  Jersey Number
+                  <input
+                    className="scout-input"
+                    type="number"
+                    name="jerseyNumber"
+                    placeholder="17"
+                  />
+                </label>
+
+                <label>
+                  Date of Birth
+                  <input
+                    className="scout-input"
+                    type="date"
+                    name="dateOfBirth"
+                  />
+                </label>
+
+                <label>
+                  Nationality
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="nationality"
+                    placeholder="Canada"
+                  />
+                </label>
+
+                <label>
+                  Place of Birth
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="placeOfBirth"
+                    placeholder="Victoria, BC"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="form-section">
+              <h3>Hockey Details</h3>
+
+              <div className="form-grid">
+                <label>
+                  Position
+                  <select className="scout-input" name="position">
+                    <option value="">Select Position</option>
+                    <option>Forward</option>
+                    <option>Defence</option>
+                    <option>Goalie</option>
+                  </select>
+                </label>
+
+                <label>
+                  Shoots
+                  <select className="scout-input" name="shoots">
+                    <option value="">Select</option>
+                    <option>Left</option>
+                    <option>Right</option>
+                  </select>
+                </label>
+
+                <label>
+                  Catches
+                  <select className="scout-input" name="catches">
+                    <option value="">Goalies only</option>
+                    <option>Left</option>
+                    <option>Right</option>
+                  </select>
+                </label>
+
+                <label>
+                  Height
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="height"
+                    placeholder={`6'1"`}
+                  />
+                </label>
+
+                <label>
+                  Weight (lbs)
+                  <input
+                    className="scout-input"
+                    type="number"
+                    name="weight"
+                    placeholder="185"
+                  />
+                </label>
+
+                <label>
+                  Current Team
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="team"
+                    placeholder="Victoria Grizzlies"
+                  />
+                </label>
+
+                <label>
+                  League
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="league"
+                    placeholder="BCHL"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="form-section">
+              <h3>Education & Media</h3>
+
+              <div className="form-grid">
+                <label>
+                  School
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="school"
+                    placeholder="Belmont Secondary"
+                  />
+                </label>
+
+                <label>
+                  Graduation Year
+                  <input
+                    className="scout-input"
+                    type="number"
+                    name="graduationYear"
+                    placeholder="2028"
+                  />
+                </label>
+
+                <label className="form-span-2">
+                  Profile Image URL
+                  <input
+                    className="scout-input"
+                    type="url"
+                    name="imageUrl"
+                    placeholder="https://..."
+                  />
+                </label>
+
+                <label className="form-span-2">
+                  Highlight Video URL
+                  <input
+                    className="scout-input"
+                    type="url"
+                    name="videoUrl"
+                    placeholder="YouTube, Hudl or Vimeo"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="form-section">
+              <h3>Contact & Verification</h3>
+
+              <div className="form-grid">
+                <label>
+                  Contact Email
+                  <input
+                    className="scout-input"
+                    type="email"
+                    name="contactEmail"
+                    placeholder="player@example.com"
+                  />
+                </label>
+
+                <label>
+                  Coach Name
+                  <input
+                    className="scout-input"
+                    type="text"
+                    name="coachName"
+                    placeholder="Coach name"
+                  />
+                </label>
+
+                <label className="form-span-2">
+                  About Me
+                  <textarea
+                    className="scout-input"
+                    rows={5}
+                    name="bio"
+                    placeholder="Tell scouts about your playing style, goals, achievements, and hockey journey..."
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="dashboard-actions">
+              <button className="button-link" type="submit">
+                Create My Hockey Profile
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
 
       {myPlayer && (
         <section className="dashboard-card">
@@ -330,7 +578,7 @@ export default function PlayerDashboardPage() {
           <h2>Digital Keepsakes</h2>
 
           <p className="muted">
-            Each enriched card becomes a snapshot in time, preserving who you
+            Each enriched card preserves a snapshot in time, preserving who you
             were, where you played, and how your story evolved.
           </p>
         </article>
