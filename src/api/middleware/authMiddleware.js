@@ -18,9 +18,9 @@ function getModels() {
 export async function requireAuth(req, res, next) {
   try {
     const { User, Workspace } = getModels();
-    console.log("User:", User);
-console.log("typeof User:", typeof User);
-console.log("User.findById:", User?.findById);
+   
+
+
 
     const authHeader = req.headers.authorization || "";
 
@@ -110,4 +110,20 @@ export function requireRole(...allowedRoles) {
 
     next();
   };
+}
+
+export function requireAdmin(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({
+      error: "Authentication required",
+    });
+  }
+
+  if (req.user.platformRole !== "ADMIN") {
+    return res.status(403).json({
+      error: "Admin access required",
+    });
+  }
+
+  next();
 }
