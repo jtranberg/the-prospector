@@ -3,7 +3,10 @@ import express from "express";
 import fetch from "node-fetch";
 import { getCache, setCache } from "../utils/cache.js";
 import Prospect from "../models/Prospect.js";
-import { requireAuth } from "../middleware/authMiddleware.js";
+import {
+  requireAuth,
+  requireAdmin,
+} from "../middleware/authMiddleware.js";
 
 
 
