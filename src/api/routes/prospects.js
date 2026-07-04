@@ -395,7 +395,7 @@ router.get("/stats/positions", async (req, res) => {
 
 // POST /api/prospects/sync
 // Manual one-page Mongo import.
-router.post("/sync", async (req, res) => {
+router.post("/sync", requireAuth, requireAdmin, async (req, res) => {
   try {
     const limit = Number(req.query.limit || 100);
     const offset = Number(req.query.offset || 0);

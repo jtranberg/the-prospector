@@ -302,3 +302,31 @@ Status:
 Notes:
 Workspace endpoint correctly validates JWT before processing the request.
 Fake tokens are rejected without exposing any information.
+
+### Workspace Type Validation - Live Retest
+
+Status:
+✅ Fixed
+
+Notes:
+Live API now rejects invalid workspaceType values.
+Tested with SUPER_ADMIN.
+Response: "Invalid workspace type"
+
+### Branding Validation - Array Payload
+
+Status:
+✅ Fixed
+
+Notes:
+Live API rejects branding when sent as an array.
+Response: "Invalid branding settings"
+
+### Settings Validation - Array Payload
+
+Status:
+✅ Fixed
+
+Notes:
+Live API rejects settings when sent as an array.
+Response: "Invalid workspace settings"
