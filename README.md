@@ -11,11 +11,14 @@
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js\&logoColor=white\&style=flat-square)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Dual%20Database-47A248?logo=mongodb\&logoColor=white\&style=flat-square)
 ![Security](https://img.shields.io/badge/Security-Verified-success?style=flat-square)
-
+![Security](https://img.shields.io/badge/Security-Live%20Production%20Verified-success?style=flat-square)
+![Security](https://img.shields.io/badge/Security-Live%20Production%20Verified-success?style=flat-square)
+![Documentation](https://img.shields.io/badge/Documentation-17%20Engineering%20Guides-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-Proprietary-red?style=flat-square)
 ![Maintained](https://img.shields.io/badge/Maintained-Yes-success?style=flat-square)
 ![Architecture](https://img.shields.io/badge/Architecture-Multi--Tenant-555?style=flat-square)
-![Documentation](https://img.shields.io/badge/Documentation-Trust%20Center-blue?style=flat-square)
+![Documentation](https://img.shields.io/badge/Documentation-Production%20Verified-blue?style=flat-square)
+
 
 <p align="center">
   <a href="docs/ABOUT.md">
