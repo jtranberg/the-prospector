@@ -1,6 +1,6 @@
 # Prospector Security Test Matrix
 
-**Project:** Dave Hall's Prospector  
+**Project:** The Prospector  
 **Version:** 1.0  
 **Created:** July 2026
 
@@ -8,7 +8,7 @@
 
 # Objective
 
-Verify that Prospector is secure for production deployment by testing
+Verify that The Prospector is secure for production deployment by testing
 authentication, authorization, API security, database separation,
 input validation, deployment configuration, and SaaS tenant isolation.
 
