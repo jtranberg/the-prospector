@@ -16,7 +16,7 @@ export default function AboutPage() {
 
       <h2>The Original Mission</h2>
       <p>
-        The platform was first built as Dave Hall&apos;s secret weapon — a
+        The platform was first built as a secret weapon — a
         practical scouting advantage designed to support hockey operations,
         research, and preparation.
       </p>
@@ -37,12 +37,12 @@ export default function AboutPage() {
 
       <h2>Built by App Intelligence</h2>
       <p>
-        Dave Hall&apos;s Prospector is developed by App Intelligence as a modern
+        The Prospector is developed by App Intelligence as a modern
         hockey intelligence system combining software engineering, data
         visualization, practical scouting workflows, and responsible AI.
       </p>
 
-      <h2>The Dave Hall Standard</h2>
+      <h2>The Prospector Standard</h2>
       <p>
         Every player deserves to be evaluated with preparation, curiosity,
         fairness, and respect. The Prospector exists to help organizations find

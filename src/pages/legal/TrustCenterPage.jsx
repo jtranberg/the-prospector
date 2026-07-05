@@ -69,7 +69,7 @@ export default function TrustCenterPage() {
         <h1>Built for responsible hockey intelligence.</h1>
 
         <p className="trust-hero-text">
-          Dave Hall&apos;s Prospector is designed to support scouting,
+          The Prospector is designed to support scouting,
           evaluation, research, and hockey operations through transparent data
           practices, responsible AI, and secure platform design.
         </p>
@@ -143,7 +143,7 @@ export default function TrustCenterPage() {
       </section>
 
       <section className="trust-statement">
-        <p className="eyebrow">The Dave Hall Standard</p>
+        <p className="eyebrow">The Prospector Standard</p>
 
         <h2>Data helps identify patterns. Scouts provide the judgment.</h2>
 
