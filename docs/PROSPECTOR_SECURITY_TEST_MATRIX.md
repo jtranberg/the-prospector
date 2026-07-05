@@ -1,222 +1,321 @@
-# Prospector Security Test Matrix
+# The Prospector Security Test Matrix
 
 **Project:** The Prospector  
-**Version:** 1.0  
-**Created:** July 2026
+**Version:** 2.0 Professional  
+**Document Type:** Release Security Test Matrix  
+**Maintained By:** App Intelligence  
+**Last Updated:** July 2026
 
 ---
 
-# Objective
+# Purpose
 
-Verify that The Prospector is secure for production deployment by testing
-authentication, authorization, API security, database separation,
-input validation, deployment configuration, and SaaS tenant isolation.
+The Security Test Matrix defines the minimum security verification required before every production release of The Prospector.
 
-Every test should receive one of the following statuses:
+It serves as the operational checklist used during development, staging, and production deployments to verify that security controls remain effective as the platform evolves.
 
-- ⬜ Not Tested
-- 🟡 Needs Investigation
-- ✅ Pass
-- ❌ Fail
-- 🔧 Fixed
+Detailed findings, remediation steps, and completed audits are documented separately in **SECURITY_VERIFICATION.md**.
+
+---
+
+# Objectives
+
+Verify that The Prospector maintains production-ready security across:
+
+- Authentication
+- Authorization
+- Workspace security
+- Role enforcement
+- API security
+- DTO response serialization
+- Database separation
+- Tenant isolation
+- Input validation
+- Deployment configuration
+- Operational logging
+- Production hardening
+
+---
+
+# Test Status
+
+| Status | Meaning |
+|---------|---------|
+| ⬜ | Not Tested |
+| 🟡 | Needs Investigation |
+| ✅ | Pass |
+| ❌ | Fail |
+| 🔧 | Fixed and Verified |
 
 ---
 
 # Test Environment
 
-Frontend:
+## Frontend
+
 - Netlify Production
 - Netlify Preview
 
-Backend:
-- Render API
+## Backend
 
-Database:
-- MongoDB Atlas
-- Users Database
-- Prospects Database
+- Render Production API
 
-Accounts:
+## Databases
 
-| Account | Role |
-|----------|------|
-| Admin | Administrator |
-| User A | Standard User |
-| User B | Standard User |
+### Identity Database
+
+- Users
+- Workspaces
+- Authentication
+- Platform Configuration
+
+### Prospect Database
+
+- Athlete Intelligence
+- Player Profiles
+- Analytics
+- Enrichment
+
+---
+
+# Test Accounts
+
+| Account | Platform Role | Workspace Role |
+|----------|---------------|----------------|
+| Platform Administrator | ADMIN | OWNER |
+| Organization Owner | USER | OWNER |
+| Scout | USER | SCOUT |
+| Family Account | USER | FAMILY |
 
 ---
 
 # Section 1 - Authentication
 
 | Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Login with valid credentials | Success | ⬜ | |
+|------|-----------------|:------:|------|
+| Valid login | Success | ⬜ | |
 | Invalid password | Generic error only | ⬜ | |
 | Unknown email | Generic error only | ⬜ | |
 | Missing JWT | 401 Unauthorized | ⬜ | |
 | Invalid JWT | 401 Unauthorized | ⬜ | |
 | Expired JWT | 401 Unauthorized | ⬜ | |
-| Logout | Token becomes unusable | ⬜ | |
-| Password hash returned by API | NEVER | ⬜ | |
+| Logout | Session invalidated | ⬜ | |
+| Password hash exposed | NEVER | ⬜ | |
+| Reset token exposed | NEVER | ⬜ | |
+| JWT secret exposed | NEVER | ⬜ | |
 
 ---
 
 # Section 2 - Authorization
 
 | Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
+|------|-----------------|:------:|------|
 | User accesses own profile | Allowed | ⬜ | |
 | User accesses another profile | Denied | ⬜ | |
 | User edits own profile | Allowed | ⬜ | |
 | User edits another profile | Denied | ⬜ | |
-| User promotes self to Admin | Denied | ⬜ | |
-| Admin routes require admin role | Yes | ⬜ | |
+| Workspace ownership enforced | Yes | ⬜ | |
+| User promotes self | Denied | ⬜ | |
+| Admin routes require ADMIN role | Yes | ⬜ | |
+| Sync routes protected | Yes | ⬜ | |
+| Probe routes protected | Yes | ⬜ | |
 
 ---
 
 # Section 3 - Prospect API
 
 | Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Public search works | Success | ⬜ | |
-| Invalid player ID | 404 | ⬜ | |
-| Enrichment works | Success | ⬜ | |
-| API key exposed | NEVER | ⬜ | |
-| Mongo connection exposed | NEVER | ⬜ | |
-| Stack trace returned | NEVER | ⬜ | |
+|------|-----------------|:------:|------|
+| Public search | Success | ⬜ | |
+| Invalid Elite ID | Safe 404 | ⬜ | |
+| Enrichment endpoint | Authorized only | ⬜ | |
+| Manual update | Authorized only | ⬜ | |
+| DTO response returned | Always | ⬜ | |
+| Mongo document exposed | NEVER | ⬜ | |
+| rawElite exposed | NEVER | ⬜ | |
+| rawEliteKeys exposed | NEVER | ⬜ | |
+| Mongo _id exposed | NEVER | ⬜ | |
+| __v exposed | NEVER | ⬜ | |
+| Internal timestamps exposed | NEVER | ⬜ | |
+| API keys exposed | NEVER | ⬜ | |
 
 ---
 
 # Section 4 - Database Separation
 
-Verify complete separation between Users and Prospects.
+Verify complete separation between Identity and Prospect databases.
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Prospect route returns user data | NEVER | ⬜ | |
-| User route returns prospect internals | NEVER | ⬜ | |
-| Password hash exposed | NEVER | ⬜ | |
-| JWT secret exposed | NEVER | ⬜ | |
-| Mongo URI exposed | NEVER | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| Prospect routes return user data | NEVER | ⬜ |
+| Auth routes return prospect internals | NEVER | ⬜ |
+| Identity database isolated | Yes | ⬜ |
+| Prospect database isolated | Yes | ⬜ |
+| Mongo connection strings exposed | NEVER | ⬜ |
 
 ---
 
-# Section 5 - SaaS Tenant Isolation
+# Section 5 - Multi-Tenant Workspace Isolation
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| User A sees own data | Yes | ⬜ | |
-| User A sees User B data | NEVER | ⬜ | |
-| User A edits User B notes | Denied | ⬜ | |
-| Workspace spoofing | Denied | ⬜ | |
-| Manual notes isolated | Yes | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| User accesses own workspace | Allowed | ⬜ |
+| Cross-workspace access | Denied | ⬜ |
+| Workspace spoofing | Denied | ⬜ |
+| Workspace role enforced | Yes | ⬜ |
+| Manual notes isolated | Yes | ⬜ |
+| Branding isolated | Yes | ⬜ |
+| Workspace settings isolated | Yes | ⬜ |
 
 ---
 
 # Section 6 - Input Validation
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Empty search | Safe | ⬜ | |
-| Extremely long search | Safe | ⬜ | |
-| HTML input | Escaped | ⬜ | |
-| JavaScript input | Escaped | ⬜ | |
-| Mongo operators ($ne, $gt, etc.) | Rejected | ⬜ | |
-| Unexpected JSON fields | Ignored | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| Empty search | Safe | ⬜ |
+| Long search | Safe | ⬜ |
+| HTML input | Sanitized | ⬜ |
+| JavaScript input | Sanitized | ⬜ |
+| Mongo operators | Rejected | ⬜ |
+| Invalid JSON | Safe error | ⬜ |
+| Unexpected fields | Ignored | ⬜ |
+| Invalid workspaceType | Rejected | ⬜ |
+| Invalid branding | Rejected | ⬜ |
+| Invalid settings | Rejected | ⬜ |
 
 ---
 
 # Section 7 - API Abuse
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Invalid HTTP methods | 405/404 | ⬜ | |
-| Missing Content-Type | Safe | ⬜ | |
-| Invalid JSON | Safe error | ⬜ | |
-| Large request body | Safe | ⬜ | |
-| Repeated requests | Rate limited | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| Invalid HTTP methods | 404 / 405 | ⬜ |
+| Missing Content-Type | Safe | ⬜ |
+| Large request body | Safe | ⬜ |
+| Duplicate requests | Safe | ⬜ |
+| Rate limiting | Operational | ⬜ |
 
 ---
 
 # Section 8 - Deployment
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| HTTPS enforced | Yes | ⬜ | |
-| HTTP redirects | Yes | ⬜ | |
-| CORS restricted | Yes | ⬜ | |
-| .env exposed | NEVER | ⬜ | |
-| Source maps exposed | Review | ⬜ | |
-| Dev endpoints disabled | Yes | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| HTTPS enforced | Yes | ⬜ |
+| CORS configured | Yes | ⬜ |
+| Helmet enabled | Yes | ⬜ |
+| trust proxy configured | Yes | ⬜ |
+| .env protected | Yes | ⬜ |
+| Dev endpoints disabled | Yes | ⬜ |
+| Probe endpoint protected | Yes | ⬜ |
 
 ---
 
 # Section 9 - Logging
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Render logs useful | Yes | ⬜ | |
-| User sees stack trace | NEVER | ⬜ | |
-| Secrets logged | NEVER | ⬜ | |
-| Mongo errors sanitized | Yes | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| Render logs useful | Yes | ⬜ |
+| Stack traces hidden | Yes | ⬜ |
+| Secrets logged | NEVER | ⬜ |
+| Mongo errors sanitized | Yes | ⬜ |
 
 ---
 
 # Section 10 - Performance & Availability
 
-| Test | Expected Result | Status | Notes |
-|------|-----------------|--------|------|
-| Search under load | Stable | ⬜ | |
-| Enrichment timeout | Graceful | ⬜ | |
-| Mongo reconnect | Automatic | ⬜ | |
-| API restart recovery | Automatic | ⬜ | |
+| Test | Expected Result | Status |
+|------|-----------------|:------:|
+| Search performance | Stable | ⬜ |
+| Enrichment timeout | Graceful | ⬜ |
+| Mongo reconnect | Automatic | ⬜ |
+| API recovery | Automatic | ⬜ |
 
 ---
 
-# Section 11 - Future Features
+# Section 11 - Security Regression Testing
 
-When new features are added, they receive their own security review.
+Every security fix must be re-tested before release.
 
-Examples:
+Required regression tests include:
 
-- Digital Player Card Export
-- AI Scouting Reports
-- PDF Generation
-- Image Uploads
-- Team Workspaces
-- Notes
-- Sharing
+- Authentication
+- Authorization
+- DTO serialization
+- Manual update protection
+- Sync protection
+- Probe protection
+- Workspace validation
+- Branding validation
+- Settings validation
+- Production security verification
+
+---
+
+# Future Feature Security Reviews
+
+Every new feature receives its own security review before production deployment.
+
+Examples include:
+
+- Digital Athlete Card Export
+- AI-Assisted Scouting Reports
+- Team Collaboration
 - Public Profiles
+- Image Uploads
+- PDF Generation
+- External Integrations
+- Public API
 
 ---
 
-# Security Checklist Before Every Release
+# Release Security Gate
 
-- Authentication verified
-- Authorization verified
-- Input validation verified
-- Tenant isolation verified
-- API routes verified
-- Deployment verified
+Before approving a production release, verify:
+
+- Authentication
+- Authorization
+- Workspace isolation
+- DTO serialization
+- API security
+- Deployment configuration
 - Secrets protected
-- Database separation verified
+- Database separation
 - Logging reviewed
-- Rate limiting verified
+- Regression suite completed
 
 ---
 
 # Release Approval
 
-| Item | Status |
-|-------|--------|
+| Area | Status |
+|------|:------:|
 | Authentication | ⬜ |
 | Authorization | ⬜ |
-| Database Security | ⬜ |
+| Workspace Security | ⬜ |
 | API Security | ⬜ |
+| DTO Serialization | ⬜ |
+| Database Separation | ⬜ |
 | Deployment | ⬜ |
-| Performance | ⬜ |
+| Regression Testing | ⬜ |
+| Production Verification | ⬜ |
 | Release Approved | ⬜ |
 
 ---
 
-**Goal:** Every production release should complete this checklist before deployment.
+# Related Documentation
+
+- SECURITY_VERIFICATION.md
+- SECURITY.md
+- SYSTEM_ARCHITECTURE.md
+- RESPONSIBLE_AI.md
+- CHANGELOG.md
+
+---
+
+**Release Policy**
+
+No production release is considered complete until this checklist has been executed, documented, and approved.
+
+The Security Test Matrix defines the minimum acceptable verification standard for every production deployment of The Prospector.
