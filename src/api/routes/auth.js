@@ -3,11 +3,12 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
-import { getAuthConnection } from "../server.js";
+
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
 import { createAuthToken } from "../lib/authTokens.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { getAuthConnection } from "../db/authDb.js";
 
 const router = express.Router();
 

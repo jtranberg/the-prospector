@@ -963,3 +963,497 @@ After restarting the local backend server, new workspace registrations succeeded
 
 Registration validation is now aligned across frontend, backend route validation, and the Workspace model.
 
+
+
+### Decision WS-NOTES-001 — Workspace Contribution Permissions
+
+**Status**
+
+✅ Product Rule Defined
+
+**Decision**
+
+Different workspace types may contribute different kinds of information to prospect cards.
+
+**Allowed Contributions**
+
+| Workspace Type | Allowed Action                                           |
+| -------------- | -------------------------------------------------------- |
+| SCOUT / TEAM   | Add private scouting notes to prospect cards             |
+| FAMILY         | Add family/player development details to enriched cards  |
+| PLAYER         | Add personal career details to enriched cards            |
+| FAN            | Add fan-facing saved details or public-safe comments     |
+| MEDIA          | Add media-specific enrichment, including approved photos |
+
+**Security Rule**
+
+Private scouting notes must be workspace-isolated.
+
+A note created by one workspace must not be visible to another workspace unless explicitly shared or published.
+
+**Implementation Direction**
+
+Global prospect data should remain on the main `Prospect` document.
+
+Workspace-specific contributions should move to a separate workspace-scoped model, such as:
+
+`ProspectWorkspaceNote`
+
+with:
+
+* `eliteId`
+* `workspaceId`
+* `userId`
+* `workspaceType`
+* `noteType`
+* `visibility`
+* `content`
+* `mediaUrl`
+* `createdAt`
+* `updatedAt`
+
+**Security Result**
+
+This preserves global prospect intelligence while preventing cross-workspace data leakage.
+
+
+
+### Finding WS-NOTES-001 — Workspace-Scoped Notes Required
+
+**Status**
+
+🟡 Deferred for Refactor
+
+**Observation**
+
+The current manual prospect update endpoint allows authenticated users to update manual prospect fields directly on the global Prospect document.
+
+**Current Endpoint**
+
+`PATCH /api/prospects/:eliteId/manual`
+
+**Current Behavior**
+
+A Family workspace owner successfully updated `manualNotes` for prospect `1141202`.
+
+**Security Concern**
+
+Manual notes appear to be stored globally on the Prospect record. If confirmed, notes created by one workspace may be visible to users in another workspace.
+
+**Product Decision**
+
+The platform should support role-specific contributions:
+
+* Scout / Team: private scouting notes
+* Family: development details on enriched cards
+* Player: personal career details on enriched cards
+* Fan: limited public-safe saved details
+* Media: media enrichment, including approved photos
+
+**Required Follow-Up**
+
+Refactor manual note storage into workspace-scoped contribution records before marking this area fully tenant-isolated.
+
+**Recommended Future Model**
+
+`ProspectWorkspaceContribution`
+
+Fields:
+
+* `eliteId`
+* `workspaceId`
+* `userId`
+* `workspaceType`
+* `contributionType`
+* `visibility`
+* `content`
+* `mediaUrl`
+* `createdAt`
+* `updatedAt`
+
+**Temporary Security Status**
+
+Manual update endpoint remains authenticated and DTO-sanitized, but workspace isolation for manual notes requires follow-up verification after refactor.
+
+
+
+### Test REG-002 — Player Workspace Registration Verification
+
+**Environment**
+
+Local API
+
+**Account**
+
+`jayplayer@test.com`
+
+**Endpoint**
+
+`GET /api/auth/me`
+
+**Result**
+
+```json
+{
+  "workspaceType": "PLAYER",
+  "workspaceRole": "OWNER",
+  "platformRole": "USER"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A newly registered Player account successfully logs in and receives the correct workspace type. Registration validation is now aligned for `PLAYER` workspaces.
+
+
+### Test WS-003 — Player Workspace Admin Route Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`POST /api/prospects/sync`
+
+**Authenticated Account**
+
+`jayplayer@test.com`
+
+**Workspace Type**
+
+`PLAYER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Player workspace owner cannot access protected synchronization routes. Admin-only backend enforcement remains effective for newly registered Player accounts.
+
+
+### Test WS-004 — Player Workspace Sync Range Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`POST /api/prospects/sync-range`
+
+**Authenticated Account**
+
+`jayplayer@test.com`
+
+**Workspace Type**
+
+`PLAYER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Player workspace owner cannot execute bulk synchronization. Admin-only backend enforcement remains effective for newly registered Player accounts.
+
+
+
+### Test WS-005 — Player Workspace Probe Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`GET /api/prospects/probe`
+
+**Authenticated Account**
+
+`jayplayer@test.com`
+
+**Workspace Type**
+
+`PLAYER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Player workspace owner cannot access diagnostic probe functionality. Internal diagnostic routes remain restricted to platform administrators.
+
+
+### Test REG-003 — Media Workspace Registration Verification
+
+**Environment**
+
+Local API
+
+**Account**
+
+`jaymedia@test.com`
+
+**Endpoint**
+
+`GET /api/auth/me`
+
+**Result**
+
+```json
+{
+  "workspaceType": "MEDIA",
+  "workspaceRole": "OWNER",
+  "platformRole": "USER"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A newly registered Media account successfully logs in and receives the correct workspace type. Registration validation is now aligned for `MEDIA` workspaces.
+
+
+### Test WS-006 — Media Workspace Admin Route Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`POST /api/prospects/sync`
+
+**Authenticated Account**
+
+`jaymedia@test.com`
+
+**Workspace Type**
+
+`MEDIA`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Media workspace owner cannot access protected synchronization routes. Admin-only backend enforcement remains effective for newly registered Media accounts.
+
+
+
+### Test WS-007 — Media Workspace Sync Range Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`POST /api/prospects/sync-range`
+
+**Authenticated Account**
+
+`jaymedia@test.com`
+
+**Workspace Type**
+
+`MEDIA`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Media workspace owner cannot execute bulk synchronization. Admin-only backend enforcement remains effective for newly registered Media accounts.
+
+
+### Test WS-008 — Media Workspace Probe Protection
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`GET /api/prospects/probe`
+
+**Authenticated Account**
+
+`jaymedia@test.com`
+
+**Workspace Type**
+
+`MEDIA`
+
+**Workspace Role**
+
+`OWNER`
+
+**Platform Role**
+
+`USER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A Media workspace owner cannot access diagnostic probe functionality. Internal diagnostic routes remain restricted to platform administrators.
+
+
+### Test DTO-001 — Public Prospect DTO Verification
+
+**Environment**
+
+Local API
+
+**Endpoint**
+
+`GET /api/prospects/:eliteId`
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+The response was verified to contain only approved DTO fields.
+
+The following internal fields were **not** exposed:
+
+* Mongo `_id`
+* `__v`
+* `rawElite`
+* `rawEliteKeys`
+* `syncedAt`
+* `manualUpdatedAt`
+* `lastEliteSyncAt`
+* `lastEnrichedBy`
+
+DTO serialization successfully prevents disclosure of internal MongoDB implementation details and cached upstream data.
+
+---
+
+### Finding DTO-002 — Workspace Contribution Isolation
+
+**Status**
+
+🟡 Deferred for Planned Refactor
+
+**Observation**
+
+The DTO currently returns `manualNotes` directly from the global `Prospect` document.
+
+Testing confirmed that a note created by the Family workspace is returned by the public prospect endpoint.
+
+**Risk**
+
+Without workspace-scoped storage, manual notes are shared globally across workspaces rather than remaining private to the contributing workspace.
+
+**Resolution**
+
+This has been accepted as a known architectural limitation for the current release.
+
+A future refactor will introduce workspace-scoped contribution records so that scouting notes, family updates, player details, and media contributions remain isolated according to the product's role-based contribution model.

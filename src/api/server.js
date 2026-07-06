@@ -5,12 +5,13 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import path from "path";
 import { fileURLToPath } from "url";
+import helmet from "helmet";
 
 import prospectsRoutes from "./routes/prospects.js";
 import authRoutes from "./routes/auth.js";
 import playerProfileRoutes from "./routes/playerProfiles.js";
 
-import helmet from "helmet";
+import { setAuthConnection } from "./db/authDb.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,21 +22,14 @@ dotenv.config({
 
 const app = express();
 app.set("trust proxy", 1);
+
 const PORT = process.env.PORT || 5050;
+
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
-let authConnection;
-
-export function getAuthConnection() {
-  if (!authConnection) {
-    throw new Error("Auth database is not connected yet");
-  }
-
-  return authConnection;
-}
 
 app.use(
   cors({
@@ -66,9 +60,11 @@ async function startServer() {
     await mongoose.connect(process.env.MONGODB_URI);
 
     // Authentication / Workspace database
-    authConnection = await mongoose
+    const authConnection = await mongoose
       .createConnection(process.env.MONGODB_AUTH_URI)
       .asPromise();
+
+    setAuthConnection(authConnection);
 
     console.log("✅ Prospector MongoDB connected");
     console.log("✅ Auth MongoDB connected");

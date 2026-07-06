@@ -2,9 +2,11 @@
 
 import jwt from "jsonwebtoken";
 
-import { getAuthConnection } from "../server.js";
+
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
+
+import { getAuthConnection } from "../db/authDb.js";
 
 function getModels() {
   const authDb = getAuthConnection();

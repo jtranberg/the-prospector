@@ -2,7 +2,8 @@ import request from "supertest";
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 
 import app from "../app.js";
-import User from "../models/User.js";
+import { getAuthConnection } from "../db/authDb.js";
+import getUserModel from "../models/User.js";;
 import {
   connectTestDb,
   clearTestDb,
@@ -33,7 +34,8 @@ describe("Auth API", () => {
       .expect(201);
 
     expect(response.body.user.email).toBe("test@example.com");
-    expect(response.body.user.role).toBe("SCOUT");
+    expect(response.body.user.platformRole).toBe("USER");
+expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
     expect(response.body.token).toBeTruthy();
   });
 
@@ -165,9 +167,11 @@ describe("Auth API", () => {
       })
       .expect(200);
 
-    const user = await User.findOne({ email: "test@example.com" }).select(
-      "+resetPasswordToken +resetPasswordExpires",
-    );
+   const User = getUserModel(getAuthConnection());
+
+const user = await User.findOne({ email: "test@example.com" }).select(
+  "+resetPasswordToken +resetPasswordExpires",
+);
 
     expect(user.resetPasswordToken).toBeTruthy();
     expect(user.resetPasswordExpires).toBeTruthy();
@@ -188,7 +192,9 @@ describe("Auth API", () => {
       .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
-    const deletedUser = await User.findOne({ email: "test@example.com" });
+   const User = getUserModel(getAuthConnection());
+
+const deletedUser = await User.findOne({ email: "test@example.com" });
 
     expect(deletedUser).toBeNull();
 
