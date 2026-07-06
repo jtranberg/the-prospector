@@ -1755,3 +1755,8 @@ no corruption
 That is exactly what an idempotent GET endpoint should do.
 
 
+| Test               | Status |
+| ------------------ | :----: |
+| Duplicate requests |    ✅   |
+
+
