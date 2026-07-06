@@ -28,11 +28,11 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
-    platformRole: {
-      type: String,
-      enum: ["SUPER_ADMIN", "USER"],
-      default: "USER",
-    },
+   platformRole: {
+  type: String,
+  enum: ["ADMIN", "USER"],
+  default: "USER",
+},
 
     emailVerified: { type: Boolean, default: false },
 

@@ -673,3 +673,232 @@ This verification followed a repeatable engineering workflow:
 8. Record final status.
 
 This methodology provides both traceability and confidence that reported fixes are effective in the deployed production environment.
+
+
+------------------------------------------------------------
+
+testing continued
+
+### Test WS-001 — Workspace Ownership Enforcement
+
+**Status**
+
+🟡 Needs Investigation
+
+**Authenticated Test Account**
+
+Family test account:
+
+* User ID: `6a4831d9f93ba96ba6ba9bd4`
+* Workspace ID: `6a4831d9f93ba96ba6ba9bd5`
+* Workspace Name: `Jays Family`
+* Platform Role: `USER`
+* Workspace Role: `OWNER`
+* Workspace Type: `SUPER_ADMIN`
+
+**Observation**
+
+The authenticated Family test account returned `workspaceType: SUPER_ADMIN`.
+
+This requires investigation because a Family workspace should not normally present as a super-admin workspace type.
+
+**Security Concern**
+
+Even though `platformRole` is correctly `USER`, exposing or assigning `SUPER_ADMIN` as a workspace type may create authorization confusion if any frontend or backend checks rely on `workspaceType`.
+
+**Next Step**
+
+Verify whether `workspaceType` is used for authorization anywhere in the backend or frontend. Authorization should rely on trusted server-side roles such as `platformRole` and `workspaceRole`, not spoofable or misclassified workspace labels.
+
+
+### Test WS-001A — Family Account Admin Route Protection
+
+**Endpoint**
+
+`POST /api/prospects/sync`
+
+**Authenticated Account**
+
+`jayfamily@test.com`
+
+**Platform Role**
+
+`USER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A non-admin Family workspace owner cannot access protected synchronization routes. Backend authorization correctly uses admin enforcement and does not allow access based only on workspace ownership.
+
+
+### Test WS-001B — Family Account Sync Range Protection
+
+**Endpoint**
+
+`POST /api/prospects/sync-range`
+
+**Authenticated Account**
+
+`jayfamily@test.com`
+
+**Platform Role**
+
+`USER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A non-admin Family workspace owner cannot execute bulk synchronization. Backend authorization correctly blocks high-risk ingestion operations unless the authenticated user has platform administrator privileges.
+
+
+### Test WS-001C — Family Account Probe Endpoint Protection
+
+**Endpoint**
+
+`GET /api/prospects/probe`
+
+**Authenticated Account**
+
+`jayfamily@test.com`
+
+**Platform Role**
+
+`USER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Result**
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+A non-admin Family workspace owner cannot access the diagnostic probe endpoint. Backend authorization correctly prevents non-admin users from reaching internal diagnostic functionality.
+
+
+### Test WS-001D — Family Account Manual Prospect Update
+
+**Endpoint**
+
+`PATCH /api/prospects/1141202/manual`
+
+**Authenticated Account**
+
+`jayfamily@test.com`
+
+**Platform Role**
+
+`USER`
+
+**Workspace Role**
+
+`OWNER`
+
+**Result**
+
+Request succeeded.
+
+```json
+{
+  "success": true,
+  "source": "mongo",
+  "action": "manual_update",
+  "eliteId": "1141202"
+}
+```
+
+**Status**
+
+🟡 Needs Investigation
+
+**Verification**
+
+The response used a sanitized DTO. No Mongo `_id`, `__v`, `rawElite`, `rawEliteKeys`, or API keys were exposed.
+
+**Security Concern**
+
+A Family workspace owner was able to modify manual prospect notes. This may be acceptable if Family owners are intended to manage their own workspace notes. It is a finding if only Scout, Organization Owner, or Admin roles should be allowed to edit scouting data.
+
+**Recommended Decision**
+
+Define manual update authorization explicitly:
+
+* `ADMIN`: allowed
+* `OWNER`: allowed only for organization/scouting workspaces
+* `SCOUT`: allowed
+* `FAMILY`: probably read-only unless intentionally permitted
+
+**Recommended Fix If Needed**
+
+Add backend authorization middleware for manual prospect updates that checks `workspaceRole` and/or allowed `workspaceType` before writing data.
+
+
+### Finding AUTH-ROLE-001 — Platform Role Naming Cleanup
+
+**Status**
+
+🔧 Fixed Pending Verification
+
+**Observation**
+
+The code used `SUPER_ADMIN` as a platform role value, but the application does not currently define or expose a Super Admin role.
+
+**Decision**
+
+Use `ADMIN` and `USER` as the only platform roles.
+
+**Fix**
+
+Update the User model platform role enum to:
+
+`ADMIN`, `USER`
+
+Update workspace type validation to match only currently supported registration experiences:
+
+`SCOUT`, `TEAM`, `PLAYER`, `FAMILY`, `MEDIA`, `FAN`
+
+Remove unsupported `AGENCY` from auth validation.
+
+**Security Result**
+
+Role terminology is now clearer and less likely to be confused with workspace type or workspace role authorization.

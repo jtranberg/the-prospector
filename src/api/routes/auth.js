@@ -11,7 +11,17 @@ import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-const ALLOWED_WORKSPACE_TYPES = ["FAMILY", "SCOUT", "TEAM", "AGENCY"];
+// Supported workspace experiences.
+// Keep this list synchronized with the frontend registration page.
+const ALLOWED_WORKSPACE_TYPES = [
+  "SCOUT",
+  "PLAYER",
+  "FAMILY",
+  "MEDIA",
+  "TEAM",
+  "FAN",
+  // "AGENCY",
+];
 
 function getModels() {
   const authDb = getAuthConnection();
