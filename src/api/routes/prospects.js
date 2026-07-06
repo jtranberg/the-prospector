@@ -776,7 +776,9 @@ router.get("/live", async (req, res) => {
 
 // POST /api/prospects/enrich/:id
 // Enriches one player, saves Elite detail to Mongo, and stamps the current user/workspace.
-// Limit: 4 enrichments per player per rolling 7-day window, across all roles/workspaces.
+// Limits:
+// - 1 enrichment per player every 24 hours
+// - 4 enrichments per player per rolling 7-day window
 router.post("/enrich/:id", requireAuth, async (req, res) => {
   try {
     const eliteId = String(req.params.id);
@@ -785,12 +787,38 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
     const ENRICH_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const windowStart = new Date(Date.now() - ENRICH_WINDOW_MS);
 
+    const ENRICH_COOLDOWN_HOURS = Number(
+      process.env.ENRICH_COOLDOWN_HOURS || 24,
+    );
+    const ENRICH_COOLDOWN_MS = ENRICH_COOLDOWN_HOURS * 60 * 60 * 1000;
+
     const existingProspect = await Prospect.findOne({ eliteId }).lean();
 
     const recentEnrichments =
       existingProspect?.enrichmentHistory?.filter((entry) => {
         return entry.enrichedAt && new Date(entry.enrichedAt) >= windowStart;
       }) || [];
+
+    if (existingProspect?.enrichedAt) {
+      const lastEnrichedAt = new Date(existingProspect.enrichedAt);
+      const nextAvailableAt = new Date(
+        lastEnrichedAt.getTime() + ENRICH_COOLDOWN_MS,
+      );
+
+      if (Date.now() < nextAvailableAt.getTime()) {
+        return res.status(429).json({
+          error: "Player was recently enriched. Please try again later.",
+          cooldownHours: ENRICH_COOLDOWN_HOURS,
+          retryAfter: nextAvailableAt,
+          lastEnrichedAt,
+          lastEnrichedBy: existingProspect.lastEnrichedBy || null,
+          remainingWeeklyEnrichments: Math.max(
+            WEEKLY_ENRICH_LIMIT - recentEnrichments.length,
+            0,
+          ),
+        });
+      }
+    }
 
     if (recentEnrichments.length >= WEEKLY_ENRICH_LIMIT) {
       const oldestRecent = recentEnrichments
@@ -869,8 +897,10 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
       success: true,
       source: "elite_prospects",
       action: "enriched",
-      remainingWeeklyEnrichments:
+      remainingWeeklyEnrichments: Math.max(
         WEEKLY_ENRICH_LIMIT - recentEnrichments.length - 1,
+        0,
+      ),
       prospect: toProspectDTO(saved),
     });
   } catch (error) {

@@ -1759,4 +1759,38 @@ That is exactly what an idempotent GET endpoint should do.
 | ------------------ | :----: |
 | Duplicate requests |    ✅   |
 
+-----------------------
+STATUS: 429
+| Test                    | Expected Result                                 | Status |
+| ----------------------- | ----------------------------------------------- | :----: |
+| Weekly enrichment limit | Max 4 enrichments per player per rolling 7 days |    ✅   |
+
+
+### Test P-016 — Weekly Enrichment Limit
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+POST /api/prospects/enrich/1141202
+
+**Rule**
+
+A prospect may be enriched a maximum of 4 times within a rolling 7-day window, regardless of user role or workspace.
+
+**Result**
+
+The first 4 enrichment attempts succeeded. The fifth attempt returned HTTP 429.
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+The enrichment limiter correctly prevented additional enrichment requests after the weekly player-level limit was reached. The limit is enforced per prospect, not per user or role.
+
+
 
