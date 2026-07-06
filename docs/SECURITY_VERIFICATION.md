@@ -1793,4 +1793,31 @@ The first 4 enrichment attempts succeeded. The fifth attempt returned HTTP 429.
 The enrichment limiter correctly prevented additional enrichment requests after the weekly player-level limit was reached. The limit is enforced per prospect, not per user or role.
 
 
+### Test P-017 — Player Enrichment Cooldown
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+POST /api/prospects/enrich/1141202
+
+**Rule**
+
+A prospect may be enriched once every 24 hours, regardless of which authenticated role or workspace initiates the request.
+
+**Result**
+
+A repeat enrichment request returned HTTP 429.
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+The enrichment endpoint correctly blocked a repeat request within the 24-hour cooldown window and returned a safe response containing `retryAfter`, `lastEnrichedAt`, `lastEnrichedBy`, and `remainingWeeklyEnrichments`.
+
+
 

@@ -3,12 +3,7 @@ import express from "express";
 import fetch from "node-fetch";
 import { getCache, setCache } from "../utils/cache.js";
 import Prospect from "../models/Prospect.js";
-import {
-  requireAuth,
-  requireAdmin,
-} from "../middleware/authMiddleware.js";
-
-
+import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -625,6 +620,19 @@ async function searchProspects(req, res) {
 
     if (q && String(q).trim()) {
       const cleanQ = String(q).trim();
+
+      const MAX_SEARCH_QUERY_LENGTH = Number(
+        process.env.MAX_SEARCH_QUERY_LENGTH || 100,
+      );
+
+      if (cleanQ.length > MAX_SEARCH_QUERY_LENGTH) {
+        return res.status(400).json({
+          error: "Search query too long.",
+          maxLength: MAX_SEARCH_QUERY_LENGTH,
+          players: [],
+        });
+      }
+
       const normalizedQ = cleanQ.replace(/[-_]+/g, " ");
       const searchRegex = { $regex: normalizedQ, $options: "i" };
       const numericQ = Number(cleanQ);
@@ -1037,13 +1045,13 @@ router.patch("/:eliteId/manual", requireAuth, async (req, res) => {
       });
     }
 
-   res.json({
-  success: true,
-  source: "mongo",
-  action: "manual_update",
-  eliteId: String(eliteId),
-  prospect: toProspectDTO(updated),
-});
+    res.json({
+      success: true,
+      source: "mongo",
+      action: "manual_update",
+      eliteId: String(eliteId),
+      prospect: toProspectDTO(updated),
+    });
   } catch (error) {
     console.error("Manual prospect update error:", error.message);
 
