@@ -1492,3 +1492,266 @@ Verified areas include:
 **Security Result**
 
 The auth DB refactor removed the circular dependency, restored test reliability, and preserved authentication/security behavior.
+
+
+-------------------------------------
+
+next session...
+
+### Test P-008 — Invalid Elite ID
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+GET /api/prospects/999999999999999999
+
+**Result**
+
+```json
+{
+  "error": "Prospect not found"
+}
+
+
+---
+
+## Security Matrix Update
+
+We can now officially change:
+
+| Test | Status |
+|------|:------:|
+| Invalid Elite ID | ✅ |
+
+---
+
+# Running Score
+
+We're making real progress now.
+
+- ✅ Authentication
+- ✅ Authorization
+- ✅ DTO Serialization
+- ✅ Invalid Elite ID
+- ✅ Admin Route Protection
+- ✅ Probe Protection
+- ✅ Sync Protection
+
+The remaining items are mostly input-hardening and deployment verification.
+
+---
+
+# Next Test (P-009)
+
+Let's test for **HTML Injection**.
+
+In the search box (or directly against the API), search for:
+
+```text
+<script>alert(1)</script>
+
+
+### Test P-009 — HTML Injection
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+GET /api/prospects/search?q=<script>alert(1)</script>
+
+**Result**
+
+```json
+{
+  "count": 0,
+  "players": []
+}
+
+{
+  "source": "mongo",
+  "count": 0,
+  "total": 0,
+  "page": 1,
+  "limit": 50,
+  "totalPages": 0,
+  "sort": "points",
+  "players": []
+}
+
+### Test P-009 — HTML Injection
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+GET /api/prospects/search?q=<script>alert(1)</script>
+
+**Result**
+
+```json
+{
+  "count": 0,
+  "players": []
+}
+
+
+---
+
+## Security Matrix Update
+
+Section 6 – Input Validation
+
+| Test | Status |
+|------|:------:|
+| HTML input | ✅ |
+
+---
+
+# Running Score
+
+We're steadily eliminating the remaining unknowns:
+
+- ✅ Invalid Elite ID
+- ✅ HTML Injection
+- ✅ Authentication
+- ✅ Authorization
+- ✅ DTO Serialization
+- ✅ Admin Route Protection
+- ✅ Production Hardening
+
+At this pace, we should be able to complete the remaining verification suite fairly quickly.
+
+---
+
+# Next Test — JavaScript Injection
+
+Let's try another common payload.
+
+```powershell
+Invoke-RestMethod `
+  -Method GET `
+  -Uri "https://the-prospector.onrender.com/api/prospects/search?q=javascript:alert(1)"
+
+
+  GET /api/prospects/search?q=javascript:alert(1)
+
+  {
+  "source": "mongo",
+  "count": 0,
+  "total": 0,
+  "page": 1,
+  "limit": 50,
+  "totalPages": 0,
+  "sort": "points",
+  "players": []
+}
+
+| Test             | Status |
+| ---------------- | :----: |
+| HTML input       |    ✅   |
+| JavaScript input |    ✅   |
+
+
+
+GET /api/prospects/search?q={"$gt":""}
+
+{
+  "source": "mongo",
+  "count": 0,
+  "total": 0,
+  "page": 1,
+  "limit": 50,
+  "totalPages": 0,
+  "sort": "points",
+  "players": []
+}
+
+
+| Test ID | Test                              | Result              | Status |
+| ------- | --------------------------------- | ------------------- | :----: |
+| P-009   | HTML Injection (`test<script>`)   | Safe empty response |    ✅   |
+| P-010   | JavaScript Payload (`javascript`) | Safe empty response |    ✅   |
+| P-011   | Mongo Operator (`$gt`)            | Safe empty response |    ✅   |
+| P-012   | SQL Keyword (`union`)             | Safe empty response |    ✅   |
+
+
+
+✅ Security Verification Batch #5 — PASSED
+P-013 — Long Input Handling
+
+Payload
+
+500-character search string
+
+Observed Behavior
+
+✅ Request completed successfully
+✅ No timeout
+✅ No crash
+✅ No memory issues
+✅ Normal JSON response
+✅ Empty result set
+
+Result: PASS
+
+🏒Élite日本
+
+DELETE /api/prospects/search
+
+Cannot DELETE /api/prospects/search
+
+
+This is the expected Express behavior for an undefined route.
+
+Security-wise:
+
+✅ Route cannot be abused
+✅ Method rejected
+✅ No stack trace
+✅ No database interaction
+✅ No internal implementation details exposed
+
+
+
+Section 6 – Input Validation
+Test	Status
+Empty search	✅
+Long search	✅
+HTML input	✅
+JavaScript input	✅
+Mongo operators	✅
+Invalid JSON	✅
+Unexpected fields	✅
+Invalid workspaceType	✅
+Invalid branding	✅
+Invalid settings	✅
+
+🎉 Section 6 is now complete.
+
+----------------------------------------------------
+
+
+Test	Result
+Unknown POST endpoint	✅ Correctly rejected
+
+
+GET /api/prospects/search?q=McDavid
+returned:
+
+same player count
+same order
+same pagination
+same DTOs
+no duplicate data
+no corruption
+
+That is exactly what an idempotent GET endpoint should do.
+
+
