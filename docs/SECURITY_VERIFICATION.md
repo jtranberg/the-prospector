@@ -1457,3 +1457,38 @@ Without workspace-scoped storage, manual notes are shared globally across worksp
 This has been accepted as a known architectural limitation for the current release.
 
 A future refactor will introduce workspace-scoped contribution records so that scouting notes, family updates, player details, and media contributions remain isolated according to the product's role-based contribution model.
+
+
+### Test Suite Verification — API Regression Tests
+
+**Environment**
+
+Local API / Vitest
+
+**Command**
+
+`npm test`
+
+**Result**
+
+* Test Files: 4 passed / 4
+* Tests: 21 passed / 21
+
+**Status**
+
+✅ Pass
+
+**Verification**
+
+The API regression suite is passing after the auth database refactor and workspace type validation fix.
+
+Verified areas include:
+
+* Health endpoint
+* Prospect API tests
+* Auth API tests
+* Auth edge case tests
+
+**Security Result**
+
+The auth DB refactor removed the circular dependency, restored test reliability, and preserved authentication/security behavior.

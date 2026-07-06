@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5050";
+
 export default function WorkspaceSettingsPage() {
   const { user } = useAuth();
 
@@ -10,12 +13,13 @@ export default function WorkspaceSettingsPage() {
     workspaceName:
       user?.workspaceName?.trim() ||
       (user?.name ? `${user.name}'s Prospector` : "My Prospector"),
-    workspaceType: "SCOUT",
+    workspaceType: user?.workspaceType || "SCOUT",
     tagline: "Global Hockey Intelligence Platform",
   });
 
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -26,7 +30,7 @@ export default function WorkspaceSettingsPage() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     setSuccess("");
@@ -37,7 +41,41 @@ export default function WorkspaceSettingsPage() {
       return;
     }
 
-    setSuccess("Workspace settings saved locally. API save comes next.");
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem("prospector-auth-token");
+      if (!token) {
+  throw new Error("You must be logged in to save workspace settings.");
+}
+
+      const response = await fetch(`${API_BASE_URL}/api/auth/workspace`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: form.workspaceName,
+          workspaceType: form.workspaceType,
+          branding: {
+            tagline: form.tagline,
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Workspace settings failed to save.");
+      }
+
+      setSuccess("Workspace settings saved.");
+    } catch (err) {
+      setError(err.message || "Workspace settings failed to save.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -107,8 +145,8 @@ export default function WorkspaceSettingsPage() {
             </p>
           )}
 
-          <button className="button-link" type="submit">
-            Save Workspace
+          <button className="button-link" type="submit" disabled={loading}>
+            {loading ? "Saving..." : "Save Workspace"}
           </button>
         </form>
 
