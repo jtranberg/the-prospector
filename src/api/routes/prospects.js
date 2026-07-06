@@ -776,9 +776,36 @@ router.get("/live", async (req, res) => {
 
 // POST /api/prospects/enrich/:id
 // Enriches one player, saves Elite detail to Mongo, and stamps the current user/workspace.
+// Limit: 4 enrichments per player per rolling 7-day window, across all roles/workspaces.
 router.post("/enrich/:id", requireAuth, async (req, res) => {
   try {
-    const eliteId = req.params.id;
+    const eliteId = String(req.params.id);
+
+    const WEEKLY_ENRICH_LIMIT = Number(process.env.WEEKLY_ENRICH_LIMIT || 4);
+    const ENRICH_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+    const windowStart = new Date(Date.now() - ENRICH_WINDOW_MS);
+
+    const existingProspect = await Prospect.findOne({ eliteId }).lean();
+
+    const recentEnrichments =
+      existingProspect?.enrichmentHistory?.filter((entry) => {
+        return entry.enrichedAt && new Date(entry.enrichedAt) >= windowStart;
+      }) || [];
+
+    if (recentEnrichments.length >= WEEKLY_ENRICH_LIMIT) {
+      const oldestRecent = recentEnrichments
+        .map((entry) => new Date(entry.enrichedAt))
+        .sort((a, b) => a - b)[0];
+
+      const retryAfter = new Date(oldestRecent.getTime() + ENRICH_WINDOW_MS);
+
+      return res.status(429).json({
+        error: "Weekly enrichment limit reached for this player.",
+        limit: WEEKLY_ENRICH_LIMIT,
+        windowDays: 7,
+        retryAfter,
+      });
+    }
 
     console.log(`🔎 Enriching Elite player ${eliteId}`);
 
@@ -805,6 +832,13 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
     const prospect = normalizeProspectForMongo(rawPlayer);
     const enrichmentTime = new Date();
 
+    const enrichmentEntry = {
+      enrichedAt: enrichmentTime,
+      userId: req.user.id,
+      workspaceId: req.user.workspaceId,
+      name: req.user.name,
+    };
+
     const saved = await Prospect.findOneAndUpdate(
       { eliteId: String(prospect.eliteId) },
       {
@@ -815,12 +849,13 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
           enrichedAt: enrichmentTime,
           lastEliteSyncAt: enrichmentTime,
 
-          // Current visible card attribution.
-          lastEnrichedBy: {
-            userId: req.user.id,
-            workspaceId: req.user.workspaceId,
-            name: req.user.name,
-            enrichedAt: enrichmentTime,
+          lastEnrichedBy: enrichmentEntry,
+        },
+
+        $push: {
+          enrichmentHistory: {
+            $each: [enrichmentEntry],
+            $slice: -25,
           },
         },
       },
@@ -834,6 +869,8 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
       success: true,
       source: "elite_prospects",
       action: "enriched",
+      remainingWeeklyEnrichments:
+        WEEKLY_ENRICH_LIMIT - recentEnrichments.length - 1,
       prospect: toProspectDTO(saved),
     });
   } catch (error) {

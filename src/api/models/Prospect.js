@@ -29,6 +29,7 @@ const prospectSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+
     manualHeight: {
       type: String,
       default: null,
@@ -53,10 +54,68 @@ const prospectSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    eliteId: { type: String, required: true, unique: true, index: true },
 
-    enriched: Boolean,
-    enrichedAt: Date,
+    eliteId: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+
+    enriched: {
+      type: Boolean,
+      default: false,
+    },
+
+    enrichedAt: {
+      type: Date,
+      default: null,
+    },
+
+    lastEliteSyncAt: {
+      type: Date,
+      default: null,
+    },
+
+    lastEnrichedBy: {
+      userId: {
+        type: String,
+        default: null,
+      },
+      workspaceId: {
+        type: String,
+        default: null,
+      },
+      name: {
+        type: String,
+        default: null,
+      },
+      enrichedAt: {
+        type: Date,
+        default: null,
+      },
+    },
+
+    enrichmentHistory: [
+      {
+        enrichedAt: {
+          type: Date,
+          default: Date.now,
+        },
+        userId: {
+          type: String,
+          default: null,
+        },
+        workspaceId: {
+          type: String,
+          default: null,
+        },
+        name: {
+          type: String,
+          default: null,
+        },
+      },
+    ],
 
     id: Number,
     name: String,
@@ -102,12 +161,7 @@ const prospectSchema = new mongoose.Schema(
     eliteUrl: String,
     eliteUpdatedAt: Date,
 
-    lastEliteSyncAt: {
-      type: Date,
-      default: null,
-    },
-
-    // Store the full Elite Prospects response
+    // Store the full Elite Prospects response internally only.
     rawElite: mongoose.Schema.Types.Mixed,
     rawEliteKeys: [String],
 
