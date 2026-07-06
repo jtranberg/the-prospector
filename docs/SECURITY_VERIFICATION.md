@@ -902,3 +902,64 @@ Remove unsupported `AGENCY` from auth validation.
 **Security Result**
 
 Role terminology is now clearer and less likely to be confused with workspace type or workspace role authorization.
+
+
+### Finding WS-DATA-001 — Invalid Workspace Type on Family Workspace
+
+**Status**
+
+🔧 Fixed Pending Verification
+
+**Observation**
+
+No users have `SUPER_ADMIN` as a platform role. The invalid value appears to exist only on the Family workspace record.
+
+**Affected Workspace**
+
+`6a4831d9f93ba96ba6ba9bd5`
+
+**Fix**
+
+Update the workspace record from:
+
+`workspaceType: SUPER_ADMIN`
+
+to:
+
+`workspaceType: FAMILY`
+
+**Additional Fix**
+
+Update auth workspace validation so registration supports only active workspace types:
+
+`SCOUT`, `TEAM`, `PLAYER`, `FAMILY`, `MEDIA`, `FAN`
+
+**Security Result**
+
+Workspace type values now match the Workspace model, frontend registration options, and intended product roles.
+
+
+
+### Finding REG-001 — Registration Workspace Type Validation Mismatch
+
+**Status**
+
+🔧 Fixed and Verified Locally
+
+**Fix Applied**
+
+Updated backend `ALLOWED_WORKSPACE_TYPES` to match the frontend and Workspace model:
+
+`SCOUT`, `TEAM`, `PLAYER`, `FAMILY`, `MEDIA`, `FAN`
+
+**Verification**
+
+After restarting the local backend server, new workspace registrations succeeded for:
+
+* `jayplayer@test.com`
+* `jaymedia@test.com`
+
+**Result**
+
+Registration validation is now aligned across frontend, backend route validation, and the Workspace model.
+

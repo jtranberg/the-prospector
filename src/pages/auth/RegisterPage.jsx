@@ -151,9 +151,9 @@ export default function RegisterPage() {
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
-            Your Name
+            Your Name<br></br>
             <small className="muted">
-              Your personal account name used for your profile.
+                 Your personal account name used for your profile.
             </small>
             <input
               className="scout-input"
@@ -162,7 +162,7 @@ export default function RegisterPage() {
               value={form.name}
               onChange={updateField}
               autoComplete="name"
-              placeholder="Jay Tranberg"
+              placeholder="eg. User Name"
             />
           </label>
 
