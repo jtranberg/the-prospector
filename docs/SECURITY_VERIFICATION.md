@@ -1820,4 +1820,41 @@ A repeat enrichment request returned HTTP 429.
 The enrichment endpoint correctly blocked a repeat request within the 24-hour cooldown window and returned a safe response containing `retryAfter`, `lastEnrichedAt`, `lastEnrichedBy`, and `remainingWeeklyEnrichments`.
 
 
+### Test P-018 — Search Query Length Validation
+
+**Environment**
+
+Production API
+
+**Endpoint**
+
+GET /api/prospects/search
+
+**Payload**
+
+101-character search query
+
+**Result**
+
+HTTP 400
+
+```json
+{
+  "error": "Search query too long.",
+  "maxLength": 100,
+  "players": []
+}
+
+
+Matrix update:
+
+| Test | Expected Result | Status |
+|---|---|:---:|
+| Long search | 400 safe rejection over 100 chars | ✅ |
+
+Next best polish: sanitize the cooldown response so `lastEnrichedBy` does **not** expose `userId` or `workspaceId`.
+
+
+
+
 

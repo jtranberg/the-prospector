@@ -815,16 +815,16 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
 
       if (Date.now() < nextAvailableAt.getTime()) {
         return res.status(429).json({
-          error: "Player was recently enriched. Please try again later.",
-          cooldownHours: ENRICH_COOLDOWN_HOURS,
-          retryAfter: nextAvailableAt,
-          lastEnrichedAt,
-          lastEnrichedBy: existingProspect.lastEnrichedBy || null,
-          remainingWeeklyEnrichments: Math.max(
-            WEEKLY_ENRICH_LIMIT - recentEnrichments.length,
-            0,
-          ),
-        });
+  error: "Player was recently enriched. Please try again later.",
+  cooldownHours: ENRICH_COOLDOWN_HOURS,
+  retryAfter: nextAvailableAt,
+  lastEnrichedAt,
+  preservedBy: existingProspect.lastEnrichedBy?.name || "Unknown workspace",
+  remainingWeeklyEnrichments: Math.max(
+    WEEKLY_ENRICH_LIMIT - recentEnrichments.length,
+    0,
+  ),
+});
       }
     }
 
