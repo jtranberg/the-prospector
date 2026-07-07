@@ -1817,7 +1817,9 @@ A repeat enrichment request returned HTTP 429.
 
 **Verification**
 
-The enrichment endpoint correctly blocked a repeat request within the 24-hour cooldown window and returned a safe response containing `retryAfter`, `lastEnrichedAt`, `lastEnrichedBy`, and `remainingWeeklyEnrichments`.
+**Verification**
+
+The enrichment endpoint correctly blocked a repeat request within the 24-hour cooldown window and returned a safe response containing `retryAfter`, `lastEnrichedAt`, `preservedBy`, and `remainingWeeklyEnrichments`. Internal `userId` and `workspaceId` values are not exposed.
 
 
 ### Test P-018 — Search Query Length Validation
@@ -1855,6 +1857,30 @@ Matrix update:
 Next best polish: sanitize the cooldown response so `lastEnrichedBy` does **not** expose `userId` or `workspaceId`.
 
 
+| Test                           | Status |
+| ------------------------------ | :----: |
+| Enrichment cooldown            |    ✅   |
+| Weekly enrichment limit        |    ✅   |
+| Cooldown response sanitization |    ✅   |
 
+
+Release blockers: I consider these complete ✅
+
+We've verified in production:
+
+✅ Authentication required on protected routes.
+✅ Role enforcement for admin endpoints.
+✅ DTO serialization (no raw Mongo documents exposed).
+✅ No rawElite, rawEliteKeys, _id, or __v leakage.
+✅ Search resistant to XSS-style input.
+✅ Search resistant to Mongo operator injection.
+✅ Invalid Elite ID returns a safe 404.
+✅ Search query length limit (100 chars) with a safe 400 response.
+✅ 24-hour enrichment cooldown.
+✅ 4 enrichments per rolling 7-day window.
+✅ Cooldown response sanitized (preservedBy instead of internal IDs).
+✅ Duplicate requests behave correctly.
+✅ Unsupported HTTP methods return appropriate errors.
+✅ Protected routes require authentication.
 
 
