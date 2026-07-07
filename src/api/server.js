@@ -10,6 +10,8 @@ import helmet from "helmet";
 import prospectsRoutes from "./routes/prospects.js";
 import authRoutes from "./routes/auth.js";
 import playerProfileRoutes from "./routes/playerProfiles.js";
+import playerClaimsRoutes from "./routes/playerClaims.js";
+
 
 import { setAuthConnection } from "./db/authDb.js";
 
@@ -53,6 +55,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
+app.use("/api/player-claims", playerClaimsRoutes);
 
 async function startServer() {
   try {

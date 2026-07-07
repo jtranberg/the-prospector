@@ -32,6 +32,8 @@ import WorkspaceSettingsPage from "./pages/workspace/WorkspaceSettingsPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
 
+import AdminClaimsPage from "./pages/admin/AdminClaimsPage";
+
 import { loadCsvProspects } from "./lib/prospectMapper";
 import { loadProspects } from "./lib/liveProspects";
 import { getProspectScore } from "./lib/prospectScoring";
@@ -276,6 +278,8 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        <Route path="/admin/claims" element={<AdminClaimsPage />} />
 
         <Route
           path="/workspace-settings"

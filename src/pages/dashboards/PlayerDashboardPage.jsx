@@ -182,6 +182,166 @@ export default function PlayerDashboardPage() {
     }
   }
 
+  async function requestPlayerClaim() {
+    if (!myPlayer || !token) return;
+
+    try {
+      setSearchError("");
+
+      const response = await fetch(
+        "http://localhost:5050/api/player-claims/request",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            claimType: "existing_prospect",
+            prospectId: myPlayer._id,
+            eliteId: myPlayer.eliteId || myPlayer.id || "",
+            playerName: myPlayer.name || "Unknown Player",
+            contactEmail: user?.email || "",
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not request verification.");
+      }
+
+      const adminEmail =
+        data.verificationEmail || "united.sports.prospects@gmail.com";
+
+      const subject = encodeURIComponent(
+        `Player Profile Verification Request - ${myPlayer.name}`,
+      );
+
+      const body = encodeURIComponent(`
+Hello United Sports Prospects,
+
+I would like to request verification of my player profile.
+
+Player Name: ${myPlayer.name || ""}
+Elite ID: ${myPlayer.eliteId || myPlayer.id || ""}
+Nationality: ${myPlayer.nationality || ""}
+Position: ${myPlayer.position || ""}
+Team: ${myPlayer.team || ""}
+League: ${myPlayer.league || ""}
+
+I confirm that I am the athlete represented by this profile.
+
+Thank you,
+
+${user?.name || ""}
+${user?.email || ""}
+`);
+
+      window.location.href = `mailto:${adminEmail}?subject=${subject}&body=${body}`;
+      event.currentTarget.reset();
+
+      setShowCreateProfile(false);
+
+      alert(
+        "Your player profile request has been submitted. Our team will verify your information before activating your profile.",
+      );
+    } catch (err) {
+      setSearchError(err.message || "Could not request verification.");
+    }
+  }
+
+  async function handleCreateProfile(event) {
+    event.preventDefault();
+
+    if (!token) {
+      setSearchError("Please log in before creating a player profile.");
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+
+    const playerName = formData.get("name")?.trim();
+    const contactEmail =
+      formData.get("contactEmail")?.trim() || user?.email || "";
+
+    if (!playerName || !contactEmail) {
+      setSearchError("Player name and contact email are required.");
+      return;
+    }
+
+    try {
+      setSearchError("");
+
+      const response = await fetch(
+        "http://localhost:5050/api/player-claims/request",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            claimType: "new_player_profile",
+            playerName,
+            contactEmail,
+            eliteId: formData.get("eliteId")?.trim() || "",
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not create profile request.");
+      }
+
+      const adminEmail =
+        data.verificationEmail || "united.sports.prospects@gmail.com";
+
+      const subject = encodeURIComponent(
+        `New Athlete Profile Request - ${playerName}`,
+      );
+
+      const body = encodeURIComponent(`
+Hello United Sports Prospects,
+
+I would like to request a new verified athlete profile.
+
+Player Name: ${playerName}
+Elite ID: ${formData.get("eliteId") || "Not provided"}
+Jersey Number: ${formData.get("jerseyNumber") || ""}
+Date of Birth: ${formData.get("dateOfBirth") || ""}
+Nationality: ${formData.get("nationality") || ""}
+Place of Birth: ${formData.get("placeOfBirth") || ""}
+Position: ${formData.get("position") || ""}
+Shoots: ${formData.get("shoots") || ""}
+Catches: ${formData.get("catches") || ""}
+Height: ${formData.get("height") || ""}
+Weight: ${formData.get("weight") || ""}
+Current Team: ${formData.get("team") || ""}
+League: ${formData.get("league") || ""}
+School: ${formData.get("school") || ""}
+Graduation Year: ${formData.get("graduationYear") || ""}
+Profile Image URL: ${formData.get("imageUrl") || ""}
+Highlight Video URL: ${formData.get("videoUrl") || ""}
+Coach Name: ${formData.get("coachName") || ""}
+
+About Me:
+${formData.get("bio") || ""}
+
+Submitted by:
+${user?.name || ""}
+${user?.email || ""}
+`);
+
+      window.location.href = `mailto:${adminEmail}?subject=${subject}&body=${body}`;
+    } catch (err) {
+      setSearchError(err.message || "Could not create profile request.");
+    }
+  }
+
   return (
     <main className="app-shell">
       <section className="dashboard-card player-hero-card">
@@ -236,9 +396,7 @@ export default function PlayerDashboardPage() {
             <h2>Add Your Player Card</h2>
           </div>
 
-          <span className="toggle-icon">
-            {showCreateProfile ? "▲" : "▼"}
-          </span>
+          <span className="toggle-icon">{showCreateProfile ? "▲" : "▼"}</span>
         </button>
 
         <p className="muted">
@@ -249,7 +407,7 @@ export default function PlayerDashboardPage() {
 
         {/* Keep the dashboard compact until the player opens this section */}
         {showCreateProfile && (
-          <form className="player-profile-form">
+          <form className="player-profile-form" onSubmit={handleCreateProfile}>
             <div className="form-section">
               <h3>Player Information</h3>
 
@@ -492,6 +650,14 @@ export default function PlayerDashboardPage() {
                 {myPlayer.position || "Position unavailable"}
               </p>
             </div>
+
+            <button
+              className="button-link"
+              type="button"
+              onClick={requestPlayerClaim}
+            >
+              Request Verification
+            </button>
 
             <button
               className="button-link secondary"
