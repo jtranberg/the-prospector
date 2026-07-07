@@ -551,7 +551,7 @@ function ProspectCard({
             onClick={onEnrich}
             disabled={enriching || !onEnrich}
           >
-            {enriching ? "Enriching..." : "Create New Edition"}
+            {enriching ? "Preserving..." : "Preserve Official Record"}
           </button>
         )}
 
