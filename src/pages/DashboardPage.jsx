@@ -40,10 +40,9 @@ function getPipelineHealth(coveragePercent) {
 
 function DashboardPage({ prospects = [] }) {
   const { user } = useAuth();
-console.log(user);
+  console.log(user);
   const workspaceName =
-  user?.workspaceName?.trim() ||
-  `${user?.name || "Scout"}'s Prospector`;
+    user?.workspaceName?.trim() || `${user?.name || "Scout"}'s Prospector`;
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedPlayerDetail, setSelectedPlayerDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -96,56 +95,57 @@ console.log(user);
   const scoutLevel = getScoutLevel(scoutXP);
 
   const intelligence = useMemo(() => {
-    const scoredProspects = prospects.map((player) => {
+    const result = {
+      scoredProspects: [],
+      inviteNow: [],
+      watchClosely: [],
+      needsData: [],
+      hiddenGems: [],
+      topProspect: null,
+      enrichedCount: 0,
+      coveragePercent: 0,
+    };
+
+    prospects.forEach((player) => {
       const score = getProspectScore(player);
       const ppg = Number(getPPG(player)) || 0;
 
-      return {
+      const scoredPlayer = {
         ...player,
         scoutScore: score,
         scoutPPG: ppg,
       };
+
+      result.scoredProspects.push(scoredPlayer);
+
+      if (score >= 80) {
+        result.inviteNow.push(scoredPlayer);
+      } else if (score >= 60) {
+        result.watchClosely.push(scoredPlayer);
+      }
+
+      if (!player.enriched || player.games === 0) {
+        result.needsData.push(scoredPlayer);
+      }
+
+      if (ppg >= 1 && score >= 70) {
+        result.hiddenGems.push(scoredPlayer);
+      }
+
+      if (player.enriched) {
+        result.enrichedCount += 1;
+      }
+
+      if (!result.topProspect || score > result.topProspect.scoutScore) {
+        result.topProspect = scoredPlayer;
+      }
     });
 
-    const inviteNow = scoredProspects.filter(
-      (player) => player.scoutScore >= 80,
-    );
-
-    const watchClosely = scoredProspects.filter(
-      (player) => player.scoutScore >= 60 && player.scoutScore < 80,
-    );
-
-    const needsData = scoredProspects.filter(
-      (player) => !player.enriched || player.games === 0,
-    );
-
-    const hiddenGems = scoredProspects.filter(
-      (player) => player.scoutPPG >= 1 && player.scoutScore >= 70,
-    );
-
-    const topProspect = scoredProspects.reduce((best, player) => {
-      if (!best) return player;
-      return player.scoutScore > best.scoutScore ? player : best;
-    }, null);
-
-    const enrichedCount = scoredProspects.filter(
-      (player) => player.enriched,
-    ).length;
-
-    const coveragePercent = loadedPlayerCount
-      ? Math.round((enrichedCount / loadedPlayerCount) * 100)
+    result.coveragePercent = loadedPlayerCount
+      ? Math.round((result.enrichedCount / loadedPlayerCount) * 100)
       : 0;
 
-    return {
-      scoredProspects,
-      inviteNow,
-      watchClosely,
-      needsData,
-      hiddenGems,
-      topProspect,
-      enrichedCount,
-      coveragePercent,
-    };
+    return result;
   }, [prospects, loadedPlayerCount]);
 
   const positionSummary = useMemo(() => {
@@ -261,7 +261,10 @@ console.log(user);
       setSelectedPlayerDetail(null);
 
       const data = await searchProspects(cleanSearch, 100, page, "name");
-      const players = data.players || [];
+      const players = (data.players || []).map((player) => ({
+        ...player,
+        scoutScore: getProspectScore(player),
+      }));
 
       setSearchResults(players);
       setSearchTotal(data.total || 0);
@@ -330,7 +333,12 @@ console.log(user);
       setSelectedPlayerDetail(detail);
 
       setHasSearched(true);
-      setSearchResults([detail]);
+      setSearchResults([
+  {
+    ...detail,
+    scoutScore: getProspectScore(detail),
+  },
+]);
       setSearchTotal(1);
       setSearchPage(1);
       setActiveSearchTerm(`Elite ID ${cleanId}`);
@@ -386,8 +394,8 @@ console.log(user);
             <h2>🏒 Welcome to ScoutBoard</h2>
 
             <p>
-              Welcome to the TheGlobal Hockey Intelligence Platform.
-              The Prospector currently contains over{" "}
+              Welcome to the TheGlobal Hockey Intelligence Platform. The
+              Prospector currently contains over{" "}
               <strong>204,000+ hockey prospects from 107 countries</strong> and
               continues to grow.
             </p>
@@ -452,18 +460,18 @@ console.log(user);
       )}
 
       <section className="hero">
-  <img
-    src="/prospectorHero.png"
-    alt="The Prospector"
-    className="hero-banner"
-  />
+        <img
+          src="/prospectorHero.png"
+          alt="The Prospector"
+          className="hero-banner"
+        />
 
-  <div className="hero-overlay">
-    <h1>{workspaceName}</h1>
+        <div className="hero-overlay">
+          <h1>{workspaceName}</h1>
 
-    <p>Global Hockey Intelligence Platform</p>
-  </div>
-</section>
+          <p>Global Hockey Intelligence Platform</p>
+        </div>
+      </section>
 
       <section className="stats-grid">
         <StatCard label="Global Prospects" value={playerCountDisplay} />
@@ -900,39 +908,35 @@ console.log(user);
       />
 
       <footer className="dashboard-footer">
-  <div className="footer-brand">
-    <strong>{workspaceName}</strong>
+        <div className="footer-brand">
+          <strong>{workspaceName}</strong>
 
-    <span>{getWorkspaceDescription(user?.workspaceType)}</span>
-  </div>
+          <span>{getWorkspaceDescription(user?.workspaceType)}</span>
+        </div>
 
-  <div className="footer-links">
-    <Link to="/about">About</Link>
-    <Link to="/trust">Trust Center</Link>
-    <Link to="/privacy">Privacy Policy</Link>
-    <Link to="/security">Security</Link>
-    <Link to="/responsible-ai">Responsible AI</Link>
-    <Link to="/data-sources">Data Sources</Link>
-    <Link to="/compliance">Compliance</Link>
-    <Link to="/accessibility">Accessibility</Link>
-    <Link to="/terms">Terms</Link>
-    <Link to="/release-notes">Release Notes</Link>
-    <Link to="/cookies">Cookie Policy</Link>
-    <Link to="/contact">Contact</Link>
-  </div>
+        <div className="footer-links">
+          <Link to="/about">About</Link>
+          <Link to="/trust">Trust Center</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/security">Security</Link>
+          <Link to="/responsible-ai">Responsible AI</Link>
+          <Link to="/data-sources">Data Sources</Link>
+          <Link to="/compliance">Compliance</Link>
+          <Link to="/accessibility">Accessibility</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/release-notes">Release Notes</Link>
+          <Link to="/cookies">Cookie Policy</Link>
+          <Link to="/contact">Contact</Link>
+        </div>
 
-  <div className="footer-copy">
-    <span>Version 1.0 © 2026</span>
+        <div className="footer-copy">
+          <span>Version 1.0 © 2026</span>
 
-    <a
-      href="https://appintelligence.ca"
-      target="_blank"
-      rel="noreferrer"
-    >
-      Powered by App Intelligence
-    </a>
-  </div>
-</footer>
+          <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
+            Powered by App Intelligence
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }
