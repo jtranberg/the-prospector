@@ -198,7 +198,8 @@ function getPodcastBrief(player, ppg, score, decision, intelBadge) {
   const position = player.position || "N/A";
   const team = player.team || "Unknown Team";
   const league = player.league || "Unknown League";
-  const birthplace = player.placeOfBirth || player.nationality || "Unknown hometown";
+  const birthplace =
+    player.placeOfBirth || player.nationality || "Unknown hometown";
 
   const knownForParts = [];
 
@@ -277,17 +278,30 @@ function ProspectCard({
     ADMIN: "Administrator",
   };
 
-  const canShowScoutIntel =
-    showScoutIntel ?? ["SCOUT", "TEAM", "ADMIN"].includes(normalizedCardMode);
+  const canShowPreserveMoment = showScoutIntel ?? true;
+  
 
   const canShowPodcastBrief =
-    showPodcastBrief ?? ["SCOUT", "MEDIA", "ADMIN"].includes(normalizedCardMode);
+    showPodcastBrief ??
+    ["SCOUT", "MEDIA", "ADMIN"].includes(normalizedCardMode);
 
   const canShowGoogle = showGoogle ?? true;
   const canShowEnrich = showEnrich ?? true;
 
   const canShowFamilyLink =
     showFamilyLink ?? ["FAMILY", "PLAYER"].includes(normalizedCardMode);
+
+  // Workspace contribution permissions.
+  // The Preserve Moment panel adapts based on workspace type.
+  const canUpdateStats = normalizedCardMode !== "MEDIA";
+
+  const canAddScoutNotes = ["SCOUT", "TEAM", "ADMIN"].includes(
+    normalizedCardMode,
+  );
+
+  const canAddAchievements = ["PLAYER", "FAMILY"].includes(normalizedCardMode);
+
+  const canAddMediaLinks = normalizedCardMode === "MEDIA";
 
   const activePlayer = {
     ...player,
@@ -402,56 +416,55 @@ function ProspectCard({
           {getPositionLabel(player.position)}
         </div>
 
-       <div className="hockey-card-photo">
-  {activePlayer.imageUrl?.length > 0 ? (
-    <img
-      src={activePlayer.imageUrl}
-      alt={activePlayer.name || "Player"}
-    />
-  ) : (
-    <div className="hockey-card-placeholder">🏒</div>
-  )}
-</div>
+        <div className="hockey-card-photo">
+          {activePlayer.imageUrl?.length > 0 ? (
+            <img
+              src={activePlayer.imageUrl}
+              alt={activePlayer.name || "Player"}
+            />
+          ) : (
+            <div className="hockey-card-placeholder">🏒</div>
+          )}
+        </div>
 
-<div className="hockey-card-nameplate">
-  <h3>{activePlayer.name || "Unknown Player"}</h3>
+        <div className="hockey-card-nameplate">
+          <h3>{activePlayer.name || "Unknown Player"}</h3>
 
-  <span>
-    {activePlayer.team || "Unknown Team"} •{" "}
-    {activePlayer.position || "N/A"}
-  </span>
+          <span>
+            {activePlayer.team || "Unknown Team"} •{" "}
+            {activePlayer.position || "N/A"}
+          </span>
 
-  <p>{activePlayer.league || "Unknown League"}</p>
-</div>
+          <p>{activePlayer.league || "Unknown League"}</p>
+        </div>
 
-{/* Current card edition attribution */}
-{activePlayer.lastEnrichedBy && (
-  <div className="card-attribution">
-    <small className="card-attribution-label">
-      Records Preserved By
-    </small>
+        {/* Current card edition attribution */}
+        {activePlayer.lastEnrichedBy && (
+          <div className="card-attribution">
+            <small className="card-attribution-label">
+              Records Preserved By
+            </small>
 
-    <strong className="card-attribution-name">
-      {activePlayer.lastEnrichedBy.workspaceName}
-    </strong>
+            <strong className="card-attribution-name">
+              {activePlayer.lastEnrichedBy.workspaceName}
+            </strong>
 
-    <span className="card-attribution-role">
-  {workspaceLabels[
-    activePlayer.lastEnrichedBy.workspaceType
-  ] || activePlayer.lastEnrichedBy.workspaceType}
-</span>
+            <span className="card-attribution-role">
+              {workspaceLabels[activePlayer.lastEnrichedBy.workspaceType] ||
+                activePlayer.lastEnrichedBy.workspaceType}
+            </span>
 
-    <small className="card-attribution-date">
-      {new Date(
-        activePlayer.lastEnrichedBy.enrichedAt,
-      ).toLocaleDateString()}
-    </small>
-  </div>
-)}
-<div className={`hockey-card-score ${getScoreClass(score)}`}>
-  <span>Draft Signal</span>
-  <strong>{score}</strong>
-</div>
+            <small className="card-attribution-date">
+              {new Date(
+                activePlayer.lastEnrichedBy.enrichedAt,
+              ).toLocaleDateString()}
+            </small>
+          </div>
+        )}
+        <div className={`hockey-card-score ${getScoreClass(score)}`}>
+          <span>Draft Signal</span>
+          <strong>{score}</strong>
+        </div>
 
         <div className="hockey-card-meta">
           <span>
@@ -509,52 +522,60 @@ function ProspectCard({
         </div>
 
         {/* SCOUT / TEAM / ADMIN only: manual scouting controls. */}
-{canShowScoutIntel && (
-  <button
-    className="intel-button"
-    type="button"
-    onClick={() => setManualFormOpen((open) => !open)}
-  >
-    {manualFormOpen ? "Close Intel" : "Add Scout Intel ⭐"}
-  </button>
-)}
+        {canShowPreserveMoment && (
+          <button
+            className="intel-button"
+            type="button"
+            onClick={() => setManualFormOpen((open) => !open)}
+          >
+            {manualFormOpen ? "Close Moment" : "Preserve Moment"}
+          </button>
+        )}
 
-{/* FAMILY / PLAYER only: future relationship / claim action. */}
-{canShowFamilyLink && (
-  <button className="intel-button" type="button" onClick={handleFamilyLink}>
-    Add To My Family
-  </button>
-)}
+        {/* FAMILY / PLAYER: preserve this athlete in the workspace */}
+        {canShowFamilyLink && (
+          <button
+            className="intel-button"
+            type="button"
+            onClick={handleFamilyLink}
+          >
+            Preserve Moment
+          </button>
+        )}
 
-{/* All roles by default: card enrichment / edition update. */}
-{canShowEnrich && (
-  <button
-    className="intel-button"
-    type="button"
-    onClick={onEnrich}
-    disabled={enriching || !onEnrich}
-  >
-    {enriching ? "Enriching..." : "Create New Edition"}
-  </button>
-)}
+        {/* All roles by default: card enrichment / edition update. */}
+        {canShowEnrich && (
+          <button
+            className="intel-button"
+            type="button"
+            onClick={onEnrich}
+            disabled={enriching || !onEnrich}
+          >
+            {enriching ? "Enriching..." : "Create New Edition"}
+          </button>
+        )}
 
-{/* SCOUT / MEDIA / ADMIN only: podcast talking-point brief. */}
-{canShowPodcastBrief && (
-  <button
-    className="story-button"
-    type="button"
-    onClick={() => setBriefOpen((open) => !open)}
-  >
-    🎙 {briefOpen ? "Close Podcast Brief" : "Podcast Brief"}
-  </button>
-)}
+        {/* SCOUT / MEDIA / ADMIN only: podcast talking-point brief. */}
+        {canShowPodcastBrief && (
+          <button
+            className="story-button"
+            type="button"
+            onClick={() => setBriefOpen((open) => !open)}
+          >
+            🎙 {briefOpen ? "Close Podcast Brief" : "Podcast Brief"}
+          </button>
+        )}
 
-{/* All roles by default: external research stays available. */}
-{canShowGoogle && (
-  <button className="story-button" type="button" onClick={handleStoryFinder}>
-    🔍 Research Online
-  </button>
-)}
+        {/* All roles by default: external research stays available. */}
+        {canShowGoogle && (
+          <button
+            className="story-button"
+            type="button"
+            onClick={handleStoryFinder}
+          >
+            🔍 Research Online
+          </button>
+        )}
       </div>
 
       {canShowPodcastBrief && briefOpen && (
@@ -854,126 +875,136 @@ function ProspectCard({
         </div>
       </details>
 
-      {canShowScoutIntel && manualFormOpen && (
+      {canShowPreserveMoment && manualFormOpen && (
         <div className="scout-intel-panel">
-          <span className="scout-intel-title">
-            Optional Scout Intelligence ⭐
-          </span>
+          <span className="scout-intel-title">Preserve Moment</span>
 
-          <div className="scout-intel-grid">
-            <input
-              className="scout-input"
-              placeholder="Height, e.g. 6 ft 1 in"
-              value={manualForm.manualHeight}
+          {canUpdateStats && (
+            <>
+              <div className="scout-intel-grid">
+                <input
+                  className="scout-input"
+                  placeholder="Height, e.g. 6 ft 1 in"
+                  value={manualForm.manualHeight}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualHeight: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="scout-input"
+                  placeholder="Weight, e.g. 180 lb"
+                  value={manualForm.manualWeight}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualWeight: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="scout-input"
+                  placeholder="Shoots, e.g. Left"
+                  value={manualForm.manualShoots}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualShoots: event.target.value,
+                    }))
+                  }
+                />
+              </div>
+
+              <div className="scout-intel-grid">
+                <input
+                  className="scout-input"
+                  placeholder="Birth year, e.g. 2007"
+                  value={manualForm.manualBirthYear}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualBirthYear: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="scout-input"
+                  placeholder="DOB, e.g. 2007-04-12"
+                  value={manualForm.manualDateOfBirth}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualDateOfBirth: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="scout-input"
+                  placeholder="Age, e.g. 18"
+                  value={manualForm.manualAge}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualAge: event.target.value,
+                    }))
+                  }
+                />
+              </div>
+
+              <div className="scout-intel-grid">
+                <input
+                  className="scout-input"
+                  placeholder="Plus/minus, e.g. +8"
+                  value={manualForm.manualPlusMinus}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualPlusMinus: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="scout-input"
+                  placeholder="Jersey, e.g. 2"
+                  value={manualForm.manualJerseyNumber}
+                  onChange={(event) =>
+                    setManualForm((current) => ({
+                      ...current,
+                      manualJerseyNumber: event.target.value,
+                    }))
+                  }
+                />
+              </div>
+            </>
+          )}
+
+          {(canAddScoutNotes || canAddAchievements || canAddMediaLinks) && (
+            <textarea
+              className="scout-textarea"
+              placeholder={
+                canAddScoutNotes
+                  ? "Private scouting observations..."
+                  : canAddAchievements
+                    ? "Achievements, milestones, awards..."
+                    : "Approved media links or image URLs..."
+              }
+              value={manualForm.manualNotes}
               onChange={(event) =>
                 setManualForm((current) => ({
                   ...current,
-                  manualHeight: event.target.value,
+                  manualNotes: event.target.value,
                 }))
               }
+              rows={4}
             />
-
-            <input
-              className="scout-input"
-              placeholder="Weight, e.g. 180 lb"
-              value={manualForm.manualWeight}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualWeight: event.target.value,
-                }))
-              }
-            />
-
-            <input
-              className="scout-input"
-              placeholder="Shoots, e.g. Left"
-              value={manualForm.manualShoots}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualShoots: event.target.value,
-                }))
-              }
-            />
-          </div>
-
-          <div className="scout-intel-grid">
-            <input
-              className="scout-input"
-              placeholder="Birth year, e.g. 2007"
-              value={manualForm.manualBirthYear}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualBirthYear: event.target.value,
-                }))
-              }
-            />
-
-            <input
-              className="scout-input"
-              placeholder="DOB, e.g. 2007-04-12"
-              value={manualForm.manualDateOfBirth}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualDateOfBirth: event.target.value,
-                }))
-              }
-            />
-
-            <input
-              className="scout-input"
-              placeholder="Age, e.g. 18"
-              value={manualForm.manualAge}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualAge: event.target.value,
-                }))
-              }
-            />
-          </div>
-
-          <div className="scout-intel-grid">
-            <input
-              className="scout-input"
-              placeholder="Plus/minus, e.g. +8"
-              value={manualForm.manualPlusMinus}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualPlusMinus: event.target.value,
-                }))
-              }
-            />
-
-            <input
-              className="scout-input"
-              placeholder="Jersey, e.g. 2"
-              value={manualForm.manualJerseyNumber}
-              onChange={(event) =>
-                setManualForm((current) => ({
-                  ...current,
-                  manualJerseyNumber: event.target.value,
-                }))
-              }
-            />
-          </div>
-
-          <textarea
-            className="scout-textarea"
-            placeholder="Optional scout notes..."
-            value={manualForm.manualNotes}
-            onChange={(event) =>
-              setManualForm((current) => ({
-                ...current,
-                manualNotes: event.target.value,
-              }))
-            }
-            rows={4}
-          />
+          )}
 
           <button
             className="scout-save-button"
@@ -981,14 +1012,18 @@ function ProspectCard({
             onClick={handleManualSave}
             disabled={manualSaving}
           >
-            {manualSaving ? "Saving..." : "Save Scout Intel"}
+            {manualSaving ? "Preserving..." : "Preserve Moment"}
           </button>
         </div>
       )}
 
       {activePlayer.manualNotes && (
         <div className="scout-note">
-          <span>Scout Notes ⭐</span>
+          <span>
+            {canAddScoutNotes && "Scout Notes ⭐"}
+            {canAddAchievements && "Achievements ⭐"}
+            {canAddMediaLinks && "Media References ⭐"}
+          </span>
           <p>{activePlayer.manualNotes}</p>
         </div>
       )}
