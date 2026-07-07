@@ -252,7 +252,7 @@ function ProspectCard({
   showScoutIntel,
   showPodcastBrief,
   showGoogle,
-  showFamilyLink,
+  // showFamilyLink,
 
   showEnrich,
   onEnrich,
@@ -288,8 +288,8 @@ function ProspectCard({
   const canShowGoogle = showGoogle ?? true;
   const canShowEnrich = showEnrich ?? true;
 
-  const canShowFamilyLink =
-    showFamilyLink ?? ["FAMILY", "PLAYER"].includes(normalizedCardMode);
+  // const canShowFamilyLink =
+  //   showFamilyLink ?? ["FAMILY", "PLAYER"].includes(normalizedCardMode);
 
   // Workspace contribution permissions.
   // The Preserve Moment panel adapts based on workspace type.
@@ -381,9 +381,9 @@ function ProspectCard({
   // Placeholder for the next backend step.
   // Later this should POST to something like /api/family/players/:eliteId
   // so the athlete is permanently linked to the family/player workspace.
-  function handleFamilyLink() {
-    console.log("Add to family:", eliteId);
-  }
+  // function handleFamilyLink() {
+  //   console.log("Add to family:", eliteId);
+  // }
 
   // Opens a targeted Google search for podcast research.
   // This is intentionally external for now; later it can become a Gemini/backend endpoint.
@@ -533,7 +533,7 @@ function ProspectCard({
         )}
 
         {/* FAMILY / PLAYER: preserve this athlete in the workspace */}
-        {canShowFamilyLink && (
+        {/* {canShowFamilyLink && (
           <button
             className="intel-button"
             type="button"
@@ -541,7 +541,7 @@ function ProspectCard({
           >
             Preserve Moment
           </button>
-        )}
+        )} */}
 
         {/* All roles by default: card enrichment / edition update. */}
         {canShowEnrich && (
