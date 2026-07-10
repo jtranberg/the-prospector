@@ -13,7 +13,10 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
-    avatarUrl: { type: String, default: "" },
+    avatarUrl: {
+      type: String,
+      default: "",
+    },
 
     workspaceId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -28,13 +31,89 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
-   platformRole: {
-  type: String,
-  enum: ["ADMIN", "USER"],
-  default: "USER",
-},
+    platformRole: {
+      type: String,
+      enum: ["ADMIN", "USER"],
+      default: "USER",
+    },
 
-    emailVerified: { type: Boolean, default: false },
+    // ==========================
+    // Subscription
+    // ==========================
+
+    plan: {
+      type: String,
+      enum: [
+        "free",
+        "scout",
+        "player",
+        "family",
+        "fan",
+        "media",
+        "team",
+        "founder",
+      ],
+      default: "free",
+      index: true,
+    },
+
+    subscriptionStatus: {
+      type: String,
+      enum: [
+        "inactive",
+        "active",
+        "past_due",
+        "canceled",
+        "unpaid",
+        "incomplete",
+        "incomplete_expired",
+        "trialing",
+        "paused",
+      ],
+      default: "inactive",
+      index: true,
+    },
+
+    cancelAtPeriodEnd: {
+      type: Boolean,
+      default: false,
+    },
+
+    subscriptionEndsAt: {
+      type: Date,
+      default: null,
+    },
+
+    lifetimeAccess: {
+      type: Boolean,
+      default: false,
+    },
+
+    stripeCustomerId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+
+    stripeSubscriptionId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+
+    subscriptionUpdatedAt: {
+      type: Date,
+      default: null,
+    },
+
+    // ==========================
+    // Email Verification
+    // ==========================
+
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
 
     emailVerificationToken: {
       type: String,
@@ -48,13 +127,28 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
-    lastLoginAt: { type: Date, default: null },
-    passwordChangedAt: { type: Date, default: null },
+    // ==========================
+    // Password & Login
+    // ==========================
+
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
+
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+    },
 
     resetPasswordToken: {
       type: String,
       default: null,
       select: false,
+    },
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
     },
 
     resetPasswordExpires: {
@@ -63,18 +157,21 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // ==========================
+    // Account Status
+    // ==========================
+
     isActive: {
       type: Boolean,
       default: true,
       index: true,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 export default function getUserModel(connection) {
-  return (
-    connection.models.User ||
-    connection.model("User", userSchema)
-  );
+  return connection.models.User || connection.model("User", userSchema);
 }

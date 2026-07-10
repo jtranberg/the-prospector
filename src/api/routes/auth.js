@@ -3,7 +3,6 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
-
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
 import { createAuthToken } from "../lib/authTokens.js";
@@ -23,6 +22,24 @@ const ALLOWED_WORKSPACE_TYPES = [
   "FAN",
   // "AGENCY",
 ];
+
+function getPlanFromWorkspaceType(workspaceType) {
+  switch (workspaceType) {
+    case "PLAYER":
+      return "player";
+    case "FAMILY":
+      return "family";
+    case "MEDIA":
+      return "media";
+    case "TEAM":
+      return "team";
+    case "FAN":
+      return "fan";
+    case "SCOUT":
+    default:
+      return "scout";
+  }
+}
 
 function getModels() {
   const authDb = getAuthConnection();
@@ -72,7 +89,9 @@ function sanitizeBranding(branding = {}) {
     heroImageUrl: cleanUrl(branding.heroImageUrl),
     primaryColor: cleanHexColor(branding.primaryColor, "#5cc489"),
     secondaryColor: cleanHexColor(branding.secondaryColor, "#101827"),
-    tagline: String(branding.tagline || "").trim().slice(0, 120),
+    tagline: String(branding.tagline || "")
+      .trim()
+      .slice(0, 120),
     website: cleanUrl(branding.website),
   };
 }
@@ -104,13 +123,39 @@ function getSafeWorkspace(workspace) {
 }
 
 function getSafeUser(user, workspace = null) {
+  let workspaceRole = "";
+
+  if (workspace && Array.isArray(workspace.members)) {
+    const membership = workspace.members.find((member) => {
+      return (
+        member.userId &&
+        member.userId.toString() === user._id.toString()
+      );
+    });
+
+    workspaceRole = membership ? membership.role : "MEMBER";
+  }
+
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     avatarUrl: user.avatarUrl || "",
-    workspaceId: user.workspaceId?.toString?.() || String(user.workspaceId),
+
+    workspaceId: user.workspaceId
+      ? user.workspaceId.toString()
+      : "",
+
+    workspaceName: workspace ? workspace.name : "",
+    workspaceType: workspace ? workspace.workspaceType : "",
+    workspaceRole,
+
     platformRole: user.platformRole,
+    plan: user.plan,
+    subscriptionStatus: user.subscriptionStatus,
+    lifetimeAccess: user.lifetimeAccess,
+    mustChangePassword: user.mustChangePassword,
+
     workspace: getSafeWorkspace(workspace),
   };
 }
@@ -125,7 +170,9 @@ router.post("/register", async (req, res) => {
 
     const { name, email, password, workspaceName, workspaceType } = req.body;
 
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
     const cleanName = String(name || "").trim();
     const cleanWorkspaceName = String(
       workspaceName || `${cleanName || "Scout"}'s Prospector`,
@@ -174,11 +221,14 @@ router.post("/register", async (req, res) => {
 
     const userId = new User()._id;
 
+    const workspacePlan = cleanWorkspaceType === "TEAM" ? "TEAM" : "SCOUT";
+
     const workspace = await Workspace.create({
       name: cleanWorkspaceName,
       slug,
       ownerId: userId,
       workspaceType: cleanWorkspaceType,
+      plan: workspacePlan,
       members: [
         {
           userId,
@@ -188,6 +238,8 @@ router.post("/register", async (req, res) => {
       ],
     });
 
+    const initialPlan = getPlanFromWorkspaceType(cleanWorkspaceType);
+
     const user = await User.create({
       _id: userId,
       name: cleanName,
@@ -195,6 +247,9 @@ router.post("/register", async (req, res) => {
       workspaceId: workspace._id,
       passwordHash,
       platformRole: "USER",
+      plan: initialPlan,
+      subscriptionStatus: "inactive",
+      lifetimeAccess: false,
     });
 
     const token = createAuthToken(user);
@@ -217,7 +272,9 @@ router.post("/login", async (req, res) => {
     const { User, Workspace } = getModels();
 
     const { email, password } = req.body;
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
 
     if (!cleanEmail || !password) {
       return res.status(400).json({
@@ -263,9 +320,29 @@ router.post("/login", async (req, res) => {
 });
 
 router.get("/me", requireAuth, async (req, res) => {
-  return res.json({
-    user: req.user,
-  });
+  try {
+    const { User, Workspace } = getModels();
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    const workspace = await Workspace.findById(user.workspaceId);
+
+    return res.json({
+      user: getSafeUser(user, workspace),
+    });
+  } catch (error) {
+    console.error("Current user error:", error);
+
+    return res.status(500).json({
+      error: "Unable to load current user",
+    });
+  }
 });
 
 router.patch("/workspace", requireAuth, async (req, res) => {
@@ -315,7 +392,11 @@ router.patch("/workspace", requireAuth, async (req, res) => {
     }
 
     if (branding !== undefined) {
-      if (!branding || typeof branding !== "object" || Array.isArray(branding)) {
+      if (
+        !branding ||
+        typeof branding !== "object" ||
+        Array.isArray(branding)
+      ) {
         return res.status(400).json({
           error: "Invalid branding settings",
         });
@@ -325,7 +406,11 @@ router.patch("/workspace", requireAuth, async (req, res) => {
     }
 
     if (settings !== undefined) {
-      if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      if (
+        !settings ||
+        typeof settings !== "object" ||
+        Array.isArray(settings)
+      ) {
         return res.status(400).json({
           error: "Invalid workspace settings",
         });
@@ -401,6 +486,7 @@ router.post("/change-password", requireAuth, async (req, res) => {
 
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     user.passwordChangedAt = new Date();
+    user.mustChangePassword = false;
 
     await user.save();
 
@@ -422,7 +508,9 @@ router.post("/forgot-password", async (req, res) => {
     const { User } = getModels();
 
     const { email } = req.body;
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
 
     if (!cleanEmail) {
       return res.status(400).json({
@@ -500,6 +588,7 @@ router.post("/reset-password", async (req, res) => {
 
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     user.passwordChangedAt = new Date();
+    user.mustChangePassword = false;
     user.resetPasswordToken = null;
     user.resetPasswordExpires = null;
 

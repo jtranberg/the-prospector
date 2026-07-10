@@ -89,28 +89,48 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const changePassword = useCallback(
-    async (currentPassword, newPassword) => {
-      if (!token) {
-        throw new Error("You must be logged in to change your password");
-      }
+  const refreshUser = useCallback(async () => {
+  const activeToken = token || localStorage.getItem(TOKEN_KEY);
 
-      return changePasswordRequest(token, currentPassword, newPassword);
-    },
-    [token],
-  );
+  if (!activeToken) {
+    throw new Error("You must be logged in to refresh your account.");
+  }
 
-  const updateWorkspace = useCallback(
+  const currentUser = await getCurrentUser(activeToken);
+
+  setUser(currentUser);
+
+  return currentUser;
+}, [token]);
+
+const changePassword = useCallback(
+  async (currentPassword, newPassword) => {
+    const activeToken = token || localStorage.getItem(TOKEN_KEY);
+
+    if (!activeToken) {
+      throw new Error("You must be logged in to change your password");
+    }
+
+    return changePasswordRequest(activeToken, currentPassword, newPassword);
+  },
+  [token],
+);
+
+ const updateWorkspace = useCallback(
   async (workspaceName) => {
     if (!token) {
       throw new Error("You must be logged in to update your workspace");
     }
 
-    const data = await updateWorkspaceRequest(token, workspaceName);
+    await updateWorkspaceRequest(token, {
+      name: workspaceName,
+    });
 
-    setUser(data.user);
+    const currentUser = await getCurrentUser(token);
 
-    return data.user;
+    setUser(currentUser);
+
+    return currentUser;
   },
   [token],
 );
@@ -145,6 +165,7 @@ export function AuthProvider({ children }) {
     register,
     login,
     logout,
+    refreshUser,
 
     updateWorkspace,
 
@@ -160,6 +181,7 @@ export function AuthProvider({ children }) {
     register,
     login,
     logout,
+    refreshUser,
     updateWorkspace,
     changePassword,
     forgotPassword,

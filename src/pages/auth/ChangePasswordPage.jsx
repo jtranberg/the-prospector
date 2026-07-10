@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function ChangePasswordPage() {
-  const { changePassword } = useAuth();
+  const { changePassword, user } = useAuth();
+
+  const mustChangePassword = Boolean(user?.mustChangePassword);
 
   const [form, setForm] = useState({
     currentPassword: "",
@@ -46,7 +48,11 @@ export default function ChangePasswordPage() {
 
       await changePassword(form.currentPassword, form.newPassword);
 
-      setSuccess("Password updated successfully.");
+      setSuccess(
+        mustChangePassword
+          ? "Your account has been activated successfully."
+          : "Password updated successfully.",
+      );
 
       setForm({
         currentPassword: "",
@@ -63,25 +69,33 @@ export default function ChangePasswordPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card auth-card">
-        <p className="eyebrow">Account Security</p>
+        <p className="eyebrow">
+          {mustChangePassword ? "Founder Account Setup" : "Account Security"}
+        </p>
 
-        <h1>Change Password</h1>
+        <h1>{mustChangePassword ? "Set Your Password" : "Change Password"}</h1>
 
         <p className="muted">
-          Keep your account secure by using a strong password that you don't use
-          anywhere else.
+          {mustChangePassword
+            ? "Use the temporary password provided by the administrator, then create your permanent password."
+            : "Keep your account secure by using a strong password that you don't use anywhere else."}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
-            Current Password
+            {mustChangePassword ? "Temporary Password" : "Current Password"}
             <input
               className="scout-input"
               type="password"
               name="currentPassword"
               value={form.currentPassword}
               onChange={updateField}
-              autoComplete="current-password"
+              autoComplete="off"
+              placeholder={
+                mustChangePassword
+                  ? "Enter temporary password"
+                  : "Enter current password"
+              }
               required
             />
           </label>
@@ -112,40 +126,37 @@ export default function ChangePasswordPage() {
             />
           </label>
 
-          {error && (
-            <div className="dashboard-card" style={{ marginTop: "1rem" }}>
-              <strong style={{ color: "#ff6b6b" }}>{error}</strong>
-            </div>
-          )}
-
-          {success && (
-            <div className="dashboard-card" style={{ marginTop: "1rem" }}>
-              <strong style={{ color: "#5cc489" }}>{success}</strong>
-            </div>
-          )}
+          {error && <p className="error-text">{error}</p>}
+          {success && <p className="success-text">{success}</p>}
 
           <button className="button-link" type="submit" disabled={loading}>
-            {loading ? "Updating Password..." : "Update Password"}
+            {loading
+              ? "Updating Password..."
+              : mustChangePassword
+                ? "Activate My Account"
+                : "Update Password"}
           </button>
         </form>
 
-        <div
-          style={{
-            marginTop: "2rem",
-            display: "flex",
-            gap: "1rem",
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <Link className="button-link" to="/">
-            Dashboard
-          </Link>
+        {!mustChangePassword && (
+          <div
+            style={{
+              marginTop: "2rem",
+              display: "flex",
+              gap: "1rem",
+              justifyContent: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <Link className="button-link" to="/">
+              Dashboard
+            </Link>
 
-          <Link className="button-link" to="/delete-my-data">
-            Delete My Account Data
-          </Link>
-        </div>
+            <Link className="button-link" to="/delete-my-data">
+              Delete My Account Data
+            </Link>
+          </div>
+        )}
       </section>
     </main>
   );

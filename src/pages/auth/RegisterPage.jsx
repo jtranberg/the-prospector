@@ -124,15 +124,25 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      await register({
-        name: form.name,
-        workspaceName: form.workspaceName,
-        workspaceType: form.workspaceType,
-        email: form.email,
-        password: form.password,
-      });
+     await register({
+  name: form.name,
+  workspaceName: form.workspaceName,
+  workspaceType: form.workspaceType,
+  email: form.email,
+  password: form.password,
+});
 
-      navigate("/", { replace: true });
+if (form.workspaceType === "SCOUT") {
+  navigate("/subscribe/scout", { replace: true });
+  return;
+}
+
+if (form.workspaceType === "SCOUT") {
+  navigate("/subscribe/scout", { replace: true });
+  return;
+}
+
+navigate("/", { replace: true });
     } catch (err) {
       setError(err.message || "Registration failed.");
     } finally {

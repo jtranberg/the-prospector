@@ -15,6 +15,12 @@ import playerClaimsRoutes from "./routes/playerClaims.js";
 
 import { setAuthConnection } from "./db/authDb.js";
 
+import billingRoutes from "./routes/billing.js";
+import billingWebhookRoutes from "./routes/billingWebhook.js";
+
+import adminUsersRoutes from "./routes/adminUsers.js";
+import adminFounderRoutes from "./routes/admin/founders.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -42,6 +48,9 @@ app.use(
   }),
 );
 
+// Stripe webhook must receive the raw body before express.json()
+app.use("/api/billing/webhook", billingWebhookRoutes);
+
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
@@ -56,6 +65,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
 app.use("/api/player-claims", playerClaimsRoutes);
+app.use("/api/billing", billingRoutes);
+app.use("/api/admin", adminUsersRoutes);
+app.use("/api/admin/founders", adminFounderRoutes);
 
 async function startServer() {
   try {

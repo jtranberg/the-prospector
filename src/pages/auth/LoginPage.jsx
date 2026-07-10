@@ -34,7 +34,12 @@ async function handleSubmit(event) {
     setLoading(true);
     setError("");
 
-    await login(form);
+    const loggedInUser = await login(form);
+
+    if (loggedInUser?.mustChangePassword) {
+      navigate("/change-password", { replace: true });
+      return;
+    }
 
     navigate(from, { replace: true });
   } catch (err) {

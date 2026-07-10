@@ -1102,91 +1102,91 @@ router.get("/image/:eliteId", async (req, res) => {
 });
 
 // GET /api/prospects/pipeline-summary
-router.get("/pipeline-summary", async (req, res) => {
-  try {
-    const prospects = await Prospect.find(
-      {},
-      {
-        games: 1,
-        goals: 1,
-        assists: 1,
-        points: 1,
-        ppg: 1,
-        age: 1,
-        enriched: 1,
-        imageUrl: 1,
-        height: 1,
-        heightImperial: 1,
-        weight: 1,
-        weightImperial: 1,
-        shoots: 1,
-        dateOfBirth: 1,
-        yearOfBirth: 1,
-      },
-    ).lean();
+// router.get("/pipeline-summary", async (req, res) => {
+//   try {
+//     const prospects = await Prospect.find(
+//       {},
+//       {
+//         games: 1,
+//         goals: 1,
+//         assists: 1,
+//         points: 1,
+//         ppg: 1,
+//         age: 1,
+//         enriched: 1,
+//         imageUrl: 1,
+//         height: 1,
+//         heightImperial: 1,
+//         weight: 1,
+//         weightImperial: 1,
+//         shoots: 1,
+//         dateOfBirth: 1,
+//         yearOfBirth: 1,
+//       },
+//     ).lean();
 
-    function scorePlayer(player) {
-      let score = 0;
+//     function scorePlayer(player) {
+//       let score = 0;
 
-      const ppg = Number(player.ppg) || 0;
-      const games = Number(player.games) || 0;
-      const points = Number(player.points) || 0;
+//       const ppg = Number(player.ppg) || 0;
+//       const games = Number(player.games) || 0;
+//       const points = Number(player.points) || 0;
 
-      if (ppg >= 2) score += 50;
-      else if (ppg >= 1.5) score += 42;
-      else if (ppg >= 1) score += 34;
-      else if (ppg >= 0.5) score += 20;
+//       if (ppg >= 2) score += 50;
+//       else if (ppg >= 1.5) score += 42;
+//       else if (ppg >= 1) score += 34;
+//       else if (ppg >= 0.5) score += 20;
 
-      if (points >= 50) score += 30;
-      else if (points >= 25) score += 22;
-      else if (points >= 10) score += 14;
+//       if (points >= 50) score += 30;
+//       else if (points >= 25) score += 22;
+//       else if (points >= 10) score += 14;
 
-      if (games >= 20) score += 20;
-      else if (games >= 10) score += 12;
-      else if (games > 0) score += 6;
+//       if (games >= 20) score += 20;
+//       else if (games >= 10) score += 12;
+//       else if (games > 0) score += 6;
 
-      return Math.min(score, 100);
-    }
+//       return Math.min(score, 100);
+//     }
 
-    const summary = {
-      totalScored: prospects.length,
-      inviteNow: 0,
-      watchClosely: 0,
-      needsData: 0,
-      hiddenGems: 0,
-    };
+//     const summary = {
+//       totalScored: prospects.length,
+//       inviteNow: 0,
+//       watchClosely: 0,
+//       needsData: 0,
+//       hiddenGems: 0,
+//     };
 
-    prospects.forEach((player) => {
-      const score = scorePlayer(player);
-      const ppg = Number(player.ppg) || 0;
+//     prospects.forEach((player) => {
+//       const score = scorePlayer(player);
+//       const ppg = Number(player.ppg) || 0;
 
-      if (score >= 70) {
-        summary.inviteNow += 1;
-      } else if (score >= 45) {
-        summary.watchClosely += 1;
-      } else {
-        summary.needsData += 1;
-      }
+//       if (score >= 70) {
+//         summary.inviteNow += 1;
+//       } else if (score >= 45) {
+//         summary.watchClosely += 1;
+//       } else {
+//         summary.needsData += 1;
+//       }
 
-      if (ppg >= 1 && score >= 70) {
-        summary.hiddenGems += 1;
-      }
-    });
+//       if (ppg >= 1 && score >= 70) {
+//         summary.hiddenGems += 1;
+//       }
+//     });
 
-    res.json({
-      success: true,
-      source: "mongo",
-      ...summary,
-    });
-  } catch (error) {
-    console.error("Pipeline summary error:", error.message);
+//     res.json({
+//       success: true,
+//       source: "mongo",
+//       ...summary,
+//     });
+//   } catch (error) {
+//     console.error("Pipeline summary error:", error.message);
 
-    res.status(500).json({
-      error: "Pipeline summary failed",
-      message: error.message,
-    });
-  }
-});
+//     res.status(500).json({
+//       error: "Pipeline summary failed",
+//       message: error.message,
+//     });
+//   }
+// });
 
 // GET /api/prospects/:eliteId
 // Keep this LAST because it catches any single path segment.

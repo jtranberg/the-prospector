@@ -2,7 +2,6 @@
 
 import jwt from "jsonwebtoken";
 
-
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
 
@@ -20,13 +19,12 @@ function getModels() {
 export async function requireAuth(req, res, next) {
   try {
     const { User, Workspace } = getModels();
-   
-
-
 
     const authHeader = req.headers.authorization || "";
 
     if (!authHeader.startsWith("Bearer ")) {
+      console.log("AUTH HEADER:", req.headers.authorization);
+      console.log("AUTH ERROR:", error?.message);
       return res.status(401).json({
         error: "Authentication required",
       });
@@ -40,11 +38,11 @@ export async function requireAuth(req, res, next) {
       });
     }
 
-   if (!process.env.JWT_AUTH_SECRET) {
-  throw new Error("JWT_AUTH_SECRET is missing from environment variables");
-}
+    if (!process.env.JWT_AUTH_SECRET) {
+      throw new Error("JWT_AUTH_SECRET is missing from environment variables");
+    }
 
-const decoded = jwt.verify(token, process.env.JWT_AUTH_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_AUTH_SECRET);
 
     const user = await User.findById(decoded.userId).select(
       "_id name email avatarUrl workspaceId platformRole isActive",

@@ -39,6 +39,13 @@ import { loadProspects } from "./lib/liveProspects";
 import { getProspectScore } from "./lib/prospectScoring";
 import { useAuth } from "./hooks/useAuth";
 
+import ScoutSubscriptionPage from "./pages/subscribe/ScoutSubscriptionPage";
+import BillingSuccessPage from "./pages/billing/BillingSuccessPage";
+import AdminSubscriptionsPage from "./pages/admin/AdminSubscriptionsPage";
+import BillingPage from "./pages/billing/BillingPage";
+
+import SubscriptionRoute from "./pages/subscribe/SubscriptionRoute";
+
 const csvProspects = loadCsvProspects();
 
 function App() {
@@ -83,8 +90,6 @@ function App() {
             {user?.workspaceName?.trim() ||
               (user?.name ? `${user.name}'s Prospector` : "The Prospector")}
           </strong>
-
-          
         </div>
 
         <div className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
@@ -150,6 +155,17 @@ function App() {
                   >
                     Workspace Settings
                   </Link>
+                  {user?.platformRole === "ADMIN" && (
+                    <Link
+                      to="/admin/subscriptions"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Subscription Manager
+                    </Link>
+                  )}
 
                   <Link
                     to="/trust"
@@ -180,7 +196,15 @@ function App() {
                   >
                     Delete My Account Data
                   </Link>
-
+                  <Link
+                    to="/billing"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    Billing
+                  </Link>
                   <span className="session-badge">Secure Session</span>
 
                   <button
@@ -217,14 +241,13 @@ function App() {
           )}
         </div>
         <button
-            className="hamburger-button"
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label="Toggle navigation menu"
-          >
-            ☰
-          </button>
-        
+          className="hamburger-button"
+          type="button"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          aria-label="Toggle navigation menu"
+        >
+          ☰
+        </button>
       </nav>
 
       <Routes>
@@ -232,7 +255,9 @@ function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <RoleDashboardRouter prospects={rankedProspects} />
+              <SubscriptionRoute>
+                <RoleDashboardRouter prospects={rankedProspects} />
+              </SubscriptionRoute>
             </ProtectedRoute>
           }
         />
@@ -241,7 +266,9 @@ function App() {
           path="/prospects"
           element={
             <ProtectedRoute>
-              <ProspectsPage prospects={rankedProspects} />
+              <SubscriptionRoute>
+                <ProspectsPage prospects={rankedProspects} />
+              </SubscriptionRoute>
             </ProtectedRoute>
           }
         />
@@ -249,10 +276,12 @@ function App() {
           path="/map"
           element={
             <ProtectedRoute>
-              <WorldProspectMap
-                prospects={rankedProspects}
-                getProspectScore={getProspectScore}
-              />
+              <SubscriptionRoute>
+                <WorldProspectMap
+                  prospects={rankedProspects}
+                  getProspectScore={getProspectScore}
+                />
+              </SubscriptionRoute>
             </ProtectedRoute>
           }
         />
@@ -280,6 +309,30 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route path="/admin/claims" element={<AdminClaimsPage />} />
+        <Route
+          path="/admin/subscriptions"
+          element={
+            <ProtectedRoute>
+              <AdminSubscriptionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscribe/scout"
+          element={
+            <ProtectedRoute>
+              <ScoutSubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/success"
+          element={
+            <ProtectedRoute>
+              <BillingSuccessPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/workspace-settings"
@@ -295,6 +348,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ChangePasswordPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing"
+          element={
+            <ProtectedRoute>
+              <BillingPage />
             </ProtectedRoute>
           }
         />
