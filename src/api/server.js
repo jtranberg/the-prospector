@@ -96,4 +96,21 @@ async function startServer() {
   }
 }
 
+function bytesToMB(bytes) {
+  return Math.round((bytes / 1024 / 1024) * 100) / 100;
+}
+
+setInterval(() => {
+  const memory = process.memoryUsage();
+
+  console.log("📊 Memory:", {
+    rssMB: bytesToMB(memory.rss),
+    heapUsedMB: bytesToMB(memory.heapUsed),
+    heapTotalMB: bytesToMB(memory.heapTotal),
+    externalMB: bytesToMB(memory.external),
+    arrayBuffersMB: bytesToMB(memory.arrayBuffers),
+    uptimeMinutes: Math.round(process.uptime() / 60),
+  });
+}, 30_000);
+
 startServer();
