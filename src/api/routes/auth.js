@@ -423,9 +423,9 @@ router.patch("/workspace", requireAuth, async (req, res) => {
       req.user.workspaceId,
       update,
       {
-        new: true,
-        runValidators: true,
-      },
+  returnDocument: "after",
+  runValidators: true,
+},
     );
 
     if (!workspace) {

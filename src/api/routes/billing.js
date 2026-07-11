@@ -152,52 +152,51 @@ router.get("/me", requireAuth, async (req, res) => {
 
     const authConnection = getAuthConnection();
     const User = getUserModel(authConnection);
-    console.log("Billing req.user:", req.user);
-    console.log("Billing userId:", userId);
-    const user = await User.findById(userId).select(
-  [
-    "email",
-    "plan",
-    "subscriptionStatus",
-    "lifetimeAccess",
-    "stripeCustomerId",
-    "stripeSubscriptionId",
-    "subscriptionUpdatedAt",
-    "cancelAtPeriodEnd",
-    "subscriptionEndsAt",
-  ].join(" "),
-);
 
-    console.log("Billing user from DB:", {
-      email: user?.email,
-      plan: user?.plan,
-      subscriptionStatus: user?.subscriptionStatus,
-      lifetimeAccess: user?.lifetimeAccess,
-    });
+    const user = await User.findById(userId).select(
+      [
+        "email",
+        "plan",
+        "subscriptionStatus",
+        "lifetimeAccess",
+        "stripeCustomerId",
+        "stripeSubscriptionId",
+        "subscriptionUpdatedAt",
+        "cancelAtPeriodEnd",
+        "subscriptionEndsAt",
+      ].join(" "),
+    );
+
+    // console.log("Billing user from DB:", {
+    //   email: user?.email,
+    //   plan: user?.plan,
+    //   subscriptionStatus: user?.subscriptionStatus,
+    //   lifetimeAccess: user?.lifetimeAccess,
+    // });
 
     if (!user) {
       return res.status(404).json({ error: "User not found." });
     }
 
     res.json({
-  billing: {
-    plan: user.plan,
-    subscriptionStatus: user.subscriptionStatus,
-    lifetimeAccess: user.lifetimeAccess,
-    stripeCustomerId: user.stripeCustomerId,
-    stripeSubscriptionId: user.stripeSubscriptionId,
-    subscriptionUpdatedAt: user.subscriptionUpdatedAt,
-    cancelAtPeriodEnd: user.cancelAtPeriodEnd,
-    subscriptionEndsAt: user.subscriptionEndsAt,
+      billing: {
+        plan: user.plan,
+        subscriptionStatus: user.subscriptionStatus,
+        lifetimeAccess: user.lifetimeAccess,
+        stripeCustomerId: user.stripeCustomerId,
+        stripeSubscriptionId: user.stripeSubscriptionId,
+        subscriptionUpdatedAt: user.subscriptionUpdatedAt,
+        cancelAtPeriodEnd: user.cancelAtPeriodEnd,
+        subscriptionEndsAt: user.subscriptionEndsAt,
 
-    canCancel:
-      Boolean(user.stripeSubscriptionId) &&
-      user.subscriptionStatus === "active" &&
-      !user.cancelAtPeriodEnd &&
-      !user.lifetimeAccess &&
-      user.plan !== "founder",
-  },
-});
+        canCancel:
+          Boolean(user.stripeSubscriptionId) &&
+          user.subscriptionStatus === "active" &&
+          !user.cancelAtPeriodEnd &&
+          !user.lifetimeAccess &&
+          user.plan !== "founder",
+      },
+    });
   } catch (error) {
     console.error("Billing me error:", error);
     res.status(500).json({ error: "Could not load billing information." });

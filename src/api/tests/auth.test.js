@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 
 import app from "../app.js";
 import { getAuthConnection } from "../db/authDb.js";
-import getUserModel from "../models/User.js";;
+import getUserModel from "../models/User.js";
 import {
   connectTestDb,
   clearTestDb,
