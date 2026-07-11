@@ -1,5 +1,4 @@
 /* eslint-disable no-undef */
-
 import jwt from "jsonwebtoken";
 
 import getUserModel from "../models/User.js";
@@ -23,8 +22,6 @@ export async function requireAuth(req, res, next) {
     const authHeader = req.headers.authorization || "";
 
     if (!authHeader.startsWith("Bearer ")) {
-      console.log("AUTH HEADER:", req.headers.authorization);
-      console.log("AUTH ERROR:", error?.message);
       return res.status(401).json({
         error: "Authentication required",
       });
@@ -84,7 +81,7 @@ export async function requireAuth(req, res, next) {
       platformRole: user.platformRole,
     };
 
-    next();
+    return next();
   } catch (error) {
     console.error("Auth middleware error:", error.message);
 
@@ -108,7 +105,7 @@ export function requireRole(...allowedRoles) {
       });
     }
 
-    next();
+    return next();
   };
 }
 
@@ -125,5 +122,5 @@ export function requireAdmin(req, res, next) {
     });
   }
 
-  next();
+  return next();
 }

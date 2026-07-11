@@ -536,10 +536,17 @@ router.post("/forgot-password", async (req, res) => {
 
     await user.save();
 
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
-    const resetUrl = `${clientUrl}/reset-password?token=${resetToken}`;
+    const clientUrl =
+      process.env.CLIENT_URL || "http://localhost:5173";
 
-    console.log("Password reset link:", resetUrl);
+    const resetUrl =
+      `${clientUrl}/reset-password?token=${resetToken}`;
+
+    // Keep the reset link available during local development,
+    // but prevent sensitive tokens from appearing in test output.
+    if (process.env.NODE_ENV !== "test") {
+      console.log("Password reset link:", resetUrl);
+    }
 
     return res.json({
       ok: true,
