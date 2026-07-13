@@ -46,6 +46,8 @@ import BillingPage from "./pages/billing/BillingPage";
 
 import SubscriptionRoute from "./pages/subscribe/SubscriptionRoute";
 
+import { hasProductAccess } from "./utils/productAccess";
+
 const csvProspects = loadCsvProspects();
 
 function App() {
@@ -81,6 +83,21 @@ function App() {
   const rankedProspects = [...prospects].sort(
     (a, b) => getProspectScore(b) - getProspectScore(a),
   );
+
+  const mySports = [
+    {
+      key: "hockey",
+      label: "🏒 Hockey Prospector",
+      href: "/",
+      external: false,
+    },
+    {
+  key: "football",
+  label: "🏈 Football Prospects",
+  href: "https://unitedsportsprospects.com/",
+  external: true,
+}
+  ];
 
   return (
     <>
@@ -142,9 +159,47 @@ function App() {
                 <div className="account-dropdown">
                   <div className="account-summary">
                     <strong>{user?.workspaceName || "My Prospector"}</strong>
-                    {/* <span>{user?.name || user?.email || "Account"}</span> */}
-                    {/* <small>{user?.role || "USER"}</small> */}
                   </div>
+
+                  <div className="account-divider" />
+
+                  <div className="account-section-title">My Sports</div>
+
+                  {mySports.map((sport) => {
+                    if (!hasProductAccess(user, sport.key)) {
+                      return null;
+                    }
+
+                    if (sport.external) {
+                      return (
+                        <a
+                          key={sport.key}
+                          href={sport.href}
+                          target="_self"
+                          rel="noreferrer"
+                        >
+                          {sport.label}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        key={sport.key}
+                        to={sport.href}
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        {sport.label}
+                      </Link>
+                    );
+                  })}
+
+                  <div className="account-divider" />
+
+                  <div className="account-section-title">Account</div>
 
                   <Link
                     to="/workspace-settings"

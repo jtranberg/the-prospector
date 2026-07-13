@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import TopNav from "./components/TopNav";
 
 import "./App.css";
 
@@ -391,135 +392,137 @@ export default function App() {
 
   return (
   <main className="football-app">
-    <section className="football-main-hero">
-      <img
-        src="/footballHero.png"
-        alt="Football Prospector intelligence platform"
-        className="football-main-hero-image"
-      />
-    </section>
+  <TopNav />
 
-    <section className="page-header">
-      <div>
-        <p className="eyebrow">
-          Football Intelligence
-        </p>
+  <section className="football-main-hero">
+    <img
+      src="/footballHero.png"
+      alt="Football Prospector intelligence platform"
+      className="football-main-hero-image"
+    />
+  </section>
 
-        <h1>Football Prospector</h1>
+  <section className="page-header">
+    <div>
+      <p className="eyebrow">
+        Football Intelligence
+      </p>
 
-        <p>
-          Search 2025 FBS rosters and recruiting
-          histories.
-        </p>
+      <h1>Football Prospector</h1>
+
+      <p>
+        Search 2025 FBS rosters and recruiting
+        histories.
+      </p>
+    </div>
+
+    {stats ? (
+      <div className="stats-row">
+        <div>
+          <strong>
+            {stats.total?.toLocaleString()}
+          </strong>
+          <span>Prospects</span>
+        </div>
+
+        <div>
+          <strong>{stats.teams}</strong>
+          <span>Teams</span>
+        </div>
+
+        <div>
+          <strong>
+            {stats.recruitingEnriched?.toLocaleString()}
+          </strong>
+          <span>Enriched</span>
+        </div>
+
+        <div>
+          <strong>
+            {stats.enrichmentPercent}%
+          </strong>
+          <span>Coverage</span>
+        </div>
+      </div>
+    ) : null}
+  </section>
+
+  <form
+    className="search-bar"
+    onSubmit={handleSubmit}
+  >
+    <input
+      type="search"
+      value={query}
+      onChange={(event) =>
+        setQuery(event.target.value)
+      }
+      placeholder="Search player, team, position, hometown..."
+    />
+
+    <button type="submit">
+      Search Prospects
+    </button>
+  </form>
+
+  {error ? (
+    <p className="error-message">{error}</p>
+  ) : null}
+
+  <section className="workspace-grid">
+    <aside className="result-panel">
+      <div className="result-header">
+        <h2>Results</h2>
+
+        <span>
+          {loading
+            ? "Loading..."
+            : prospects.length}
+        </span>
       </div>
 
-      {stats ? (
-        <div className="stats-row">
-          <div>
-            <strong>
-              {stats.total?.toLocaleString()}
-            </strong>
-            <span>Prospects</span>
-          </div>
+      <div className="result-list">
+        {prospects.map((prospect) => (
+          <button
+            key={prospect.providerId}
+            type="button"
+            className={
+              selectedProspect?.providerId ===
+              prospect.providerId
+                ? "result-item active"
+                : "result-item"
+            }
+            onClick={() =>
+              setSelectedProspect(prospect)
+            }
+          >
+            <strong>{prospect.name}</strong>
 
-          <div>
-            <strong>{stats.teams}</strong>
-            <span>Teams</span>
-          </div>
+            <span>
+              {prospect.position || "—"}
+              {" • "}
+              {prospect.currentTeam || "—"}
+            </span>
 
-          <div>
-            <strong>
-              {stats.recruitingEnriched?.toLocaleString()}
-            </strong>
-            <span>Enriched</span>
-          </div>
+            <small>
+              {prospect.recruiting
+                ? `${prospect.recruiting.stars || 0}-star recruit`
+                : "Needs enrichment"}
+            </small>
+          </button>
+        ))}
 
-          <div>
-            <strong>
-              {stats.enrichmentPercent}%
-            </strong>
-            <span>Coverage</span>
-          </div>
-        </div>
-      ) : null}
-    </section>
+        {!loading &&
+        prospects.length === 0 ? (
+          <p className="no-results">
+            No matching prospects found.
+          </p>
+        ) : null}
+      </div>
+    </aside>
 
-    <form
-      className="search-bar"
-      onSubmit={handleSubmit}
-    >
-      <input
-        type="search"
-        value={query}
-        onChange={(event) =>
-          setQuery(event.target.value)
-        }
-        placeholder="Search player, team, position, hometown..."
-      />
-
-      <button type="submit">
-        Search Prospects
-      </button>
-    </form>
-
-    {error ? (
-      <p className="error-message">{error}</p>
-    ) : null}
-
-    <section className="workspace-grid">
-      <aside className="result-panel">
-        <div className="result-header">
-          <h2>Results</h2>
-
-          <span>
-            {loading
-              ? "Loading..."
-              : prospects.length}
-          </span>
-        </div>
-
-        <div className="result-list">
-          {prospects.map((prospect) => (
-            <button
-              key={prospect.providerId}
-              type="button"
-              className={
-                selectedProspect?.providerId ===
-                prospect.providerId
-                  ? "result-item active"
-                  : "result-item"
-              }
-              onClick={() =>
-                setSelectedProspect(prospect)
-              }
-            >
-              <strong>{prospect.name}</strong>
-
-              <span>
-                {prospect.position || "—"}
-                {" • "}
-                {prospect.currentTeam || "—"}
-              </span>
-
-              <small>
-                {prospect.recruiting
-                  ? `${prospect.recruiting.stars || 0}-star recruit`
-                  : "Needs enrichment"}
-              </small>
-            </button>
-          ))}
-
-          {!loading &&
-          prospects.length === 0 ? (
-            <p className="no-results">
-              No matching prospects found.
-            </p>
-          ) : null}
-        </div>
-      </aside>
-
-      <ProspectCard prospect={selectedProspect} />
-    </section>
-  </main>
+    <ProspectCard prospect={selectedProspect} />
+  </section>
+</main>
 );
 }

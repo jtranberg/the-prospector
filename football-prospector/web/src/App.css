@@ -544,3 +544,64 @@ button {
   font-size: 1.25rem;
   line-height: 1.6;
 }
+
+.football-top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px;
+  background: rgba(8, 15, 28, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.football-top-nav a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.football-nav-brand {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.football-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.football-nav-links a,
+.football-account-link {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.football-nav-links a:hover,
+.football-account-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.football-nav-links a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 760px) {
+  .football-top-nav {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .football-nav-links {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
