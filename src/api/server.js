@@ -33,18 +33,30 @@ app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5050;
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://the-prospector.netlify.app",
+  "https://unitedsportsprospects.com",
+  "https://www.unitedsportsprospects.com",
+];
+
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
   }),
 );
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://the-prospector.netlify.app",
-    ],
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
+    credentials: true,
   }),
 );
 
