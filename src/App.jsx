@@ -84,20 +84,23 @@ function App() {
     (a, b) => getProspectScore(b) - getProspectScore(a),
   );
 
-  const mySports = [
-    {
-      key: "hockey",
-      label: "🏒 Hockey Prospector",
-      href: "/",
-      external: false,
-    },
+const FOOTBALL_APP_URL =
+  import.meta.env.VITE_FOOTBALL_APP_URL;
+
+const mySports = [
+  {
+    key: "hockey",
+    label: "Hockey Prospector",
+    href: "/",
+    external: false,
+  },
     {
   key: "football",
   label: "🏈 Football Prospects",
-  href: "https://unitedsportsprospects.com/",
+  href: FOOTBALL_APP_URL,
   external: true,
-}
-  ];
+},
+];
 
   return (
     <>

@@ -35,6 +35,7 @@ const PORT = process.env.PORT || 5050;
 
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost:5174",
   "https://the-prospector.netlify.app",
   "https://unitedsportsprospects.com",
   "https://www.unitedsportsprospects.com",
