@@ -11,7 +11,7 @@ const platformStats = [
     label: "Hockey Prospect Profiles",
   },
   {
-    value: "109",
+    value: "108",
     label: "Countries Represented",
   },
   {
@@ -145,7 +145,7 @@ export default function LandingPage() {
             research, evaluate, and understand athletic talent.
           </p>
 
-          <div className="usp-hero-actions">
+          {/* <div className="usp-hero-actions">
             <Link to="/dashboard" className="usp-button">
               Launch Hockey Prospector
             </Link>
@@ -156,7 +156,7 @@ export default function LandingPage() {
             >
               Launch Football Prospector
             </a>
-          </div>
+          </div> */}
 
           <div className="usp-hero-proof">
             <span>Global player discovery</span>
