@@ -1103,79 +1103,192 @@ router.get("/image/:eliteId", async (req, res) => {
 // GET /api/prospects/pipeline-summary
 router.get("/pipeline-summary", async (req, res) => {
   try {
-    const prospects = await Prospect.find(
-      {},
+    const results = await Prospect.aggregate([
       {
-        games: 1,
-        goals: 1,
-        assists: 1,
-        points: 1,
-        ppg: 1,
-        age: 1,
-        enriched: 1,
-        imageUrl: 1,
-        height: 1,
-        heightImperial: 1,
-        weight: 1,
-        weightImperial: 1,
-        shoots: 1,
-        dateOfBirth: 1,
-        yearOfBirth: 1,
+        $project: {
+          ppg: {
+            $convert: {
+              input: "$ppg",
+              to: "double",
+              onError: 0,
+              onNull: 0,
+            },
+          },
+
+          games: {
+            $convert: {
+              input: "$games",
+              to: "double",
+              onError: 0,
+              onNull: 0,
+            },
+          },
+
+          points: {
+            $convert: {
+              input: "$points",
+              to: "double",
+              onError: 0,
+              onNull: 0,
+            },
+          },
+        },
       },
-    ).lean();
 
-    function scorePlayer(player) {
-      let score = 0;
+      {
+        $addFields: {
+          score: {
+            $min: [
+              100,
+              {
+                $add: [
+                  {
+                    $switch: {
+                      branches: [
+                        {
+                          case: { $gte: ["$ppg", 2] },
+                          then: 50,
+                        },
+                        {
+                          case: { $gte: ["$ppg", 1.5] },
+                          then: 42,
+                        },
+                        {
+                          case: { $gte: ["$ppg", 1] },
+                          then: 34,
+                        },
+                        {
+                          case: { $gte: ["$ppg", 0.5] },
+                          then: 20,
+                        },
+                      ],
+                      default: 0,
+                    },
+                  },
 
-      const ppg = Number(player.ppg) || 0;
-      const games = Number(player.games) || 0;
-      const points = Number(player.points) || 0;
+                  {
+                    $switch: {
+                      branches: [
+                        {
+                          case: { $gte: ["$points", 50] },
+                          then: 30,
+                        },
+                        {
+                          case: { $gte: ["$points", 25] },
+                          then: 22,
+                        },
+                        {
+                          case: { $gte: ["$points", 10] },
+                          then: 14,
+                        },
+                      ],
+                      default: 0,
+                    },
+                  },
 
-      if (ppg >= 2) score += 50;
-      else if (ppg >= 1.5) score += 42;
-      else if (ppg >= 1) score += 34;
-      else if (ppg >= 0.5) score += 20;
+                  {
+                    $switch: {
+                      branches: [
+                        {
+                          case: { $gte: ["$games", 20] },
+                          then: 20,
+                        },
+                        {
+                          case: { $gte: ["$games", 10] },
+                          then: 12,
+                        },
+                        {
+                          case: { $gt: ["$games", 0] },
+                          then: 6,
+                        },
+                      ],
+                      default: 0,
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
 
-      if (points >= 50) score += 30;
-      else if (points >= 25) score += 22;
-      else if (points >= 10) score += 14;
+      {
+        $group: {
+          _id: null,
 
-      if (games >= 20) score += 20;
-      else if (games >= 10) score += 12;
-      else if (games > 0) score += 6;
+          totalScored: {
+            $sum: 1,
+          },
 
-      return Math.min(score, 100);
-    }
+          inviteNow: {
+            $sum: {
+              $cond: [
+                { $gte: ["$score", 70] },
+                1,
+                0,
+              ],
+            },
+          },
 
-    const summary = {
-      totalScored: prospects.length,
+          watchClosely: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $gte: ["$score", 45] },
+                    { $lt: ["$score", 70] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+
+          needsData: {
+            $sum: {
+              $cond: [
+                { $lt: ["$score", 45] },
+                1,
+                0,
+              ],
+            },
+          },
+
+          hiddenGems: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $gte: ["$ppg", 1] },
+                    { $gte: ["$score", 70] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]);
+
+    const summary = results[0] || {
+      totalScored: 0,
       inviteNow: 0,
       watchClosely: 0,
       needsData: 0,
       hiddenGems: 0,
     };
 
-    prospects.forEach((player) => {
-      const score = scorePlayer(player);
-      const ppg = Number(player.ppg) || 0;
-
-      if (score >= 70) {
-        summary.inviteNow += 1;
-      } else if (score >= 45) {
-        summary.watchClosely += 1;
-      } else {
-        summary.needsData += 1;
-      }
-
-      if (ppg >= 1 && score >= 70) {
-        summary.hiddenGems += 1;
-      }
-    });
-
     res.json({
       success: true,
       source: "mongo",
-      ...summary,
+      totalScored: summary.totalScored,
+      inviteNow: summary.inviteNow,
+      watchClosely: summary.watchClosely,
+      needsData: summary.needsData,
+      hiddenGems: summary.hiddenGems,
     });
   } catch (error) {
     console.error("Pipeline summary error:", error.message);
