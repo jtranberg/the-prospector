@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import "./App.css";
 
+import LandingPage from "./pages/LandingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
 import ProspectsPage from "./pages/ProspectsPage";
 import CookiePolicyPage from "./pages/CookiePolicyPage";
@@ -55,14 +56,25 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
+  const location = useLocation();
+  const isLandingPage = location.pathname === "/";
+
   const { user, logout, isAuthenticated } = useAuth();
+
   useEffect(() => {
+    if (isLandingPage) {
+      document.title =
+        "United Sports Prospects | Hockey and Football Scouting Platform";
+
+      return;
+    }
+
     const workspaceName =
       user?.workspaceName?.trim() ||
       (user?.name ? `${user.name}'s Prospector` : "The Prospector");
 
     document.title = workspaceName;
-  }, [user?.workspaceName, user?.name]);
+  }, [isLandingPage, user?.workspaceName, user?.name]);
 
   useEffect(() => {
     async function loadMongoProspects() {
@@ -90,7 +102,7 @@ function App() {
     {
       key: "hockey",
       label: "Hockey Prospector",
-      href: "/",
+      href: "/dashboard",
       external: false,
     },
     {
@@ -103,217 +115,233 @@ function App() {
 
   return (
     <>
-      <nav className="top-nav">
-        <div className="mobile-nav-header">
-          <strong>
-            {user?.workspaceName?.trim() ||
-              (user?.name ? `${user.name}'s Prospector` : "The Prospector")}
-          </strong>
-        </div>
+      {!isLandingPage && (
+        <nav className="top-nav">
+          <div className="mobile-nav-header">
+            <strong>
+              {user?.workspaceName?.trim() ||
+                (user?.name ? `${user.name}'s Prospector` : "The Prospector")}
+            </strong>
+          </div>
 
-        <div className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
-          <Link
-            to="/"
-            className="nav-link"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Dashboard
-          </Link>
+          <div className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
+            <Link
+              to="/dashboard"
+              className="nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Dashboard
+            </Link>
 
-          <Link
-            to="/prospects"
-            className="nav-link"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Prospect Database
-          </Link>
+            <Link
+              to="/prospects"
+              className="nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Prospect Database
+            </Link>
 
-          <Link
-            to="/trust"
-            className="nav-link"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Trust Center
-          </Link>
+            <Link
+              to="/trust"
+              className="nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Trust Center
+            </Link>
 
-          <Link
-            to="/contact"
-            className="nav-link"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Contact
-          </Link>
-        </div>
+            <Link
+              to="/contact"
+              className="nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Contact
+            </Link>
+          </div>
 
-        <div className="nav-auth">
-          {isAuthenticated ? (
-            <div className="account-menu">
-              <button
-                className="account-button"
-                type="button"
-                onClick={() => setAccountMenuOpen((open) => !open)}
-                aria-expanded={accountMenuOpen}
-              >
-                {user?.workspaceName || user?.name || "Account"} ▾
-              </button>
+          <div className="nav-auth">
+            {isAuthenticated ? (
+              <div className="account-menu">
+                <button
+                  className="account-button"
+                  type="button"
+                  onClick={() => setAccountMenuOpen((open) => !open)}
+                  aria-expanded={accountMenuOpen}
+                >
+                  {user?.workspaceName || user?.name || "Account"} ▾
+                </button>
 
-              {accountMenuOpen && (
-                <div className="account-dropdown">
-                  <div className="account-summary">
-                    <strong>{user?.workspaceName || "My Prospector"}</strong>
-                  </div>
+                {accountMenuOpen && (
+                  <div className="account-dropdown">
+                    <div className="account-summary">
+                      <strong>{user?.workspaceName || "My Prospector"}</strong>
+                    </div>
 
-                  <div className="account-divider" />
+                    <div className="account-divider" />
 
-                  <div className="account-section-title">My Sports</div>
+                    <div className="account-section-title">My Sports</div>
 
-                  {mySports.map((sport) => {
-                    if (!hasProductAccess(user, sport.key)) {
-                      return null;
-                    }
+                    {mySports.map((sport) => {
+                      if (!hasProductAccess(user, sport.key)) {
+                        return null;
+                      }
 
-                    if (sport.external) {
-                      if (!sport.href) {
+                      if (sport.external) {
+                        if (!sport.href) {
+                          return (
+                            <button
+                              key={sport.key}
+                              type="button"
+                              disabled
+                              title="Football Prospector URL is not configured"
+                            >
+                              {sport.label}
+                            </button>
+                          );
+                        }
+
                         return (
-                          <button
+                          <a
                             key={sport.key}
-                            type="button"
-                            disabled
-                            title="Football Prospector URL is not configured"
+                            href={sport.href}
+                            target="_self"
+                            rel="noreferrer"
+                            onClick={() => {
+                              setAccountMenuOpen(false);
+                              setMobileMenuOpen(false);
+                            }}
                           >
                             {sport.label}
-                          </button>
+                          </a>
                         );
                       }
 
                       return (
-                        <a
+                        <Link
                           key={sport.key}
-                          href={sport.href}
-                          target="_self"
-                          rel="noreferrer"
+                          to={sport.href}
                           onClick={() => {
                             setAccountMenuOpen(false);
                             setMobileMenuOpen(false);
                           }}
                         >
                           {sport.label}
-                        </a>
+                        </Link>
                       );
-                    }
-                  })}
+                    })}
 
-                  <div className="account-divider" />
+                    <div className="account-divider" />
 
-                  <div className="account-section-title">Account</div>
+                    <div className="account-section-title">Account</div>
 
-                  <Link
-                    to="/workspace-settings"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Workspace Settings
-                  </Link>
-                  {user?.platformRole === "ADMIN" && (
                     <Link
-                      to="/admin/subscriptions"
+                      to="/workspace-settings"
                       onClick={() => {
                         setAccountMenuOpen(false);
                         setMobileMenuOpen(false);
                       }}
                     >
-                      Subscription Manager
+                      Workspace Settings
                     </Link>
-                  )}
+                    {user?.platformRole === "ADMIN" && (
+                      <Link
+                        to="/admin/subscriptions"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Subscription Manager
+                      </Link>
+                    )}
 
-                  <Link
-                    to="/trust"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Trust Center
-                  </Link>
+                    <Link
+                      to="/trust"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Trust Center
+                    </Link>
 
-                  <Link
-                    to="/change-password"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Change Password
-                  </Link>
+                    <Link
+                      to="/change-password"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Change Password
+                    </Link>
 
-                  <Link
-                    to="/delete-my-data"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Delete My Account Data
-                  </Link>
-                  <Link
-                    to="/billing"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Billing
-                  </Link>
-                  <span className="session-badge">Secure Session</span>
+                    <Link
+                      to="/delete-my-data"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Delete My Account Data
+                    </Link>
+                    <Link
+                      to="/billing"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Billing
+                    </Link>
+                    <span className="session-badge">Secure Session</span>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      logout();
-                      setAccountMenuOpen(false);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="nav-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Login
-              </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setAccountMenuOpen(false);
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="nav-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
 
-              <Link
-                to="/register"
-                className="nav-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </div>
-        <button
-          className="hamburger-button"
-          type="button"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          aria-label="Toggle navigation menu"
-        >
-          ☰
-        </button>
-      </nav>
-
+                <Link
+                  to="/register"
+                  className="nav-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
+          <button
+            className="hamburger-button"
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+        </nav>
+      )}
       <Routes>
+        <Route path="/" element={<LandingPage />} />
+
         <Route
-          path="/"
+          path="/dashboard"
           element={
             <ProtectedRoute>
               <SubscriptionRoute>
