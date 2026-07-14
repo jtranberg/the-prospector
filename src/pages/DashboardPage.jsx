@@ -39,8 +39,10 @@ function getPipelineHealth(coveragePercent) {
 }
 
 function DashboardPage({ prospects = [] }) {
-  const { user } = useAuth();
-  console.log(user);
+  const { user, token } = useAuth();
+  useEffect(() => {
+  console.log("Authenticated user changed:", user);
+}, [user]);
   const workspaceName =
     user?.workspaceName?.trim() || `${user?.name || "Scout"}'s Prospector`;
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
@@ -299,7 +301,7 @@ function DashboardPage({ prospects = [] }) {
     try {
       setEnrichLoading(true);
 
-      await enrichProspectById(selectedPlayerId);
+      await enrichProspectById(selectedPlayerId, token);
 
       const detail = await loadProspectById(selectedPlayerId);
       setSelectedPlayerDetail(detail);
@@ -325,7 +327,7 @@ function DashboardPage({ prospects = [] }) {
       setSelectedPlayerId("");
       setSelectedPlayerDetail(null);
 
-      await enrichProspectById(cleanId);
+      await enrichProspectById(cleanId, token);
 
       const detail = await loadProspectById(cleanId);
 

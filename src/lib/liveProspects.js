@@ -99,14 +99,23 @@ export async function loadProspectPage({
   return data;
 }
 
-export async function enrichProspectById(id) {
+export async function enrichProspectById(id, token) {
   const response = await fetch(`${API_BASE}/api/prospects/enrich/${id}`, {
     method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
-  if (!response.ok) throw new Error("Prospect enrich unavailable");
+  const data = await response.json().catch(() => ({}));
 
-  return await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error || "Prospect enrich unavailable");
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
 }
 
 export async function loadProspectStats() {
