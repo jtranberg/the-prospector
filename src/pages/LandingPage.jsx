@@ -2,8 +2,14 @@ import { Link } from "react-router-dom";
 
 import "./LandingPage.css";
 
-const FOOTBALL_APP_URL =
-  import.meta.env.VITE_FOOTBALL_APP_URL || "http://localhost:5174";
+// =====================================================
+// FUTURE PRODUCT: FOOTBALL PROSPECTOR
+// Keep this configuration ready for the public launch.
+// Uncomment it when Football Prospector returns to the site.
+// =====================================================
+//
+// const FOOTBALL_APP_URL =
+//   import.meta.env.VITE_FOOTBALL_APP_URL || "http://localhost:5174";
 
 const platformStats = [
   {
@@ -11,12 +17,12 @@ const platformStats = [
     label: "Hockey Prospect Profiles",
   },
   {
-    value: "108",
+    value: "109",
     label: "Countries Represented",
   },
   {
-    value: "2",
-    label: "Active Sports Platforms",
+    value: "1",
+    label: "Flagship Scouting Platform",
   },
   {
     value: "24/7",
@@ -94,15 +100,11 @@ export default function LandingPage() {
     <main className="usp-landing">
       <nav className="usp-nav">
         <Link to="/" className="usp-brand">
-          <img
-            src="/icon.png"
-            alt=""
-            className="usp-brand-logo"
-          />
+          <img src="/icon.png" alt="" className="usp-brand-logo" />
 
           <span>
             <strong>United Sports Prospects</strong>
-            <small>Global Athlete Intelligence</small>
+            <small>Home of The Prospector</small>
           </span>
         </Link>
 
@@ -132,7 +134,7 @@ export default function LandingPage() {
 
         <div className="usp-hero-content">
           <p className="usp-eyebrow">
-            Multi-Sport Scouting and Recruiting Technology
+            Global Hockey Scouting and Recruiting Technology
           </p>
 
           <h1>
@@ -145,7 +147,17 @@ export default function LandingPage() {
             research, evaluate, and understand athletic talent.
           </p>
 
-          {/* <div className="usp-hero-actions">
+          {/* =====================================================
+              FUTURE PRODUCT LAUNCH BUTTONS
+
+              The Hockey Prospector remains the flagship product.
+
+              Uncomment this section when the public product-launch
+              buttons are ready. Restore FOOTBALL_APP_URL above before
+              restoring the Football Prospector button.
+          =====================================================
+
+          <div className="usp-hero-actions">
             <Link to="/dashboard" className="usp-button">
               Launch Hockey Prospector
             </Link>
@@ -156,7 +168,9 @@ export default function LandingPage() {
             >
               Launch Football Prospector
             </a>
-          </div> */}
+          </div>
+
+          ===================================================== */}
 
           <div className="usp-hero-proof">
             <span>Global player discovery</span>
@@ -204,8 +218,8 @@ export default function LandingPage() {
               </div>
 
               <div>
-                <strong>FBS</strong>
-                <span>Football Rosters</span>
+                <strong>109</strong>
+                <span>Countries</span>
               </div>
 
               <div>
@@ -230,9 +244,7 @@ export default function LandingPage() {
         <div className="usp-section-heading">
           <p className="usp-eyebrow">One Connected Platform</p>
 
-          <h2>
-            Built to turn athlete data into scouting intelligence.
-          </h2>
+          <h2>Built to turn athlete data into scouting intelligence.</h2>
         </div>
 
         <div className="usp-intro-copy">
@@ -244,8 +256,9 @@ export default function LandingPage() {
           </p>
 
           <p>
-            The platform currently supports hockey and football, with an
-            architecture designed to expand across additional sports.
+            The platform is currently focused on hockey scouting and athlete
+            intelligence while maintaining an architecture designed to expand
+            into additional sports in the future.
           </p>
         </div>
       </section>
@@ -253,12 +266,12 @@ export default function LandingPage() {
       <section id="products" className="usp-section">
         <div className="usp-section-heading centered">
           <p className="usp-eyebrow">Our Products</p>
-          <h2>One company. Multiple athlete intelligence platforms.</h2>
+          <h2>One company. One flagship athlete intelligence platform.</h2>
 
           <p>
-            Each product is designed around the scouting and recruiting needs
-            of its sport while remaining connected under the United Sports
-            Prospects platform.
+            The Prospector brings global hockey discovery, enrichment,
+            analytics, recruiting workflows, and player intelligence together
+            under the United Sports Prospects platform.
           </p>
         </div>
 
@@ -291,6 +304,17 @@ export default function LandingPage() {
             </Link>
           </article>
 
+          {/* =====================================================
+              FUTURE PRODUCT: FOOTBALL PROSPECTOR
+
+              Hidden during the flagship Hockey Prospector launch.
+
+              Before restoring this card:
+              1. Uncomment FOOTBALL_APP_URL at the top of this file.
+              2. Confirm the deployed football URL.
+              3. Restore any matching footer and hero links.
+          =====================================================
+
           <article className="usp-product-card usp-product-card-football">
             <div className="usp-product-topline">
               <span className="usp-sport-mark">F</span>
@@ -319,25 +343,30 @@ export default function LandingPage() {
             </a>
           </article>
 
+          ===================================================== */}
+
           <article className="usp-product-card usp-product-card-future">
             <div className="usp-product-topline">
               <span className="usp-sport-mark">+</span>
               <span className="usp-product-status muted">Roadmap</span>
             </div>
 
-            <p className="usp-eyebrow">Future Expansion</p>
-            <h3>More sports. One intelligence layer.</h3>
+            <p className="usp-eyebrow">Platform Roadmap</p>
+
+            <h3>Growing Beyond Hockey</h3>
 
             <p>
-              United Sports Prospects is designed to extend into additional
-              athlete markets without rebuilding the core platform.
+              United Sports Prospects is engineered as a multi-sport athlete
+              intelligence platform. Hockey is our flagship product, with
+              additional sports planned as the platform continues to expand.
             </p>
 
             <div className="usp-future-sports">
-              <span>Baseball</span>
-              <span>Soccer</span>
-              <span>Lacrosse</span>
-              <span>Volleyball</span>
+              <span>🏈 Football</span>
+              <span>⚾ Baseball</span>
+              <span>⚽ Soccer</span>
+              <span>🥍 Lacrosse</span>
+              <span>🏐 Volleyball</span>
             </div>
           </article>
         </div>
@@ -367,9 +396,7 @@ export default function LandingPage() {
         <div className="usp-platform-copy">
           <p className="usp-eyebrow">The Platform</p>
 
-          <h2>
-            Modern infrastructure built for a growing athlete database.
-          </h2>
+          <h2>Modern infrastructure built for a growing athlete database.</h2>
 
           <p>
             United Sports Prospects combines a modern React experience with
@@ -386,7 +413,7 @@ export default function LandingPage() {
             <span>Cloud APIs</span>
             <span>Responsive Experience</span>
             <span>Scouting Workflows</span>
-            <span>Multi-Sport Architecture</span>
+            <span>Expandable Architecture</span>
           </div>
         </div>
 
@@ -421,12 +448,12 @@ export default function LandingPage() {
 
           <div className="usp-platform-meter">
             <div>
-              <span>Sports Expansion</span>
-              <strong>Multi-sport</strong>
+              <span>Database Growth</span>
+              <strong>Continuously expanding</strong>
             </div>
 
             <div className="usp-meter-track">
-              <span style={{ width: "58%" }} />
+              <span style={{ width: "88%" }} />
             </div>
           </div>
         </div>
@@ -477,14 +504,12 @@ export default function LandingPage() {
         <div>
           <p className="usp-eyebrow">Discover What Comes Next</p>
 
-          <h2>
-            Start exploring the future of athlete intelligence.
-          </h2>
+          <h2>Start exploring the future of athlete intelligence.</h2>
 
           <p>
             Search global prospects, investigate player histories, evaluate
-            recruiting information, and build a better understanding of
-            athletic talent.
+            recruiting information, and build a better understanding of athletic
+            talent.
           </p>
         </div>
 
@@ -502,20 +527,16 @@ export default function LandingPage() {
       <footer className="usp-footer">
         <div className="usp-footer-brand">
           <Link to="/" className="usp-brand">
-            <img
-              src="/icon.png"
-              alt=""
-              className="usp-brand-logo"
-            />
+            <img src="/icon.png" alt="" className="usp-brand-logo" />
 
             <span>
               <strong>United Sports Prospects</strong>
-              <small>Global Athlete Intelligence</small>
+              <small>Home of The Prospector</small>
             </span>
           </Link>
 
           <p>
-            Multi-sport scouting, recruiting, athlete research, and prospect
+            Global hockey scouting, recruiting, athlete research, and prospect
             intelligence technology.
           </p>
         </div>
@@ -523,7 +544,17 @@ export default function LandingPage() {
         <div className="usp-footer-column">
           <strong>Products</strong>
           <Link to="/dashboard">Hockey Prospector</Link>
+
+          {/* =====================================================
+              FUTURE PRODUCT: FOOTBALL PROSPECTOR
+
+              Restore this link when the football product returns
+              to the public landing page.
+
           <a href={FOOTBALL_APP_URL}>Football Prospector</a>
+
+          ===================================================== */}
+
           <Link to="/register">Create Account</Link>
           <Link to="/login">Sign In</Link>
         </div>
@@ -533,11 +564,7 @@ export default function LandingPage() {
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/release-notes">Release Notes</Link>
-          <a
-            href="https://appintelligence.ca"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
             App Intelligence
           </a>
         </div>
@@ -549,12 +576,11 @@ export default function LandingPage() {
           <Link to="/terms">Terms</Link>
           <Link to="/security">Security</Link>
           <Link to="/responsible-ai">Responsible AI</Link>
+          <Link to="/refund-policy">Refund Policy</Link>
         </div>
 
         <div className="usp-footer-bottom">
-          <span>
-            © 2026 United Sports Prospects. All rights reserved.
-          </span>
+          <span>© 2026 United Sports Prospects. All rights reserved.</span>
 
           <span>Powered by App Intelligence</span>
         </div>

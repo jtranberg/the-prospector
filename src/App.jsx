@@ -19,6 +19,7 @@ import TermsOfServicePage from "./pages/legal/TermsOfServicePage";
 import ReleaseNotesPage from "./pages/legal/ReleaseNotesPage";
 import AccessibilityPage from "./pages/legal/AccessibilityPage";
 import SystemArchitecturePage from "./pages/legal/SystemArchitecturePage";
+import RefundPolicyPage from "./pages/legal/RefundPolicyPage";
 
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
@@ -387,10 +388,8 @@ function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/accessibility" element={<AccessibilityPage />} />
-        <Route
-          path="/system-architecture"
-          element={<SystemArchitecturePage />}
-        />
+        <Route path="/system-architecture"element={<SystemArchitecturePage />}/>
+        <Route path="/refund-policy"element={<RefundPolicyPage />}/>
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

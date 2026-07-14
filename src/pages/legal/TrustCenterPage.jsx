@@ -1,4 +1,5 @@
 import "../../styles/trust.css";
+
 import TrustCard from "../../components/trust/TrustCard";
 import TrustMetric from "../../components/trust/TrustMetric";
 import StatusBadge from "../../components/trust/StatusBadge";
@@ -7,7 +8,7 @@ const trustItems = [
   {
     title: "Privacy Policy",
     description:
-      "How The Prospector handles user information, scouting notes, and platform data.",
+      "How United Sports Prospects handles user information, scouting notes, and platform data.",
     to: "/privacy",
   },
   {
@@ -37,27 +38,33 @@ const trustItems = [
   {
     title: "Accessibility",
     description:
-      "Our commitment to readable, usable, keyboard-friendly software experiences.",
+      "Our commitment to readable, usable, and keyboard-friendly software experiences.",
     to: "/accessibility",
   },
   {
     title: "Terms of Service",
     description:
-      "Rules for using The Prospector and responsibilities for platform users.",
+      "Rules for using United Sports Prospects and the responsibilities of platform users.",
     to: "/terms",
+  },
+  {
+    title: "Refund Policy",
+    description:
+      "Subscription cancellation, continued access through the paid term, and our no-refund policy.",
+    to: "/refund-policy",
   },
   {
     title: "Release Notes",
     description:
-      "Milestones, improvements, and the evolution of The Prospector platform.",
+      "Milestones, improvements, and the continuing evolution of The Prospector platform.",
     to: "/release-notes",
   },
   {
-  title: "System Architecture",
-  description:
-    "How the frontend, API, database, analytics, enrichment, and trust layers work together.",
-  to: "/system-architecture",
-},
+    title: "System Architecture",
+    description:
+      "How the frontend, API, database, analytics, enrichment, and trust layers work together.",
+    to: "/system-architecture",
+  },
 ];
 
 export default function TrustCenterPage() {
@@ -69,22 +76,23 @@ export default function TrustCenterPage() {
         <h1>Built for responsible hockey intelligence.</h1>
 
         <p className="trust-hero-text">
-          The Prospector is designed to support scouting,
-          evaluation, research, and hockey operations through transparent data
-          practices, responsible AI, and secure platform design.
+          United Sports Prospects and The Prospector are designed to support
+          scouting, evaluation, research, and hockey operations through
+          transparent data practices, responsible AI, and secure platform
+          design.
         </p>
       </section>
 
       <section className="trust-metrics" aria-label="Platform trust metrics">
         <TrustMetric
           label="Database"
-          value="226,000+"
-          detail="Global prospect records"
+          value="261,556+"
+          detail="Global hockey prospect records"
         />
 
         <TrustMetric
           label="Coverage"
-          value="100+"
+          value="109"
           detail="Countries represented"
         />
 
@@ -108,25 +116,25 @@ export default function TrustCenterPage() {
           <StatusBadge
             title="Application"
             status="Operational"
-            description="Frontend services running normally."
+            description="Frontend services are running normally."
           />
 
           <StatusBadge
             title="API"
             status="Operational"
-            description="Prospect search and enrichment services available."
+            description="Prospect search and enrichment services are available."
           />
 
           <StatusBadge
             title="Database"
             status="Operational"
-            description="MongoDB synchronized and available."
+            description="MongoDB services are connected and available."
           />
 
           <StatusBadge
             title="AI Services"
             status="Operational"
-            description="AI-assisted platform features available."
+            description="AI-assisted platform features are available."
           />
         </div>
       </section>
@@ -148,9 +156,10 @@ export default function TrustCenterPage() {
         <h2>Data helps identify patterns. Scouts provide the judgment.</h2>
 
         <p>
-          The Prospector exists to help hockey organizations discover talent
-          more efficiently. It does not replace human scouting, player context,
-          development judgment, or organizational decision-making.
+          The Prospector exists to help hockey organizations discover and
+          evaluate talent more efficiently. It does not replace human scouting,
+          player context, development judgment, or organizational
+          decision-making.
         </p>
       </section>
     </main>
