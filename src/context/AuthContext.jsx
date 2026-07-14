@@ -21,19 +21,25 @@ export function AuthProvider({ children }) {
 
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(Boolean(token));
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
 
     async function restoreSession() {
       if (!token) {
-        setAuthLoading(false);
-        setUser(null);
+        if (!cancelled) {
+          setUser(null);
+          setAuthError("");
+          setAuthLoading(false);
+        }
+
         return;
       }
 
       try {
         setAuthLoading(true);
+        setAuthError("");
 
         const currentUser = await getCurrentUser(token);
 
@@ -41,13 +47,23 @@ export function AuthProvider({ children }) {
           setUser(currentUser);
         }
       } catch (error) {
-        console.error("Unable to restore auth session:", error.message);
-
-        localStorage.removeItem(TOKEN_KEY);
+        console.error("Unable to restore auth session:", {
+          message: error.message,
+          status: error.status,
+        });
 
         if (!cancelled) {
-          setToken(null);
-          setUser(null);
+          if (error.status === 401 || error.status === 403) {
+            localStorage.removeItem(TOKEN_KEY);
+            setToken(null);
+            setUser(null);
+            setAuthError("");
+          } else {
+            setUser(null);
+            setAuthError(
+              "The Prospector server could not restore your session. Please try again.",
+            );
+          }
         }
       } finally {
         if (!cancelled) {
@@ -69,6 +85,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
+    setAuthError("");
 
     return data.user;
   }, []);
@@ -79,6 +96,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
+    setAuthError("");
 
     return data.user;
   }, []);
@@ -87,53 +105,61 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+    setAuthError("");
   }, []);
 
   const refreshUser = useCallback(async () => {
-  const activeToken = token || localStorage.getItem(TOKEN_KEY);
-
-  if (!activeToken) {
-    throw new Error("You must be logged in to refresh your account.");
-  }
-
-  const currentUser = await getCurrentUser(activeToken);
-
-  setUser(currentUser);
-
-  return currentUser;
-}, [token]);
-
-const changePassword = useCallback(
-  async (currentPassword, newPassword) => {
     const activeToken = token || localStorage.getItem(TOKEN_KEY);
 
     if (!activeToken) {
-      throw new Error("You must be logged in to change your password");
+      throw new Error("You must be logged in to refresh your account.");
     }
 
-    return changePasswordRequest(activeToken, currentPassword, newPassword);
-  },
-  [token],
-);
-
- const updateWorkspace = useCallback(
-  async (workspaceName) => {
-    if (!token) {
-      throw new Error("You must be logged in to update your workspace");
-    }
-
-    await updateWorkspaceRequest(token, {
-      name: workspaceName,
-    });
-
-    const currentUser = await getCurrentUser(token);
+    const currentUser = await getCurrentUser(activeToken);
 
     setUser(currentUser);
+    setAuthError("");
 
     return currentUser;
-  },
-  [token],
-);
+  }, [token]);
+
+  const changePassword = useCallback(
+    async (currentPassword, newPassword) => {
+      const activeToken = token || localStorage.getItem(TOKEN_KEY);
+
+      if (!activeToken) {
+        throw new Error("You must be logged in to change your password");
+      }
+
+      return changePasswordRequest(
+        activeToken,
+        currentPassword,
+        newPassword,
+      );
+    },
+    [token],
+  );
+
+  const updateWorkspace = useCallback(
+    async (workspaceName) => {
+      const activeToken = token || localStorage.getItem(TOKEN_KEY);
+
+      if (!activeToken) {
+        throw new Error("You must be logged in to update your workspace");
+      }
+
+      await updateWorkspaceRequest(activeToken, {
+        name: workspaceName,
+      });
+
+      const currentUser = await getCurrentUser(activeToken);
+
+      setUser(currentUser);
+
+      return currentUser;
+    },
+    [token],
+  );
 
   const forgotPassword = useCallback(async (email) => {
     return forgotPasswordRequest(email);
@@ -144,11 +170,13 @@ const changePassword = useCallback(
   }, []);
 
   const deleteMyData = useCallback(async () => {
-    if (!token) {
+    const activeToken = token || localStorage.getItem(TOKEN_KEY);
+
+    if (!activeToken) {
       throw new Error("You must be logged in to delete your account data");
     }
 
-    const result = await deleteMyDataRequest(token);
+    const result = await deleteMyDataRequest(activeToken);
 
     logout();
 
@@ -156,39 +184,43 @@ const changePassword = useCallback(
   }, [token, logout]);
 
   const value = useMemo(
-  () => ({
-    token,
-    user,
-    authLoading,
-    isAuthenticated: Boolean(user && token),
+    () => ({
+      token,
+      user,
+      authLoading,
+      authError,
+      isAuthenticated: Boolean(user && token),
 
-    register,
-    login,
-    logout,
-    refreshUser,
+      register,
+      login,
+      logout,
+      refreshUser,
+      updateWorkspace,
+      changePassword,
+      forgotPassword,
+      resetPassword,
+      deleteMyData,
+    }),
+    [
+      token,
+      user,
+      authLoading,
+      authError,
+      register,
+      login,
+      logout,
+      refreshUser,
+      updateWorkspace,
+      changePassword,
+      forgotPassword,
+      resetPassword,
+      deleteMyData,
+    ],
+  );
 
-    updateWorkspace,
-
-    changePassword,
-    forgotPassword,
-    resetPassword,
-    deleteMyData,
-  }),
-  [
-    token,
-    user,
-    authLoading,
-    register,
-    login,
-    logout,
-    refreshUser,
-    updateWorkspace,
-    changePassword,
-    forgotPassword,
-    resetPassword,
-    deleteMyData,
-  ],
-);
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

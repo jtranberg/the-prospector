@@ -64,10 +64,15 @@ export async function getCurrentUser(token) {
     headers: getHeaders(token),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Authentication failed");
+    const error = new Error(
+      data.error || `Authentication request failed (${response.status})`,
+    );
+
+    error.status = response.status;
+    throw error;
   }
 
   return data.user;
