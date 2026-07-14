@@ -8,7 +8,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || "/";
+ const from = location.state?.from?.pathname || "/dashboard";
 
   const [form, setForm] = useState({
     email: "",
