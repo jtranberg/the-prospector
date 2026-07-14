@@ -84,23 +84,22 @@ function App() {
     (a, b) => getProspectScore(b) - getProspectScore(a),
   );
 
-const FOOTBALL_APP_URL =
-  import.meta.env.VITE_FOOTBALL_APP_URL;
+  const FOOTBALL_APP_URL = import.meta.env.VITE_FOOTBALL_APP_URL || "";
 
-const mySports = [
-  {
-    key: "hockey",
-    label: "Hockey Prospector",
-    href: "/",
-    external: false,
-  },
+  const mySports = [
     {
-  key: "football",
-  label: "🏈 Football Prospects",
-  href: FOOTBALL_APP_URL,
-  external: true,
-},
-];
+      key: "hockey",
+      label: "Hockey Prospector",
+      href: "/",
+      external: false,
+    },
+    {
+      key: "football",
+      label: "🏈 Football Prospects",
+      href: FOOTBALL_APP_URL,
+      external: true,
+    },
+  ];
 
   return (
     <>
@@ -174,30 +173,34 @@ const mySports = [
                     }
 
                     if (sport.external) {
+                      if (!sport.href) {
+                        return (
+                          <button
+                            key={sport.key}
+                            type="button"
+                            disabled
+                            title="Football Prospector URL is not configured"
+                          >
+                            {sport.label}
+                          </button>
+                        );
+                      }
+
                       return (
                         <a
                           key={sport.key}
                           href={sport.href}
                           target="_self"
                           rel="noreferrer"
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            setMobileMenuOpen(false);
+                          }}
                         >
                           {sport.label}
                         </a>
                       );
                     }
-
-                    return (
-                      <Link
-                        key={sport.key}
-                        to={sport.href}
-                        onClick={() => {
-                          setAccountMenuOpen(false);
-                          setMobileMenuOpen(false);
-                        }}
-                      >
-                        {sport.label}
-                      </Link>
-                    );
                   })}
 
                   <div className="account-divider" />
