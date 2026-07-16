@@ -38,6 +38,7 @@
   </strong>
 </p>
 
+---
 # Details
 
 - 261,000+ Athlete Records
