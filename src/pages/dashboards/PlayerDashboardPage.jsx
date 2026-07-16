@@ -6,6 +6,8 @@ import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
 
+import { ChevronDown, ChevronUp } from "lucide-react";
+
 const MY_PLAYER_KEY = "player-dashboard-my-player";
 const RECENT_PLAYER_SEARCHES_KEY = "player-dashboard-recent-searches";
 
@@ -386,17 +388,17 @@ ${user?.email || ""}
       <section className="dashboard-card">
         {/* Accordion header for the full create-profile form */}
         <button
-          className="section-toggle"
-          type="button"
-          onClick={() => setShowCreateProfile((current) => !current)}
-          aria-expanded={showCreateProfile}
+          className={`section-toggle ${showCreateProfile ? "open" : ""}`}
+          onClick={() => setShowCreateProfile(!showCreateProfile)}
         >
           <div>
-            <p className="eyebrow">Create Player Profile</p>
+            <p className="eyebrow">👤➕  Create My Athlete Profile</p>
             <h2>Add Your Player Card</h2>
           </div>
 
-          <span className="toggle-icon">{showCreateProfile ? "▲" : "▼"}</span>
+          <span className="toggle-icon">
+  {showCreateProfile ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+</span>
         </button>
 
         <p className="muted">
