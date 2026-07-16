@@ -5,15 +5,52 @@ import { useAuth } from "../../hooks/useAuth";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 
+const SUBSCRIPTION_OPTIONS = [
+  {
+    plan: "player",
+    label: "Player",
+    price: "$5.00 CAD / month",
+  },
+  {
+    plan: "family",
+    label: "Family",
+    price: "$10.00 CAD / month",
+  },
+  {
+    plan: "fan",
+    label: "Fan",
+    price: "$10.00 CAD / month",
+  },
+  {
+    plan: "media",
+    label: "Media",
+    price: "$25.00 CAD / month",
+  },
+  {
+    plan: "scout",
+    label: "Scout",
+    price: "$39.95 CAD / month",
+  },
+];
+
+const PLAN_LEVELS = {
+  player: 1,
+  family: 2,
+  fan: 2,
+  media: 3,
+  scout: 4,
+};
+
 export default function BillingPage() {
   const { token, refreshUser } = useAuth();
 
   const [billing, setBilling] = useState(null);
   const [loading, setLoading] = useState(true);
   const [canceling, setCanceling] = useState(false);
+  const [resuming, setResuming] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [resuming, setResuming] = useState(false);
+  const [upgradingPlan, setUpgradingPlan] = useState("");
 
   async function loadBilling() {
     try {
@@ -68,7 +105,11 @@ export default function BillingPage() {
         throw new Error(data.error || "Could not cancel subscription.");
       }
 
-      setMessage("");
+      setMessage(
+        data.message ||
+          "Your subscription is scheduled to end after the current billing period.",
+      );
+
       await loadBilling();
       await refreshUser();
     } catch (err) {
@@ -100,13 +141,63 @@ export default function BillingPage() {
         throw new Error(data.error || "Could not resume subscription.");
       }
 
-      setMessage(data.message || "Your Scout subscription will continue.");
+      setMessage(data.message || "Your subscription will continue.");
+
       await loadBilling();
       await refreshUser();
     } catch (err) {
       setError(err.message || "Could not resume subscription.");
     } finally {
       setResuming(false);
+    }
+  }
+
+  async function upgradeSubscription(plan) {
+    const selectedPlan = SUBSCRIPTION_OPTIONS.find(
+      (option) => option.plan === plan,
+    );
+
+    const confirmed = window.confirm(
+      `Upgrade your membership to ${selectedPlan?.label || plan}? Stripe may charge a prorated amount for the remainder of the current billing period.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setUpgradingPlan(plan);
+      setMessage("");
+      setError("");
+
+      const response = await fetch(
+        `${API_BASE}/api/billing/upgrade-subscription`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            plan,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not upgrade subscription.");
+      }
+
+      setMessage(
+        data.message || `Your membership has been upgraded to ${plan}.`,
+      );
+
+      await loadBilling();
+      await refreshUser();
+    } catch (err) {
+      setError(err.message || "Could not upgrade subscription.");
+    } finally {
+      setUpgradingPlan("");
     }
   }
 
@@ -153,11 +244,20 @@ export default function BillingPage() {
     };
   }, [token]);
 
-  const displayPlan =
-    billing?.plan && billing.plan !== "free" ? billing.plan : "scout";
+  const hasActiveSubscription =
+    billing?.subscriptionStatus === "active" &&
+    Boolean(billing?.stripeSubscriptionId);
 
-  const displayPlanLabel =
-    displayPlan.charAt(0).toUpperCase() + displayPlan.slice(1);
+  const currentPlanLabel =
+    billing?.plan && billing.plan !== "free"
+      ? billing.plan.charAt(0).toUpperCase() + billing.plan.slice(1)
+      : "Free";
+
+  const currentPlanLevel = PLAN_LEVELS[billing?.plan] || 0;
+
+  const upgradeOptions = SUBSCRIPTION_OPTIONS.filter(
+    (option) => PLAN_LEVELS[option.plan] > currentPlanLevel,
+  );
 
   return (
     <main className="app-shell">
@@ -174,15 +274,17 @@ export default function BillingPage() {
             <div className="claim-card">
               <p className="eyebrow">Current Access</p>
 
-              <h2>{billing.plan || "free"}</h2>
+              <h2>{currentPlanLabel}</h2>
 
               <p className="muted">
-                Status: <strong>{billing.subscriptionStatus}</strong>
+                Status:{" "}
+                <strong>{billing.subscriptionStatus || "inactive"}</strong>
               </p>
 
               {billing.lifetimeAccess && (
                 <p className="success-text">
-                  Founder lifetime access is active. No Stripe billing required.
+                  Founder lifetime access is active. No Stripe billing is
+                  required.
                 </p>
               )}
 
@@ -192,12 +294,60 @@ export default function BillingPage() {
                 </p>
               )}
 
-              {billing.stripeSubscriptionId && (
-                <p className="muted">
-                  Stripe Subscription: {billing.stripeSubscriptionId}
+              {hasActiveSubscription && (
+                <p className="success-text">
+                  Your {currentPlanLabel} membership is active.
                 </p>
               )}
             </div>
+
+            {hasActiveSubscription &&
+              !billing.lifetimeAccess &&
+              !billing.cancelAtPeriodEnd &&
+              upgradeOptions.length > 0 && (
+                <div className="claim-card">
+                  <p className="eyebrow">Upgrade Membership</p>
+
+                  <p className="muted">
+                    Move to a higher membership without creating a second
+                    subscription. Stripe will calculate any prorated charge.
+                  </p>
+
+                  <div className="dashboard-actions">
+                    {upgradeOptions.map((option) => (
+                      <button
+                        key={option.plan}
+                        className="button-link"
+                        type="button"
+                        onClick={() => upgradeSubscription(option.plan)}
+                        disabled={Boolean(upgradingPlan)}
+                      >
+                        {upgradingPlan === option.plan
+                          ? `Upgrading to ${option.label}...`
+                          : `Upgrade to ${option.label} — ${option.price}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {!billing.lifetimeAccess && !hasActiveSubscription && (
+              <div className="claim-card">
+                <p className="eyebrow">Choose Your Membership</p>
+
+                <div className="dashboard-actions">
+                  {SUBSCRIPTION_OPTIONS.map((option) => (
+                    <Link
+                      key={option.plan}
+                      className="button-link"
+                      to={`/subscribe/${option.plan}`}
+                    >
+                      {option.label} — {option.price}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="dashboard-actions">
               {billing.canCancel && (
@@ -205,7 +355,7 @@ export default function BillingPage() {
                   className="button-link secondary"
                   type="button"
                   onClick={cancelSubscription}
-                  disabled={canceling}
+                  disabled={canceling || Boolean(upgradingPlan)}
                 >
                   {canceling
                     ? "Scheduling Cancellation..."
@@ -213,49 +363,34 @@ export default function BillingPage() {
                 </button>
               )}
 
-              {!billing.canCancel &&
-                !billing.lifetimeAccess &&
-                !billing.cancelAtPeriodEnd &&
-                billing.subscriptionStatus !== "active" && (
-                  <Link
+              {billing.cancelAtPeriodEnd && (
+                <>
+                  <div className="subscription-cancel-notice">
+                    <p className="success-text">
+                      Your subscription is scheduled to end
+                      {billing.subscriptionEndsAt
+                        ? ` on ${new Date(
+                            billing.subscriptionEndsAt,
+                          ).toLocaleDateString()}.`
+                        : " at the end of the current billing period."}
+                    </p>
+                  </div>
+
+                  <button
                     className="button-link"
-                    to={`/subscribe/${displayPlan}`}
+                    type="button"
+                    onClick={resumeSubscription}
+                    disabled={resuming}
                   >
-                    Subscribe to {displayPlanLabel}
-                  </Link>
-                )}
-
-              {billing.cancelAtPeriodEnd && (
-                <p className="success-text">
-                  Your subscription has been canceled and will remain active
-                  {billing.subscriptionEndsAt
-                    ? ` until ${new Date(
-                        billing.subscriptionEndsAt,
-                      ).toLocaleDateString()}.`
-                    : " until the end of the current billing period."}
-                </p>
+                    {resuming
+                      ? "Restoring Subscription..."
+                      : "Resume Subscription"}
+                  </button>
+                </>
               )}
-
-              {billing.cancelAtPeriodEnd && (
-                <button
-                  className="button-link"
-                  type="button"
-                  onClick={resumeSubscription}
-                  disabled={resuming}
-                >
-                  {resuming
-                    ? "Restoring Subscription..."
-                    : "Subscribe to Scout"}
-                </button>
-              )}
-
-              <button
-                className="button-link"
-                type="button"
-                onClick={() => window.location.assign("/")}
-              >
+              <Link className="button-link secondary" to="/dashboard">
                 Back to Dashboard
-              </button>
+              </Link>
             </div>
           </>
         )}

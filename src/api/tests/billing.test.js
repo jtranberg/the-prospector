@@ -42,11 +42,7 @@ import app from "../app.js";
 import { getAuthConnection } from "../db/authDb.js";
 import getUserModel from "../models/User.js";
 
-import {
-  connectTestDb,
-  clearTestDb,
-  disconnectTestDb,
-} from "./testDb.js";
+import { connectTestDb, clearTestDb, disconnectTestDb } from "./testDb.js";
 
 beforeAll(async () => {
   await connectTestDb();
@@ -83,14 +79,10 @@ async function registerTestUser(overrides = {}) {
 async function updateTestUser(userId, update) {
   const User = getUserModel(getAuthConnection());
 
-  return User.findByIdAndUpdate(
-    userId,
-    update,
-    {
-      returnDocument: "after",
-      runValidators: true,
-    },
-  );
+  return User.findByIdAndUpdate(userId, update, {
+    returnDocument: "after",
+    runValidators: true,
+  });
 }
 
 describe("Billing API", () => {
@@ -113,15 +105,13 @@ describe("Billing API", () => {
 
     const response = await request(app)
       .post("/api/billing/create-checkout-session")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
+      .send({
+        plan: "scout",
+      })
       .expect(200);
 
-    expect(response.body.url).toBe(
-      "https://checkout.stripe.com/test-session",
-    );
+    expect(response.body.url).toBe("https://checkout.stripe.com/test-session");
 
     expect(stripeMocks.checkoutCreate).toHaveBeenCalledTimes(1);
 
@@ -136,18 +126,19 @@ describe("Billing API", () => {
       ],
       success_url:
         "http://localhost:5173/billing/success?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url:
-        "http://localhost:5173/billing/cancel",
+      cancel_url: "http://localhost:5173/billing/cancel",
       customer_email: "billing@example.com",
       metadata: {
         userId: registerResponse.body.user.id,
         plan: "scout",
+        workspaceType: "SCOUT",
         app: "united_sports_prospects",
       },
       subscription_data: {
         metadata: {
           userId: registerResponse.body.user.id,
           plan: "scout",
+          workspaceType: "SCOUT",
           app: "united_sports_prospects",
         },
       },
@@ -161,14 +152,14 @@ describe("Billing API", () => {
 
     const response = await request(app)
       .post("/api/billing/create-checkout-session")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
+      .send({
+        plan: "scout",
+      })
       .expect(500);
 
     expect(response.body.error).toBe(
-      "Missing STRIPE_SCOUT_TEST_PRICE_ID in backend .env file.",
+      "Missing Stripe test price ID for the scout plan.",
     );
 
     expect(stripeMocks.checkoutCreate).not.toHaveBeenCalled();
@@ -177,24 +168,18 @@ describe("Billing API", () => {
   it("returns the authenticated user's billing information", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeCustomerId: "cus_test_123",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: false,
-        lifetimeAccess: false,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeCustomerId: "cus_test_123",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: false,
+      lifetimeAccess: false,
+    });
 
     const response = await request(app)
       .get("/api/billing/me")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
     expect(response.body.billing).toEqual(
@@ -213,22 +198,16 @@ describe("Billing API", () => {
   it("returns canCancel false when cancellation is already scheduled", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: true,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: true,
+    });
 
     const response = await request(app)
       .get("/api/billing/me")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
     expect(response.body.billing.canCancel).toBe(false);
@@ -238,17 +217,14 @@ describe("Billing API", () => {
   it("schedules an active subscription for cancellation", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeCustomerId: "cus_test_123",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: false,
-        lifetimeAccess: false,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeCustomerId: "cus_test_123",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: false,
+      lifetimeAccess: false,
+    });
 
     const currentPeriodEnd = 1798761600;
 
@@ -261,10 +237,7 @@ describe("Billing API", () => {
 
     const response = await request(app)
       .post("/api/billing/cancel-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
     expect(stripeMocks.subscriptionUpdate).toHaveBeenCalledWith(
@@ -281,9 +254,7 @@ describe("Billing API", () => {
 
     const User = getUserModel(getAuthConnection());
 
-    const updatedUser = await User.findById(
-      registerResponse.body.user.id,
-    );
+    const updatedUser = await User.findById(registerResponse.body.user.id);
 
     expect(updatedUser.cancelAtPeriodEnd).toBe(true);
     expect(updatedUser.subscriptionStatus).toBe("active");
@@ -297,10 +268,7 @@ describe("Billing API", () => {
 
     const response = await request(app)
       .post("/api/billing/cancel-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(400);
 
     expect(response.body.error).toBe(
@@ -313,22 +281,16 @@ describe("Billing API", () => {
   it("rejects cancellation for a Founder account", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "founder",
-        lifetimeAccess: true,
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_should_not_be_used",
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "founder",
+      lifetimeAccess: true,
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_should_not_be_used",
+    });
 
     const response = await request(app)
       .post("/api/billing/cancel-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(400);
 
     expect(response.body.error).toBe(
@@ -341,22 +303,16 @@ describe("Billing API", () => {
   it("rejects a second cancellation request", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: true,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: true,
+    });
 
     const response = await request(app)
       .post("/api/billing/cancel-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(400);
 
     expect(response.body.error).toBe(
@@ -369,32 +325,22 @@ describe("Billing API", () => {
   it("returns 404 when Stripe cannot find the subscription", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_missing",
-        cancelAtPeriodEnd: false,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_missing",
+      cancelAtPeriodEnd: false,
+    });
 
-    const stripeError = new Error(
-      "No such subscription: sub_missing",
-    );
+    const stripeError = new Error("No such subscription: sub_missing");
 
     stripeError.code = "resource_missing";
 
-    stripeMocks.subscriptionUpdate.mockRejectedValue(
-      stripeError,
-    );
+    stripeMocks.subscriptionUpdate.mockRejectedValue(stripeError);
 
     const response = await request(app)
       .post("/api/billing/cancel-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(404);
 
     expect(response.body.error).toBe(
@@ -405,15 +351,12 @@ describe("Billing API", () => {
   it("resumes a subscription scheduled for cancellation", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: true,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: true,
+    });
 
     const currentPeriodEnd = 1798761600;
 
@@ -426,10 +369,7 @@ describe("Billing API", () => {
 
     const response = await request(app)
       .post("/api/billing/resume-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
     expect(stripeMocks.subscriptionUpdate).toHaveBeenCalledWith(
@@ -440,15 +380,11 @@ describe("Billing API", () => {
     );
 
     expect(response.body.ok).toBe(true);
-    expect(response.body.message).toBe(
-      "Your Scout subscription will continue.",
-    );
+    expect(response.body.message).toBe("Your subscription will continue.");
 
     const User = getUserModel(getAuthConnection());
 
-    const updatedUser = await User.findById(
-      registerResponse.body.user.id,
-    );
+    const updatedUser = await User.findById(registerResponse.body.user.id);
 
     expect(updatedUser.cancelAtPeriodEnd).toBe(false);
     expect(updatedUser.subscriptionStatus).toBe("active");
@@ -460,22 +396,16 @@ describe("Billing API", () => {
   it("rejects resume when cancellation is not scheduled", async () => {
     const registerResponse = await registerTestUser();
 
-    await updateTestUser(
-      registerResponse.body.user.id,
-      {
-        plan: "scout",
-        subscriptionStatus: "active",
-        stripeSubscriptionId: "sub_test_123",
-        cancelAtPeriodEnd: false,
-      },
-    );
+    await updateTestUser(registerResponse.body.user.id, {
+      plan: "scout",
+      subscriptionStatus: "active",
+      stripeSubscriptionId: "sub_test_123",
+      cancelAtPeriodEnd: false,
+    });
 
     const response = await request(app)
       .post("/api/billing/resume-subscription")
-      .set(
-        "Authorization",
-        `Bearer ${registerResponse.body.token}`,
-      )
+      .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(400);
 
     expect(response.body.error).toBe(

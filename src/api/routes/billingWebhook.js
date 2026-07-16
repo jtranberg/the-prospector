@@ -7,6 +7,14 @@ import getUserModel from "../models/User.js";
 
 const router = express.Router();
 
+const VALID_SUBSCRIPTION_PLANS = new Set([
+  "scout",
+  "player",
+  "family",
+  "fan",
+  "media",
+]);
+
 function getStripe() {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 
@@ -17,7 +25,7 @@ function getStripe() {
   return new Stripe(stripeSecretKey);
 }
 
-// Stripe requires the raw request body
+// Stripe requires the raw request body.
 router.post(
   "/",
   express.raw({ type: "application/json" }),
@@ -28,16 +36,17 @@ router.post(
 
     try {
       const stripe = getStripe();
+
       event = stripe.webhooks.constructEvent(
         req.body,
         signature,
         process.env.STRIPE_WEBHOOK_SECRET,
       );
-    } catch (err) {
-      console.error("❌ Webhook signature verification failed");
-      console.error(err.message);
+    } catch (error) {
+      console.error("Webhook signature verification failed.");
+      console.error(error.message);
 
-      return res.status(400).send(`Webhook Error: ${err.message}`);
+      return res.status(400).send(`Webhook Error: ${error.message}`);
     }
 
     try {
@@ -49,9 +58,20 @@ router.post(
           const User = getUserModel(authConnection);
 
           const userId = session.metadata?.userId;
+          const requestedPlan = String(session.metadata?.plan || "")
+            .trim()
+            .toLowerCase();
 
           if (!userId) {
             console.error("Missing userId in Stripe metadata.");
+            break;
+          }
+
+          if (!VALID_SUBSCRIPTION_PLANS.has(requestedPlan)) {
+            console.error(
+              "Missing or invalid subscription plan in Stripe metadata:",
+              requestedPlan,
+            );
             break;
           }
 
@@ -62,85 +82,132 @@ router.post(
             break;
           }
 
-          user.plan = "scout";
+          user.plan = requestedPlan;
           user.subscriptionStatus = "active";
           user.stripeCustomerId = session.customer;
           user.stripeSubscriptionId = session.subscription;
+          user.cancelAtPeriodEnd = false;
+          user.subscriptionEndsAt = null;
           user.subscriptionUpdatedAt = new Date();
 
           await user.save();
 
-          console.log(`✅ Scout subscription activated for ${user.email}`);
+          console.log(
+            `${requestedPlan} subscription activated for ${user.email}`,
+          );
 
           break;
         }
 
-       case "customer.subscription.updated": {
-  const subscription = event.data.object;
+        case "customer.subscription.updated": {
+          const subscription = event.data.object;
 
-  const authConnection = getAuthConnection();
-  const User = getUserModel(authConnection);
+          const authConnection = getAuthConnection();
+          const User = getUserModel(authConnection);
 
-  const update = {
-    subscriptionStatus: subscription.status,
-    cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
-    subscriptionUpdatedAt: new Date(),
-  };
+          const update = {
+            subscriptionStatus: subscription.status,
+            cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+            subscriptionUpdatedAt: new Date(),
+          };
 
-  if (subscription.current_period_end) {
-    update.subscriptionEndsAt = new Date(
-      subscription.current_period_end * 1000,
-    );
-  }
+          const subscriptionPlan = String(
+            subscription.metadata?.plan || "",
+          )
+            .trim()
+            .toLowerCase();
 
-  await User.findOneAndUpdate(
-    {
-      stripeSubscriptionId: subscription.id,
-    },
-    update,
-  );
+          if (VALID_SUBSCRIPTION_PLANS.has(subscriptionPlan)) {
+            update.plan = subscriptionPlan;
+          }
 
-  console.log("Subscription updated:", {
-    id: subscription.id,
-    status: subscription.status,
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
-  });
+          if (subscription.current_period_end) {
+            update.subscriptionEndsAt = new Date(
+              subscription.current_period_end * 1000,
+            );
+          } else {
+            update.subscriptionEndsAt = null;
+          }
 
-  break;
-}
+          const user = await User.findOneAndUpdate(
+            {
+              stripeSubscriptionId: subscription.id,
+            },
+            update,
+            {
+              new: true,
+            },
+          );
+
+          if (!user) {
+            console.error(
+              "No user found for updated Stripe subscription:",
+              subscription.id,
+            );
+            break;
+          }
+
+          console.log("Subscription updated:", {
+            email: user.email,
+            plan: user.plan,
+            id: subscription.id,
+            status: subscription.status,
+            cancelAtPeriodEnd: subscription.cancel_at_period_end,
+          });
+
+          break;
+        }
 
         case "customer.subscription.deleted": {
-  const subscription = event.data.object;
+          const subscription = event.data.object;
 
-  const authConnection = getAuthConnection();
-  const User = getUserModel(authConnection);
+          const authConnection = getAuthConnection();
+          const User = getUserModel(authConnection);
 
-  await User.findOneAndUpdate(
-    {
-      stripeSubscriptionId: subscription.id,
-    },
-    {
-      subscriptionStatus: "canceled",
-      cancelAtPeriodEnd: false,
-      subscriptionEndsAt: new Date(),
-      stripeSubscriptionId: null,
-      subscriptionUpdatedAt: new Date(),
-    },
-  );
+          const user = await User.findOneAndUpdate(
+            {
+              stripeSubscriptionId: subscription.id,
+            },
+            {
+              subscriptionStatus: "canceled",
+              cancelAtPeriodEnd: false,
+              subscriptionEndsAt: new Date(),
+              stripeSubscriptionId: null,
+              subscriptionUpdatedAt: new Date(),
+            },
+            {
+              new: true,
+            },
+          );
 
-  console.log("Subscription ended:", subscription.id);
+          if (!user) {
+            console.error(
+              "No user found for deleted Stripe subscription:",
+              subscription.id,
+            );
+            break;
+          }
 
-  break;
-}
+          console.log("Subscription ended:", {
+            email: user.email,
+            plan: user.plan,
+            id: subscription.id,
+          });
+
+          break;
+        }
 
         default:
-          console.log(`Unhandled event: ${event.type}`);
+          console.log(`Unhandled Stripe event: ${event.type}`);
       }
 
-      res.json({ received: true });
+      return res.json({
+        received: true,
+      });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({
+      console.error("Webhook processing error:", error);
+
+      return res.status(500).json({
         error: "Webhook processing failed.",
       });
     }

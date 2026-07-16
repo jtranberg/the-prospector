@@ -1,30 +1,74 @@
 // src/pages/billing/BillingSuccessPage.jsx
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+
+import { useAuth } from "../../hooks/useAuth";
 
 export default function BillingSuccessPage() {
   const [searchParams] = useSearchParams();
+  const { refreshUser } = useAuth();
+
+  const [refreshing, setRefreshing] = useState(true);
+  const [error, setError] = useState("");
+
   const sessionId = searchParams.get("session_id");
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function refreshAccount() {
+      try {
+        setError("");
+
+        // Give the Stripe webhook a moment to update MongoDB.
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        await refreshUser();
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || "Could not refresh your membership.");
+        }
+      } finally {
+        if (!ignore) {
+          setRefreshing(false);
+        }
+      }
+    }
+
+    refreshAccount();
+
+    return () => {
+      ignore = true;
+    };
+  }, [refreshUser]);
 
   return (
     <main className="app-shell">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">Subscription Confirmed</p>
 
-        <h1>Welcome to Scout Membership</h1>
+        <h1>Membership Activated</h1>
 
         <p className="muted">
           Your sandbox subscription checkout was completed successfully.
         </p>
 
-        {sessionId && (
-          <p className="muted">
-            Stripe session confirmed.
-          </p>
-        )}
+        {sessionId && <p className="muted">Stripe session confirmed.</p>}
 
-        <Link className="button-link" to="/">
-          Go to Dashboard
-        </Link>
+        {refreshing && <p className="muted">Updating your account access...</p>}
+
+        {error && <p className="error-text">{error}</p>}
+
+        {!refreshing && !error && (
+          <Link className="button-link" to="/dashboard">
+            Go to Dashboard
+          </Link>
+        )}
+        {!refreshing && error && (
+          <Link className="button-link" to="/billing">
+            Return to Billing
+          </Link>
+        )}
       </section>
     </main>
   );

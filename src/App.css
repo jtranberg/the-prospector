@@ -2676,3 +2676,10 @@ td small {
     max-height: calc(100vh - 90px);
   }
 }
+.subscription-cancel-notice {
+  width: 100%;
+}
+
+.subscription-cancel-notice .success-text {
+  margin: 0;
+}

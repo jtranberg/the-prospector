@@ -47,6 +47,10 @@ import AdminSubscriptionsPage from "./pages/admin/AdminSubscriptionsPage";
 import BillingPage from "./pages/billing/BillingPage";
 
 import SubscriptionRoute from "./pages/subscribe/SubscriptionRoute";
+import PlayerSubscriptionPage from "./pages/subscribe/PlayerSubscriptionPage";
+import FamilySubscriptionPage from "./pages/subscribe/FamilySubscriptionPage";
+import FanSubscriptionPage from "./pages/subscribe/FanSubscriptionPage";
+import MediaSubscriptionPage from "./pages/subscribe/MediaSubscriptionPage";
 
 import { hasProductAccess } from "./utils/productAccess";
 
@@ -388,8 +392,11 @@ function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/accessibility" element={<AccessibilityPage />} />
-        <Route path="/system-architecture"element={<SystemArchitecturePage />}/>
-        <Route path="/refund-policy"element={<RefundPolicyPage />}/>
+        <Route
+          path="/system-architecture"
+          element={<SystemArchitecturePage />}
+        />
+        <Route path="/refund-policy" element={<RefundPolicyPage />} />
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -397,6 +404,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route path="/admin/claims" element={<AdminClaimsPage />} />
+        <Route path="/subscribe/player" element={<PlayerSubscriptionPage />} />
         <Route
           path="/admin/subscriptions"
           element={
@@ -410,6 +418,38 @@ function App() {
           element={
             <ProtectedRoute>
               <ScoutSubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscribe/family"
+          element={
+            <ProtectedRoute>
+              <FamilySubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+  path="/subscribe/fan"
+  element={
+    <ProtectedRoute>
+      <FanSubscriptionPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/subscribe/media"
+  element={
+    <ProtectedRoute>
+      <MediaSubscriptionPage />
+    </ProtectedRoute>
+  }
+/>
+        <Route
+          path="/subscribe/player"
+          element={
+            <ProtectedRoute>
+              <PlayerSubscriptionPage />
             </ProtectedRoute>
           }
         />
