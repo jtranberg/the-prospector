@@ -24,27 +24,27 @@ const platformStats = [
 const intelligenceFeatures = [
   {
     number: "01",
-    title: "Player Discovery",
+    title: "Find Your Player",
     description:
-      "Search a global player database by name, team, position, nationality, league, hometown, and provider ID.",
+      "Search a global player network and choose the player whose progress, potential, and story matter to you.",
   },
   {
     number: "02",
-    title: "Player Intelligence",
+    title: "Know the Moment",
     description:
-      "Bring measurements, career information, performance data, images, research, and scouting context into one connected profile.",
+      "Use career information, performance data, research, and scouting context to understand where the player stands right now.",
   },
   {
     number: "03",
-    title: "Connected Experiences",
+    title: "Make Your Play",
     description:
-      "Give players, families, fans, media professionals, scouts, and organizations experiences designed around how they use player information.",
+      "Recognize the moment with your perspective, photograph, media, or story and add your name to the player card you helped create.",
   },
   {
     number: "04",
-    title: "Research and Analytics",
+    title: "Preserve the Journey",
     description:
-      "Explore player distribution, countries, positions, coverage, performance, recruiting information, and emerging stories.",
+      "Turn a moment in the player’s competitive journey into a lasting, shareable snapshot that can be revisited over time.",
   },
 ];
 
@@ -95,7 +95,7 @@ export default function LandingPage() {
 
           <span>
             <strong>United Sports Prospects</strong>
-            <small>Presents -  The Prospector</small>
+            {/* <small>Presents -  The Prospector</small> */}
           </span>
         </Link>
 
@@ -124,25 +124,26 @@ export default function LandingPage() {
         <div className="usp-hero-glow usp-hero-glow-two" />
 
         <div className="usp-hero-content">
-          <p className="usp-eyebrow">
-            Global Player Intelligence and Career Technology
-          </p>
+          <p className="usp-eyebrow">Built for the Road to the Big Leagues</p>
 
-          <h1>
-            One connected platform for the people around every player.
-          </h1>
+          <h1>Your Player = Your Play</h1>
 
           <p className="usp-hero-copy">
-            United Sports Prospects connects player discovery, career
-            information, research, scouting, storytelling, and shared experiences
-            for players, families, fans, media professionals, scouts, teams, and
-            organizations.
+            Every big-league story begins with an up-and-comer. The Prospector
+            is built for emerging players working toward the next level—and the
+            people helping them get there.
+          </p>
+
+          <p className="usp-hero-copy">
+            Your player needs your play. Follow their progress, understand the
+            competition, build their visibility, and capture a defining moment
+            with your name on the card that preserves it.
           </p>
 
           <div className="usp-hero-proof">
-            <span>Global player discovery</span>
-            <span>Connected account experiences</span>
-            <span>Secure career intelligence</span>
+            <span>Take action</span>
+            <span>Be the moment</span>
+            <span>Preserve the journey</span>
           </div>
         </div>
 
@@ -209,43 +210,42 @@ export default function LandingPage() {
 
       <section className="usp-section usp-intro-section">
         <div className="usp-section-heading">
-          <p className="usp-eyebrow">One Connected Platform</p>
+          <p className="usp-eyebrow">Your Player. Your Play.</p>
 
           <h2>
-            Built around players, careers, stories, and the people who follow them.
+            They create the moments. You make sure those moments are remembered.
           </h2>
         </div>
 
         <div className="usp-intro-copy">
           <p>
-            Player records alone do not create meaningful intelligence. United
-            Sports Prospects combines global search, profile enrichment,
-            analytics, research, secure accounts, career tools, and connected
-            experiences in one platform.
+            Every season brings new competition, new milestones, and new
+            stories. The Prospector gives you the player intelligence to
+            recognize when a moment matters—and the tools to capture it while it
+            is happening.
           </p>
 
           <p>
-            A player can build and preserve a career. A family can follow and
-            protect the journey. Fans can discover talent. Media professionals can
-            find stories. Scouts and organizations can research, evaluate, and
-            make informed decisions.
+            Families, fans, media professionals, and scouts each see something
+            different in a player. Find your player, bring your perspective, and
+            put your name on a card that preserves this snapshot in their
+            journey.
           </p>
         </div>
       </section>
 
       <section id="products" className="usp-section">
         <div className="usp-section-heading centered">
-          <p className="usp-eyebrow">The Platform</p>
+          <p className="usp-eyebrow">Two Halves. One Player Journey.</p>
 
           <h2>
-            Player intelligence that becomes more useful with every connection.
+            Understand where the player stands. Preserve what the moment means.
           </h2>
 
           <p>
-            The Prospector brings global player discovery, detailed profiles,
-            enrichment, analytics, research, scouting tools, career preservation,
-            and audience-specific experiences together under United Sports
-            Prospects.
+            Competitive intelligence establishes the moment. The people around
+            the player bring the photographs, stories, recognition, and support
+            that make it worth preserving.
           </p>
         </div>
 
@@ -256,26 +256,25 @@ export default function LandingPage() {
               <span className="usp-product-status">Live</span>
             </div>
 
-            <p className="usp-eyebrow">Global Player Intelligence</p>
+            <p className="usp-eyebrow">Know Where They Stand</p>
 
-            <h3>The Prospector</h3>
+            <h3>Prospects</h3>
 
             <p>
-              Discover, research, evaluate, and understand players through a
-              growing global database supported by profile enrichment, analytics,
-              career information, scouting workflows, and shareable player
-              intelligence.
+              Discover, research, compare, and evaluate players within the real
+              competitive landscape. See the performance, development, career
+              information, and scouting context behind this moment in time.
             </p>
 
             <ul>
               <li>Hundreds of thousands of player profiles</li>
               <li>Players represented across 109 countries</li>
               <li>Global search, research, and profile enrichment</li>
-              <li>Analytics, player cards, timelines, and scouting tools</li>
+              <li>Analytics, competitive context, and scouting workflows</li>
             </ul>
 
             <Link to="/dashboard" className="usp-card-link">
-              Open The Prospector
+              Let's Preserve A Moment
               <span aria-hidden="true">→</span>
             </Link>
           </article>
@@ -289,23 +288,23 @@ export default function LandingPage() {
               <span className="usp-product-status">Connected</span>
             </div>
 
-            <p className="usp-eyebrow">Connected Experiences</p>
+            <p className="usp-eyebrow">Make Your Play</p>
 
-            <h3>One player. Many meaningful perspectives.</h3>
+            <h3>Be the one who captures the moment.</h3>
 
             <p>
-              United Sports Prospects gives each part of the player ecosystem a
-              dedicated experience while keeping player information connected
-              through one secure platform.
+              Spot the milestone. Add the photograph, media, story, or personal
+              perspective. Create a shareable player card with your name on it
+              and preserve the moment as part of the player’s journey.
             </p>
 
             <div className="usp-future-sports">
-              <span>Player Careers</span>
-              <span>Family Hubs</span>
-              <span>Fan Discovery</span>
-              <span>Media Research</span>
-              <span>Scout Workspaces</span>
-              <span>Organization Intelligence</span>
+              <span>Follow Your Player</span>
+              <span>Spot the Moment</span>
+              <span>Add the Photograph</span>
+              <span>Tell the Story</span>
+              <span>Put Your Name on the Card</span>
+              <span>Preserve the Journey</span>
             </div>
           </article>
         </div>
@@ -316,11 +315,9 @@ export default function LandingPage() {
         className="usp-section usp-intelligence-section"
       >
         <div className="usp-section-heading">
-          <p className="usp-eyebrow">Player Intelligence</p>
+          <p className="usp-eyebrow">How You Make Your Play</p>
 
-          <h2>
-            Designed for discovery, career preservation, research, and decisions.
-          </h2>
+          <h2>Friendly competition starts with being the one who notices.</h2>
         </div>
 
         <div className="usp-feature-grid">
@@ -338,9 +335,7 @@ export default function LandingPage() {
         <div className="usp-platform-copy">
           <p className="usp-eyebrow">The Technology</p>
 
-          <h2>
-            Modern infrastructure supporting a growing player ecosystem.
-          </h2>
+          <h2>Modern infrastructure supporting a growing player ecosystem.</h2>
 
           <p>
             United Sports Prospects combines a responsive React experience with
@@ -409,10 +404,10 @@ export default function LandingPage() {
 
       <section className="usp-section usp-audience-section">
         <div className="usp-section-heading centered">
-          <p className="usp-eyebrow">Built For</p>
+          <p className="usp-eyebrow">Everyone Has a Play</p>
 
           <h2>
-            One platform connecting everyone invested in a player’s journey.
+            Different perspectives. One player. One journey worth preserving.
           </h2>
         </div>
 
@@ -430,9 +425,7 @@ export default function LandingPage() {
         <div className="usp-trust-copy">
           <p className="usp-eyebrow">Trust and Responsibility</p>
 
-          <h2>
-            Player information requires security, transparency, and care.
-          </h2>
+          <h2>Player information requires security, transparency, and care.</h2>
 
           <p>
             United Sports Prospects is built with clear data practices, secure
@@ -453,27 +446,24 @@ export default function LandingPage() {
 
       <section className="usp-cta-section">
         <div>
-          <p className="usp-eyebrow">Find Your Connection</p>
+          <p className="usp-eyebrow">Your Player = Your Play</p>
 
-          <h2>
-            Discover players, preserve careers, follow journeys, and uncover
-            stories.
-          </h2>
+          <h2>Take action. Be the moment. Preserve the journey.</h2>
 
           <p>
-            Create the experience that fits your connection to the player
-            ecosystem—whether you are a player, family member, fan, media
-            professional, scout, or organization.
+            Find the player who matters to you. Recognize where they stand
+            today, capture the moment with a photograph, story, or piece of
+            media, and put your name on the card that preserves it.
           </p>
         </div>
 
         <div className="usp-cta-actions">
           <Link to="/register" className="usp-button">
-            Create an Account
+            Make Your Play
           </Link>
 
           <Link to="/login" className="usp-button usp-button-secondary">
-            Sign In
+            Continue Your Journey
           </Link>
         </div>
       </section>
@@ -485,7 +475,7 @@ export default function LandingPage() {
 
             <span>
               <strong>United Sports Prospects</strong>
-              <small>Home of The Prospector</small>
+              {/* <small>Home of The Prospector</small> */}
             </span>
           </Link>
 
@@ -508,11 +498,7 @@ export default function LandingPage() {
           <Link to="/contact">Contact</Link>
           <Link to="/release-notes">Release Notes</Link>
 
-          <a
-            href="https://appintelligence.ca"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
             App Intelligence
           </a>
         </div>
