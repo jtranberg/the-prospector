@@ -52,10 +52,10 @@
 
 # Subscription tiers
 
-• Multi-Tenant SaaS Architecture
-• Five Membership Tiers
-• Stripe Subscription Billing
-• Secure JWT Authentication
+- Multi-Tenant SaaS Architecture
+- Five Membership Tiers
+- Stripe Subscription Billing
+- Secure JWT Authentication
 
 
 # Enterprise Sports Intelligence Platform
