@@ -37,7 +37,9 @@
     Secure multi-tenant sports intelligence platform for athlete discovery, evaluation, analytics, visualization, and organizational decision making.
   </strong>
 </p>
----
+
+# Details
+
 - 261,000+ Athlete Records
 - 108+ Countries
 - Multi-Tenant SaaS Architecture
@@ -46,13 +48,14 @@
 - 56 Automated Integration Tests
 - 7 Vitest Test Suites
 - Production Security Verification
----
----
+
+# Subscription tiers
+
 • Multi-Tenant SaaS Architecture
 • Five Membership Tiers
 • Stripe Subscription Billing
 • Secure JWT Authentication
----
+
 
 # Enterprise Sports Intelligence Platform
 
