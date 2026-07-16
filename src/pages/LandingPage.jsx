@@ -2,31 +2,22 @@ import { Link } from "react-router-dom";
 
 import "./LandingPage.css";
 
-// =====================================================
-// FUTURE PRODUCT: FOOTBALL PROSPECTOR
-// Keep this configuration ready for the public launch.
-// Uncomment it when Football Prospector returns to the site.
-// =====================================================
-//
-// const FOOTBALL_APP_URL =
-//   import.meta.env.VITE_FOOTBALL_APP_URL || "http://localhost:5174";
-
 const platformStats = [
   {
-    value: "261,556+",
-    label: "Hockey Prospect Profiles",
+    value: "Hundreds of Thousands",
+    label: "Player Profiles",
   },
   {
     value: "109",
     label: "Countries Represented",
   },
   {
-    value: "1",
-    label: "Flagship Scouting Platform",
+    value: "6",
+    label: "Connected Experiences",
   },
   {
     value: "24/7",
-    label: "Cloud Access",
+    label: "Secure Cloud Access",
   },
 ];
 
@@ -35,37 +26,37 @@ const intelligenceFeatures = [
     number: "01",
     title: "Player Discovery",
     description:
-      "Search global athlete databases by name, team, position, nationality, league, hometown, and provider ID.",
+      "Search a global player database by name, team, position, nationality, league, hometown, and provider ID.",
   },
   {
     number: "02",
-    title: "Prospect Intelligence",
+    title: "Player Intelligence",
     description:
-      "Enrich athlete records with measurements, career information, performance data, images, and scouting context.",
+      "Bring measurements, career information, performance data, images, research, and scouting context into one connected profile.",
   },
   {
     number: "03",
-    title: "Recruiting Workflows",
+    title: "Connected Experiences",
     description:
-      "Turn large athlete datasets into focused recruiting boards, watch lists, scouting pipelines, and actionable targets.",
+      "Give players, families, fans, media professionals, scouts, and organizations experiences designed around how they use player information.",
   },
   {
     number: "04",
-    title: "Global Analytics",
+    title: "Research and Analytics",
     description:
-      "Explore country, position, coverage, recruiting, and prospect-distribution intelligence across the platform.",
+      "Explore player distribution, countries, positions, coverage, performance, recruiting information, and emerging stories.",
   },
 ];
 
 const audiences = [
+  "Players",
+  "Families",
+  "Fans",
+  "Media and Broadcasters",
   "Professional Scouts",
   "Teams and Organizations",
-  "College Programs",
-  "Junior Programs",
-  "Recruiters",
-  "Sports Agencies",
+  "Recruiters and Agencies",
   "Player Development Staff",
-  "Media and Broadcasters",
 ];
 
 const trustLinks = [
@@ -104,14 +95,14 @@ export default function LandingPage() {
 
           <span>
             <strong>United Sports Prospects</strong>
-            <small>Home of The Prospector</small>
+            <small>Presents -  The Prospector</small>
           </span>
         </Link>
 
         <div className="usp-nav-links">
-          <a href="#products">Products</a>
+          <a href="#products">Platform</a>
           <a href="#intelligence">Intelligence</a>
-          <a href="#platform">Platform</a>
+          <a href="#experiences">Experiences</a>
           <a href="#trust">Trust</a>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
@@ -134,48 +125,24 @@ export default function LandingPage() {
 
         <div className="usp-hero-content">
           <p className="usp-eyebrow">
-            Global Hockey Scouting and Recruiting Technology
+            Global Player Intelligence and Career Technology
           </p>
 
           <h1>
-            Global athlete intelligence for the next generation of scouting.
+            One connected platform for the people around every player.
           </h1>
 
           <p className="usp-hero-copy">
-            United Sports Prospects helps scouts, recruiters, teams, media,
-            organizations, and athlete-development professionals discover,
-            research, evaluate, and understand athletic talent.
+            United Sports Prospects connects player discovery, career
+            information, research, scouting, storytelling, and shared experiences
+            for players, families, fans, media professionals, scouts, teams, and
+            organizations.
           </p>
-
-          {/* =====================================================
-              FUTURE PRODUCT LAUNCH BUTTONS
-
-              The Hockey Prospector remains the flagship product.
-
-              Uncomment this section when the public product-launch
-              buttons are ready. Restore FOOTBALL_APP_URL above before
-              restoring the Football Prospector button.
-          =====================================================
-
-          <div className="usp-hero-actions">
-            <Link to="/dashboard" className="usp-button">
-              Launch Hockey Prospector
-            </Link>
-
-            <a
-              href={FOOTBALL_APP_URL}
-              className="usp-button usp-button-secondary"
-            >
-              Launch Football Prospector
-            </a>
-          </div>
-
-          ===================================================== */}
 
           <div className="usp-hero-proof">
             <span>Global player discovery</span>
-            <span>Secure cloud platform</span>
-            <span>Data-driven recruiting</span>
+            <span>Connected account experiences</span>
+            <span>Secure career intelligence</span>
           </div>
         </div>
 
@@ -190,7 +157,7 @@ export default function LandingPage() {
                   United Sports Prospects
                 </span>
 
-                <strong>Global Intelligence Network</strong>
+                <strong>Global Player Network</strong>
               </div>
 
               <span className="usp-live-badge">Live Platform</span>
@@ -207,19 +174,19 @@ export default function LandingPage() {
 
               <div className="usp-map-copy">
                 <strong>109 Countries</strong>
-                <span>Connected athlete intelligence</span>
+                <span>Connected player intelligence</span>
               </div>
             </div>
 
             <div className="usp-preview-stats">
               <div>
-                <strong>261K+</strong>
-                <span>Hockey Profiles</span>
+                <strong>Global</strong>
+                <span>Player Profiles</span>
               </div>
 
               <div>
-                <strong>109</strong>
-                <span>Countries</span>
+                <strong>6</strong>
+                <span>Experiences</span>
               </div>
 
               <div>
@@ -244,129 +211,101 @@ export default function LandingPage() {
         <div className="usp-section-heading">
           <p className="usp-eyebrow">One Connected Platform</p>
 
-          <h2>Built to turn athlete data into scouting intelligence.</h2>
+          <h2>
+            Built around players, careers, stories, and the people who follow them.
+          </h2>
         </div>
 
         <div className="usp-intro-copy">
           <p>
-            Athlete records alone do not create an advantage. United Sports
-            Prospects combines search, enrichment, analytics, research, secure
-            accounts, and recruiting workflows to help users move from raw
-            information to meaningful decisions.
+            Player records alone do not create meaningful intelligence. United
+            Sports Prospects combines global search, profile enrichment,
+            analytics, research, secure accounts, career tools, and connected
+            experiences in one platform.
           </p>
 
           <p>
-            The platform is currently focused on hockey scouting and athlete
-            intelligence while maintaining an architecture designed to expand
-            into additional sports in the future.
+            A player can build and preserve a career. A family can follow and
+            protect the journey. Fans can discover talent. Media professionals can
+            find stories. Scouts and organizations can research, evaluate, and
+            make informed decisions.
           </p>
         </div>
       </section>
 
       <section id="products" className="usp-section">
         <div className="usp-section-heading centered">
-          <p className="usp-eyebrow">Our Products</p>
-          <h2>One company. One flagship athlete intelligence platform.</h2>
+          <p className="usp-eyebrow">The Platform</p>
+
+          <h2>
+            Player intelligence that becomes more useful with every connection.
+          </h2>
 
           <p>
-            The Prospector brings global hockey discovery, enrichment,
-            analytics, recruiting workflows, and player intelligence together
-            under the United Sports Prospects platform.
+            The Prospector brings global player discovery, detailed profiles,
+            enrichment, analytics, research, scouting tools, career preservation,
+            and audience-specific experiences together under United Sports
+            Prospects.
           </p>
         </div>
 
         <div className="usp-product-grid">
           <article className="usp-product-card usp-product-card-hockey">
             <div className="usp-product-topline">
-              <span className="usp-sport-mark">H</span>
+              <span className="usp-sport-mark">P</span>
               <span className="usp-product-status">Live</span>
             </div>
 
-            <p className="usp-eyebrow">Hockey Intelligence</p>
+            <p className="usp-eyebrow">Global Player Intelligence</p>
+
             <h3>The Prospector</h3>
 
             <p>
-              Search and evaluate a global hockey database with athlete
-              enrichment, country analytics, recruiting pipelines, scouting
-              tools, and publishable player profiles.
+              Discover, research, evaluate, and understand players through a
+              growing global database supported by profile enrichment, analytics,
+              career information, scouting workflows, and shareable player
+              intelligence.
             </p>
 
             <ul>
-              <li>261,556+ hockey profiles</li>
-              <li>109 countries represented</li>
-              <li>Global search and player enrichment</li>
-              <li>Scouting analytics and player cards</li>
+              <li>Hundreds of thousands of player profiles</li>
+              <li>Players represented across 109 countries</li>
+              <li>Global search, research, and profile enrichment</li>
+              <li>Analytics, player cards, timelines, and scouting tools</li>
             </ul>
 
             <Link to="/dashboard" className="usp-card-link">
-              Launch Hockey Prospector
+              Open The Prospector
               <span aria-hidden="true">→</span>
             </Link>
           </article>
 
-          {/* =====================================================
-              FUTURE PRODUCT: FOOTBALL PROSPECTOR
-
-              Hidden during the flagship Hockey Prospector launch.
-
-              Before restoring this card:
-              1. Uncomment FOOTBALL_APP_URL at the top of this file.
-              2. Confirm the deployed football URL.
-              3. Restore any matching footer and hero links.
-          =====================================================
-
-          <article className="usp-product-card usp-product-card-football">
-            <div className="usp-product-topline">
-              <span className="usp-sport-mark">F</span>
-              <span className="usp-product-status">Live</span>
-            </div>
-
-            <p className="usp-eyebrow">Football Intelligence</p>
-            <h3>Football Prospector</h3>
-
-            <p>
-              Search current college football rosters, athlete profiles,
-              recruiting histories, hometown data, measurements, rankings, and
-              team information.
-            </p>
-
-            <ul>
-              <li>College football athlete search</li>
-              <li>Recruiting ratings and rankings</li>
-              <li>Roster, position, and hometown intelligence</li>
-              <li>Expandable football recruiting architecture</li>
-            </ul>
-
-            <a href={FOOTBALL_APP_URL} className="usp-card-link">
-              Launch Football Prospector
-              <span aria-hidden="true">→</span>
-            </a>
-          </article>
-
-          ===================================================== */}
-
-          <article className="usp-product-card usp-product-card-future">
+          <article
+            id="experiences"
+            className="usp-product-card usp-product-card-future"
+          >
             <div className="usp-product-topline">
               <span className="usp-sport-mark">+</span>
-              <span className="usp-product-status muted">Roadmap</span>
+              <span className="usp-product-status">Connected</span>
             </div>
 
-            <p className="usp-eyebrow">Platform Roadmap</p>
+            <p className="usp-eyebrow">Connected Experiences</p>
 
-            <h3>Growing Beyond Hockey</h3>
+            <h3>One player. Many meaningful perspectives.</h3>
 
             <p>
-              United Sports Prospects is engineered as a multi-sport athlete
-              intelligence platform. Hockey is our flagship product, with
-              additional sports planned as the platform continues to expand.
+              United Sports Prospects gives each part of the player ecosystem a
+              dedicated experience while keeping player information connected
+              through one secure platform.
             </p>
 
             <div className="usp-future-sports">
-              <span>🏈 Football</span>
-              <span>⚾ Baseball</span>
-              <span>⚽ Soccer</span>
-              <span>🥍 Lacrosse</span>
-              <span>🏐 Volleyball</span>
+              <span>Player Careers</span>
+              <span>Family Hubs</span>
+              <span>Fan Discovery</span>
+              <span>Media Research</span>
+              <span>Scout Workspaces</span>
+              <span>Organization Intelligence</span>
             </div>
           </article>
         </div>
@@ -377,8 +316,11 @@ export default function LandingPage() {
         className="usp-section usp-intelligence-section"
       >
         <div className="usp-section-heading">
-          <p className="usp-eyebrow">Athlete Intelligence</p>
-          <h2>Designed for discovery, research, and decisions.</h2>
+          <p className="usp-eyebrow">Player Intelligence</p>
+
+          <h2>
+            Designed for discovery, career preservation, research, and decisions.
+          </h2>
         </div>
 
         <div className="usp-feature-grid">
@@ -394,34 +336,40 @@ export default function LandingPage() {
 
       <section id="platform" className="usp-section usp-platform-section">
         <div className="usp-platform-copy">
-          <p className="usp-eyebrow">The Platform</p>
+          <p className="usp-eyebrow">The Technology</p>
 
-          <h2>Modern infrastructure built for a growing athlete database.</h2>
+          <h2>
+            Modern infrastructure supporting a growing player ecosystem.
+          </h2>
 
           <p>
-            United Sports Prospects combines a modern React experience with
+            United Sports Prospects combines a responsive React experience with
             secure Node APIs, MongoDB data architecture, cloud deployment,
-            authentication, subscription workflows, analytics, and scalable
-            database aggregation.
+            authentication, role-based workspaces, subscription management,
+            analytics, and scalable database aggregation.
           </p>
 
           <div className="usp-platform-tags">
-            <span>Global Search</span>
+            <span>Global Player Search</span>
             <span>MongoDB Analytics</span>
             <span>Secure Authentication</span>
-            <span>Role-Based Access</span>
+            <span>Role-Based Workspaces</span>
+            <span>Player Career Profiles</span>
+            <span>Family Hubs</span>
+            <span>Fan Experiences</span>
+            <span>Media Research</span>
+            <span>Scouting Workflows</span>
+            <span>Subscription Management</span>
             <span>Cloud APIs</span>
             <span>Responsive Experience</span>
-            <span>Scouting Workflows</span>
-            <span>Expandable Architecture</span>
           </div>
         </div>
 
         <div className="usp-platform-panel">
           <div className="usp-platform-metric">
             <span>Database Scale</span>
-            <strong>261,556+</strong>
-            <small>Hockey prospect records and growing</small>
+            <strong>Global</strong>
+            <small>Hundreds of thousands of player records and growing</small>
           </div>
 
           <div className="usp-platform-meter">
@@ -437,23 +385,23 @@ export default function LandingPage() {
 
           <div className="usp-platform-meter">
             <div>
-              <span>Platform Availability</span>
-              <strong>Cloud deployed</strong>
+              <span>Connected Experiences</span>
+              <strong>Players to organizations</strong>
             </div>
 
             <div className="usp-meter-track">
-              <span style={{ width: "96%" }} />
+              <span style={{ width: "92%" }} />
             </div>
           </div>
 
           <div className="usp-platform-meter">
             <div>
-              <span>Database Growth</span>
-              <strong>Continuously expanding</strong>
+              <span>Platform Availability</span>
+              <strong>Secure cloud access</strong>
             </div>
 
             <div className="usp-meter-track">
-              <span style={{ width: "88%" }} />
+              <span style={{ width: "96%" }} />
             </div>
           </div>
         </div>
@@ -462,7 +410,10 @@ export default function LandingPage() {
       <section className="usp-section usp-audience-section">
         <div className="usp-section-heading centered">
           <p className="usp-eyebrow">Built For</p>
-          <h2>Technology for the people who evaluate and develop talent.</h2>
+
+          <h2>
+            One platform connecting everyone invested in a player’s journey.
+          </h2>
         </div>
 
         <div className="usp-audience-grid">
@@ -480,12 +431,12 @@ export default function LandingPage() {
           <p className="usp-eyebrow">Trust and Responsibility</p>
 
           <h2>
-            Athlete intelligence requires security, transparency, and care.
+            Player information requires security, transparency, and care.
           </h2>
 
           <p>
-            United Sports Prospects is being built with clear data practices,
-            secure account controls, responsible technology use, accessible
+            United Sports Prospects is built with clear data practices, secure
+            accounts, role-based access, responsible technology use, accessible
             experiences, and transparent platform policies.
           </p>
         </div>
@@ -502,14 +453,17 @@ export default function LandingPage() {
 
       <section className="usp-cta-section">
         <div>
-          <p className="usp-eyebrow">Discover What Comes Next</p>
+          <p className="usp-eyebrow">Find Your Connection</p>
 
-          <h2>Start exploring the future of athlete intelligence.</h2>
+          <h2>
+            Discover players, preserve careers, follow journeys, and uncover
+            stories.
+          </h2>
 
           <p>
-            Search global prospects, investigate player histories, evaluate
-            recruiting information, and build a better understanding of athletic
-            talent.
+            Create the experience that fits your connection to the player
+            ecosystem—whether you are a player, family member, fan, media
+            professional, scout, or organization.
           </p>
         </div>
 
@@ -536,25 +490,14 @@ export default function LandingPage() {
           </Link>
 
           <p>
-            Global hockey scouting, recruiting, athlete research, and prospect
-            intelligence technology.
+            Global player intelligence, career preservation, scouting, media
+            research, fan discovery, and connected player experiences.
           </p>
         </div>
 
         <div className="usp-footer-column">
-          <strong>Products</strong>
-          <Link to="/dashboard">Hockey Prospector</Link>
-
-          {/* =====================================================
-              FUTURE PRODUCT: FOOTBALL PROSPECTOR
-
-              Restore this link when the football product returns
-              to the public landing page.
-
-          <a href={FOOTBALL_APP_URL}>Football Prospector</a>
-
-          ===================================================== */}
-
+          <strong>Platform</strong>
+          <Link to="/dashboard">The Prospector</Link>
           <Link to="/register">Create Account</Link>
           <Link to="/login">Sign In</Link>
         </div>
@@ -564,7 +507,12 @@ export default function LandingPage() {
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/release-notes">Release Notes</Link>
-          <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
+
+          <a
+            href="https://appintelligence.ca"
+            target="_blank"
+            rel="noreferrer"
+          >
             App Intelligence
           </a>
         </div>
@@ -581,7 +529,6 @@ export default function LandingPage() {
 
         <div className="usp-footer-bottom">
           <span>© 2026 United Sports Prospects. All rights reserved.</span>
-
           <span>Powered by App Intelligence</span>
         </div>
       </footer>

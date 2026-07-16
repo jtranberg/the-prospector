@@ -1038,9 +1038,33 @@
     height: 36px;
   }
 
-  .usp-nav-actions .usp-text-link {
-    display: none;
+ @media (max-width: 760px) {
+  .usp-nav-actions {
+    gap: 0.55rem;
   }
+
+  .usp-nav-actions .usp-text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 7px;
+    color: #dbe7f7;
+    background: rgba(8, 20, 38, 0.72);
+    font-size: 0.7rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .usp-nav-actions .usp-button-small {
+    min-height: 38px;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
 
   .usp-hero {
     min-height: auto;
