@@ -39,7 +39,7 @@
 </p>
 
 ---
-# Details
+# Subscription tiers
 
 - 261,000+ Athlete Records
 - 108+ Countries
@@ -49,13 +49,6 @@
 - 56 Automated Integration Tests
 - 7 Vitest Test Suites
 - Production Security Verification
-
-# Subscription tiers
-
-- Multi-Tenant SaaS Architecture
-- Five Membership Tiers
-- Stripe Subscription Billing
-- Secure JWT Authentication
 
 
 # Enterprise Sports Intelligence Platform
