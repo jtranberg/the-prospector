@@ -40,7 +40,9 @@ const allowedOrigins = [
   "https://unitedsportsprospects.com",
   "https://www.unitedsportsprospects.com",
   "https://the-observation-lounge.netlify.app",
-];
+].map((origin) => origin.replace(/\/+$/, ""));
+
+
 
 app.use(
   helmet({
@@ -52,11 +54,18 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin?.replace(/\/+$/, "");
+
+      if (
+        !normalizedOrigin ||
+        allowedOrigins.includes(normalizedOrigin)
+      ) {
         return callback(null, true);
       }
 
-      return callback(new Error(`CORS blocked origin: ${origin}`));
+      return callback(
+        new Error(`CORS blocked origin: ${normalizedOrigin}`),
+      );
     },
     credentials: true,
   }),
