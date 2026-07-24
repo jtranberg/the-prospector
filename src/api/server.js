@@ -39,7 +39,7 @@ const allowedOrigins = [
   "https://the-prospector.netlify.app",
   "https://unitedsportsprospects.com",
   "https://www.unitedsportsprospects.com",
-  "https://the-observation-lounge.netlify.app/",
+  "https://the-observation-lounge.netlify.app",
 ];
 
 app.use(
