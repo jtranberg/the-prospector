@@ -8,7 +8,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 
-
+![Observation Lounge Dashboard](./public/observation-lounge.png)
 
 ---
 ## Future Badges
