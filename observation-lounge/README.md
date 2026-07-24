@@ -6,9 +6,9 @@
 ![Observation Engine](https://img.shields.io/badge/Architecture-Event--Driven-7C3AED)
 ![Monitoring](https://img.shields.io/badge/Platform-Operational%20Intelligence-0F766E)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Architecture](https://img.shields.io/badge/Architecture-Observation%20Engine-1D4ED8)
 
-![Observation Lounge Dashboard](./public/screenshot.png)
+
+
 
 ---
 ## Future Badges
