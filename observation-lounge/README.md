@@ -6,10 +6,6 @@
 ![Observation Engine](https://img.shields.io/badge/Architecture-Event--Driven-7C3AED)
 ![Monitoring](https://img.shields.io/badge/Platform-Operational%20Intelligence-0F766E)
 ![License](https://img.shields.io/badge/License-MIT-green)
-
-
-
-
 ---
 ## Future Badges
 
@@ -24,6 +20,18 @@
 ![Observation Lounge Icon](./public/observation-lounge.png)
 
 ![Observation Lounge Dashboard](./public/screenshot.png)
+
+---
+
+## Key Features
+
+- Event-driven Observation Engine
+- Live application health monitoring
+- Automatic incident detection and resolution
+- Real-time operational event stream
+- Performance metrics and response-time tracking
+- Extensible Application Registry
+- Modular processor architecture
 
 ---
 
@@ -64,137 +72,195 @@ Observation Lounge performs recurring health checks and displays:
 - Server uptime
 - Last checked time
 
-### Automatic Incident Detection
+---
 
-The Incident Processor watches application status changes.
+                 Applications
+                      │
+          ┌───────────┼───────────┐
+          │           │           │
+     Prospector     Fan7     Snowman
+          │           │           │
+          └───────────┼───────────┘
+                      │
+              Observation Engine
+                      │
+        ┌─────────────┼─────────────┐
+        │             │             │
+   Event Bus    Metrics Processor  Incident Processor
+        │             │             │
+        └─────────────┼─────────────┘
+                      │
+             Observation Lounge UI
+---
 
-When a monitored application changes from:
+## Automatic Incident Detection
+
+Observation Lounge watches application health transitions and responds automatically.
+
+### Incident opening
+
+An incident is opened when a monitored application changes from:
 
 ```text
 Healthy → Offline
+```
 
 or:
 
+```text
 Healthy → Degraded
+```
 
-Observation Lounge automatically opens an incident.
+### Incident resolution
 
-When the application returns to:
+An open incident is resolved automatically when the application recovers:
 
+```text
 Offline → Healthy
+```
 
-the incident is automatically resolved.
+```text
+Degraded → Healthy
+```
 
-Operational Event Stream
+---
+
+## Operational Event Stream
 
 Every event published through the Observation Engine is recorded in the live event stream.
 
-Current event examples include:
+### Current events
 
-Observation Engine started
-Prospector health check
-Prospector incident opened
-Prospector incident resolved
+- Observation Engine started
+- Prospector health check
+- Prospector incident opened
+- Prospector incident resolved
 
-Future events may include:
+### Planned events
 
-Stripe payment failed
-Deployment completed
-MongoDB latency increased
-Customer sync failed
-Background job completed
-SSL certificate renewed
-Session Metrics
+- Stripe payment failed
+- Deployment completed
+- MongoDB latency increased
+- Customer sync failed
+- Background job completed
+- SSL certificate renewed
+
+---
+
+## Session Metrics
 
 The Metrics Processor currently tracks:
 
-Total health checks
-Healthy checks
-Degraded checks
-Offline checks
-Average response time
-Fastest response time
-Slowest response time
-Latest response time
-Per-application performance metrics
-Architecture
+- Total health checks
+- Healthy checks
+- Degraded checks
+- Offline checks
+- Average response time
+- Fastest response time
+- Slowest response time
+- Latest response time
+- Per-application performance metrics
 
-Observation Lounge uses an event-driven architecture.
+---
 
+## Architecture
+
+Observation Lounge uses a modular event-driven architecture.
+
+```text
 Application Health Service
-          ↓
+          │
+          ▼
 Observation Engine
-          ↓
+          │
+          ▼
 Event Bus
-          ↓
-┌──────────────────────┐
-│ History Processor    │
-│ Incident Processor   │
-│ Metrics Processor    │
-└──────────────────────┘
-          ↓
+          │
+          ├── History Processor
+          ├── Incident Processor
+          ├── Metrics Processor
+          └── Future Alert Processor
+          │
+          ▼
 React Dashboard
+```
 
-React is responsible for requesting data and displaying state.
+React is responsible for requesting data and displaying processor state.
 
 Operational logic is handled by the Observation Engine and its processors.
 
-Observation Engine
+---
+
+## Observation Engine
 
 The Observation Engine coordinates the platform.
 
-Responsibilities include:
+### Responsibilities
 
-Starting and stopping the engine
-Registering processors
-Publishing normalized events
-Routing events through the Event Bus
-Protecting the platform from processor failures
-Reporting engine statistics
-Event Bus
+- Starting and stopping the engine
+- Registering processors
+- Publishing normalized events
+- Routing events through the Event Bus
+- Protecting the platform from processor failures
+- Reporting engine statistics
 
-The Event Bus is the central communication system.
+---
+
+## Event Bus
+
+The Event Bus is the central communication layer.
 
 Applications and services publish events without needing to know which processors will receive them.
 
+```text
 Publisher
-   ↓
+   │
+   ▼
 Event Bus
    ├── History Processor
    ├── Incident Processor
    ├── Metrics Processor
    └── Future Alert Processor
+```
 
-This keeps the system modular and extensible.
+This keeps the platform modular, loosely coupled, and extensible.
 
-Application Registry
+---
+
+## Application Registry
 
 The Application Registry is the source of truth for the monitored software fleet.
 
 Each registered application can define:
 
-Application ID
-Name
-Service
-Description
-Connection status
-Environment
-Health endpoint
-Database provider
-Deployment provider
-Frontend provider
-Domain
-Performance thresholds
-Additional metadata
+- Application ID
+- Name
+- Service
+- Description
+- Connection status
+- Environment
+- Health endpoint
+- Database provider
+- Deployment provider
+- Frontend provider
+- Domain
+- Performance thresholds
+- Additional metadata
 
-Current registered applications:
+### Current registered applications
 
-Application	Status
-Prospector	Connected
-Fan7	Not connected
-Syndicator	Not connected
-Snowman Utility	Not connected
-Project Structure
+| Application | Connection status |
+|---|---|
+| Prospector | Connected |
+| Fan7 | Not connected |
+| Syndicator | Not connected |
+| Snowman Utility | Not connected |
+
+---
+
+## Project Structure
+
+```text
 src/
 ├── engine/
 │   ├── core/
@@ -224,60 +290,92 @@ src/
 ├── App.jsx
 ├── App.css
 └── main.jsx
-Technology
-React
-Vite
-JavaScript
-CSS
-Event-driven architecture
-Browser Fetch API
-React Hooks
-Extensible processor system
-Local Development
+```
+
+---
+
+## Technology
+
+- React
+- Vite
+- JavaScript
+- CSS
+- Event-driven architecture
+- Browser Fetch API
+- React Hooks
+- Extensible processor system
+
+---
+
+## Local Development
 
 Install dependencies:
 
+```bash
 npm install
+```
 
 Create a local environment file:
 
+```text
 .env.local
+```
 
-Add the Prospector API URL:
+Add the local Prospector API URL:
 
+```env
 VITE_PROSPECTOR_API_URL=http://localhost:5050
+```
 
 Start the application:
 
+```bash
 npm run dev
+```
 
 Observation Lounge will normally be available at:
 
+```text
 http://localhost:5174
+```
 
 The exact port may vary if another Vite application is already running.
 
-Production Environment
+---
 
-For production, configure:
+## Production Environment
 
+Configure the production Prospector API:
+
+```env
 VITE_PROSPECTOR_API_URL=https://the-prospector.onrender.com
+```
 
-Then create a production build:
+Create a production build:
 
+```bash
 npm run build
+```
 
 Preview the production build locally:
 
+```bash
 npm run preview
-Health Endpoint
+```
+
+---
+
+## Health Endpoint
 
 The currently monitored Prospector endpoint is:
 
+```http
 GET /api/health
+```
 
 Example response:
 
+```json
 {
   "ok": true,
   "service": "The Prospector API",
@@ -286,15 +384,17 @@ Example response:
   "uptimeSeconds": 57,
   "timestamp": "2026-07-24T04:10:31.403Z"
 }
+```
 
-Observation Lounge converts this response into a normalized health event and publishes it through the Observation Engine.
+Observation Lounge converts the response into a normalized health event and publishes it through the Observation Engine.
 
-Event Structure
+---
+
+## Event Structure
 
 All operational events are normalized before entering the engine.
 
-Example:
-
+```js
 {
   id: "event-id",
   type: "health.check",
@@ -310,21 +410,26 @@ Example:
   timestamp: new Date(),
   createdAt: new Date()
 }
-Event Types
+```
 
-Current event categories include:
+---
 
-health.*
-incident.*
-performance.*
-billing.*
-job.*
-deployment.*
-security.*
-system.*
+## Event Types
 
-Examples:
+### Categories
 
+- `health.*`
+- `incident.*`
+- `performance.*`
+- `billing.*`
+- `job.*`
+- `deployment.*`
+- `security.*`
+- `system.*`
+
+### Examples
+
+```text
 health.check
 health.offline
 health.recovered
@@ -335,94 +440,108 @@ job.completed
 deployment.failed
 security.login_failed
 system.error
-Roadmap
-Phase 1 — Observation Core
-Application registry
-Event factory
-Event Bus
-Observation Engine
-Health monitoring
-Event history
-Performance metrics
-Incident detection
-Automatic incident resolution
-Phase 2 — Operational Intelligence
-Persistent operations database
-Historical uptime reports
-Response-time charts
-Alert rules
-Email notifications
-Deployment tracking
-Background job monitoring
-Stripe billing events
-MongoDB monitoring
-SSL and domain monitoring
-Phase 3 — Multi-Application Operations
-Fan7 integration
-Syndicator integration
-Snowman Utility integration
-Unified fleet health
-Per-application detail views
-Asset registry
-Infrastructure monitoring
-Environment separation
-Phase 4 — AI Operations
-Incident summaries
-Root-cause suggestions
-Anomaly detection
-Performance trend analysis
-Failure prediction
-Automated postmortems
-Operational recommendations
-Product Direction
+```
+
+---
+
+## Roadmap
+
+### Phase 1 — Observation Core
+
+- [x] Application Registry
+- [x] Event Factory
+- [x] Event Bus
+- [x] Observation Engine
+- [x] Health monitoring
+- [x] Event history
+- [x] Performance metrics
+- [x] Incident detection
+- [x] Automatic incident resolution
+
+### Phase 2 — Operational Intelligence
+
+- [ ] Persistent operations database
+- [ ] Historical uptime reports
+- [ ] Response-time charts
+- [ ] Alert rules
+- [ ] Email notifications
+- [ ] Deployment tracking
+- [ ] Background job monitoring
+- [ ] Stripe billing events
+- [ ] MongoDB monitoring
+- [ ] SSL and domain monitoring
+
+### Phase 3 — Multi-Application Operations
+
+- [ ] Fan7 integration
+- [ ] Syndicator integration
+- [ ] Snowman Utility integration
+- [ ] Unified fleet health
+- [ ] Per-application detail views
+- [ ] Asset Registry
+- [ ] Infrastructure monitoring
+- [ ] Environment separation
+
+### Phase 4 — AI Operations
+
+- [ ] Incident summaries
+- [ ] Root-cause suggestions
+- [ ] Anomaly detection
+- [ ] Performance trend analysis
+- [ ] Failure prediction
+- [ ] Automated postmortems
+- [ ] Operational recommendations
+
+---
+
+## Product Direction
 
 Observation Lounge is designed to become more than a dashboard.
 
 It is evolving into a reusable operational intelligence platform capable of monitoring:
 
-Applications
-APIs
-Databases
-Payment systems
-Deployments
-Background jobs
-Domains
-SSL certificates
-Cloud infrastructure
-External integrations
+- Applications
+- APIs
+- Databases
+- Payment systems
+- Deployments
+- Background jobs
+- Domains
+- SSL certificates
+- Cloud infrastructure
+- External integrations
 
 The dashboard is one consumer of the Observation Engine.
 
-Future consumers could include:
+Future consumers may include:
 
-Command-line tools
-Mobile dashboards
-Slack alerts
-Email reports
-Public status pages
-AI operations assistants
-External APIs
-Status
+- Command-line tools
+- Mobile dashboards
+- Slack alerts
+- Email reports
+- Public status pages
+- AI operations assistants
+- External APIs
+
+---
+
+## Current Status
 
 Observation Lounge currently supports:
 
-Prospector health monitoring
-Automatic outage detection
-Automatic incident creation
-Automatic recovery detection
-Automatic incident resolution
-Live event history
-Session performance metrics
-Application registry
+- Prospector health monitoring
+- Automatic outage detection
+- Automatic incident creation
+- Automatic recovery detection
+- Automatic incident resolution
+- Live event history
+- Session performance metrics
+- Application Registry
 
-The first full outage and recovery cycle has been successfully tested.
+The first complete outage and recovery cycle has been successfully tested.
 
-License
+---
+
+## License
 
 MIT
-
-
-The screenshot path is correct for GitHub:
-
-```markdown
-![Observation Lounge Dashboard](./public/screenshot.png)
