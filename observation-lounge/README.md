@@ -8,7 +8,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 
-![Observation Lounge Dashboard](./public/observation-lounge.png)
+
 
 ---
 ## Future Badges
@@ -20,6 +20,8 @@
 ![Application Registry](https://img.shields.io/badge/Application-Registry-F59E0B)
 
 > **Operational Intelligence Platform for monitoring production applications, system health, performance, incidents, and live operational events.**
+
+![Observation Lounge Icon](./public/observation-lounge.png)
 
 ![Observation Lounge Dashboard](./public/screenshot.png)
 
