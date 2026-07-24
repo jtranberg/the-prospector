@@ -67,10 +67,18 @@ app.use("/api/billing/webhook", billingWebhookRoutes);
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    ok: true,
+  const databaseConnected = mongoose.connection.readyState === 1;
+
+  const health = {
+    ok: databaseConnected,
     service: "The Prospector API",
-  });
+    environment: process.env.NODE_ENV || "development",
+    database: databaseConnected ? "Connected" : "Disconnected",
+    uptimeSeconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  };
+
+  res.status(databaseConnected ? 200 : 503).json(health);
 });
 
 // API Routes
