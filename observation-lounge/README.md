@@ -58,6 +58,8 @@ The platform currently monitors **The Prospector API** and is structured to supp
 
 ## Current Capabilities
 
+---
+
 ### Live Application Monitoring
 
 Observation Lounge performs recurring health checks and displays:
@@ -73,6 +75,7 @@ Observation Lounge performs recurring health checks and displays:
 - Last checked time
 
 ---
+### Diagram
 
                  Applications
                       │
@@ -97,9 +100,13 @@ Observation Lounge performs recurring health checks and displays:
 
 Observation Lounge watches application health transitions and responds automatically.
 
+---
+
 ### Incident opening
 
 An incident is opened when a monitored application changes from:
+
+---
 
 ```text
 Healthy → Offline
@@ -115,6 +122,8 @@ Healthy → Degraded
 
 An open incident is resolved automatically when the application recovers:
 
+---
+
 ```text
 Offline → Healthy
 ```
@@ -129,12 +138,16 @@ Degraded → Healthy
 
 Every event published through the Observation Engine is recorded in the live event stream.
 
+---
+
 ### Current events
 
 - Observation Engine started
 - Prospector health check
 - Prospector incident opened
 - Prospector incident resolved
+
+---
 
 ### Planned events
 
@@ -167,6 +180,8 @@ The Metrics Processor currently tracks:
 
 Observation Lounge uses a modular event-driven architecture.
 
+---
+
 ```text
 Application Health Service
           │
@@ -195,6 +210,8 @@ Operational logic is handled by the Observation Engine and its processors.
 
 The Observation Engine coordinates the platform.
 
+---
+
 ### Responsibilities
 
 - Starting and stopping the engine
@@ -211,6 +228,8 @@ The Observation Engine coordinates the platform.
 The Event Bus is the central communication layer.
 
 Applications and services publish events without needing to know which processors will receive them.
+
+---
 
 ```text
 Publisher
@@ -246,6 +265,8 @@ Each registered application can define:
 - Domain
 - Performance thresholds
 - Additional metadata
+
+---
 
 ### Current registered applications
 
@@ -416,6 +437,8 @@ All operational events are normalized before entering the engine.
 
 ## Event Types
 
+---
+
 ### Categories
 
 - `health.*`
@@ -426,6 +449,8 @@ All operational events are normalized before entering the engine.
 - `deployment.*`
 - `security.*`
 - `system.*`
+
+---
 
 ### Examples
 
@@ -441,10 +466,11 @@ deployment.failed
 security.login_failed
 system.error
 ```
-
 ---
 
 ## Roadmap
+
+---
 
 ### Phase 1 — Observation Core
 
@@ -457,6 +483,8 @@ system.error
 - [x] Performance metrics
 - [x] Incident detection
 - [x] Automatic incident resolution
+
+---
 
 ### Phase 2 — Operational Intelligence
 
@@ -471,6 +499,8 @@ system.error
 - [ ] MongoDB monitoring
 - [ ] SSL and domain monitoring
 
+---
+
 ### Phase 3 — Multi-Application Operations
 
 - [ ] Fan7 integration
@@ -481,6 +511,8 @@ system.error
 - [ ] Asset Registry
 - [ ] Infrastructure monitoring
 - [ ] Environment separation
+
+---
 
 ### Phase 4 — AI Operations
 
@@ -545,3 +577,5 @@ The first complete outage and recovery cycle has been successfully tested.
 ## License
 
 MIT
+
+---
