@@ -29,7 +29,7 @@ app.use(
 
 app.use(express.json());
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health-offline-test", (req, res) => {
   res.json({
     ok: true,
     service: "The Prospector API",
