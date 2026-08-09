@@ -151,7 +151,7 @@ export default function WorkspaceSettingsPage() {
         </form>
 
         <div style={{ marginTop: "2rem" }}>
-          <Link className="button-link" to="/">
+          <Link className="button-link" to="/dashboard">
             Back to Dashboard
           </Link>
         </div>
