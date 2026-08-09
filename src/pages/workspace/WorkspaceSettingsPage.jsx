@@ -3,18 +3,17 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
-
 export default function WorkspaceSettingsPage() {
-  const { user } = useAuth();
+  const { user, updateWorkspace } = useAuth();
 
   const [form, setForm] = useState({
     workspaceName:
       user?.workspaceName?.trim() ||
       (user?.name ? `${user.name}'s Prospector` : "My Prospector"),
     workspaceType: user?.workspaceType || "SCOUT",
-    tagline: "Global Hockey Intelligence Platform",
+    tagline:
+      user?.workspace?.branding?.tagline ||
+      "Global Hockey Intelligence Platform",
   });
 
   const [success, setSuccess] = useState("");
@@ -44,31 +43,13 @@ export default function WorkspaceSettingsPage() {
     try {
       setLoading(true);
 
-      const token = localStorage.getItem("prospector-auth-token");
-      if (!token) {
-  throw new Error("You must be logged in to save workspace settings.");
-}
-
-      const response = await fetch(`${API_BASE_URL}/api/auth/workspace`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      await updateWorkspace({
+        name: form.workspaceName,
+        workspaceType: form.workspaceType,
+        branding: {
+          tagline: form.tagline,
         },
-        body: JSON.stringify({
-          name: form.workspaceName,
-          workspaceType: form.workspaceType,
-          branding: {
-            tagline: form.tagline,
-          },
-        }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Workspace settings failed to save.");
-      }
 
       setSuccess("Workspace settings saved.");
     } catch (err) {
@@ -79,8 +60,8 @@ export default function WorkspaceSettingsPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card auth-card">
+    <main>
+      <section>
         <p className="eyebrow">Workspace Settings</p>
 
         <h1>My Prospector</h1>

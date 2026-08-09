@@ -141,25 +141,24 @@ export function AuthProvider({ children }) {
   );
 
   const updateWorkspace = useCallback(
-    async (workspaceName) => {
-      const activeToken = token || localStorage.getItem(TOKEN_KEY);
+  async (workspaceUpdates) => {
+    const activeToken = token || localStorage.getItem(TOKEN_KEY);
 
-      if (!activeToken) {
-        throw new Error("You must be logged in to update your workspace");
-      }
+    if (!activeToken) {
+      throw new Error("You must be logged in to update your workspace");
+    }
 
-      await updateWorkspaceRequest(activeToken, {
-        name: workspaceName,
-      });
+    await updateWorkspaceRequest(activeToken, workspaceUpdates);
 
-      const currentUser = await getCurrentUser(activeToken);
+    const currentUser = await getCurrentUser(activeToken);
 
-      setUser(currentUser);
+    setUser(currentUser);
+    setAuthError("");
 
-      return currentUser;
-    },
-    [token],
-  );
+    return currentUser;
+  },
+  [token],
+);
 
   const forgotPassword = useCallback(async (email) => {
     return forgotPasswordRequest(email);
