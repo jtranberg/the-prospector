@@ -28,7 +28,7 @@ export default function SubscriptionRoute({ children }) {
   const hasAccess =
     user.platformRole === "ADMIN" ||
     user.lifetimeAccess ||
-    user.subscriptionStatus === "active";
+    ["active", "trialing"].includes(user.subscriptionStatus);
 
   if (!hasAccess) {
     return (

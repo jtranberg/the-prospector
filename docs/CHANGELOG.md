@@ -1,160 +1,153 @@
-# TheProspector
+# Version 1.1 UAT Candidate
 
-**Version:** 1.0 Professional Edition
+**Release Date:** August 2026
+**Status:** Pre-Release / User Acceptance Testing
 
-**Maintained by:** App Intelligence
+## Added
 
-**Document:** CHANGELOG
+### Accounts & Workspaces
 
-**Last Updated:** June 26, 2026
+- Multi-role account registration
+- Role-specific workspace creation
+- Custom workspace names and branding
+- Workspace settings management
+- Persistent authentication sessions
+- Account and workspace identity throughout the application
 
----
+### Memberships & Billing
 
-# Changelog
+- Stripe subscription integration
+- 14-day free trial support
+- Dedicated Scout membership
+- Dedicated Player membership
+- Dedicated Family membership
+- Dedicated Media membership
+- Dedicated Fan membership
+- Role-specific Stripe checkout routing
+- Subscription status synchronization through Stripe webhooks
+- Billing dashboard
+- Subscription cancellation at period end
+- Subscription resume support
+- Continued platform access during remaining trial/subscription period
+- Billing state persistence across sessions
 
-All notable changes to TheProspector are documented in this file.
+### Role-Specific Experiences
 
-The project follows a continuous improvement model, with each release focused on delivering measurable value while maintaining stability, security, and maintainability.
+#### Scout / Prospector
+- Private scouting workspace
+- Prospect search and intelligence tools
+- Player enrichment workflow
+- Scouting notes
+- Podcast intelligence and summaries
+
+#### Player
+- Dedicated Player / Career experience
+- Player profile and career workflows
+- Player claim workflow
+- Profile approval workflow
+- Career-focused workspace
+
+#### Family
+- Dedicated Family Hub
+- Player discovery
+- Family-oriented career preservation experience
+
+#### Media
+- Dedicated Media Dashboard
+- Media Desk workspace
+- Media certification workflow
+- Certification request submission
+- Certification email workflow
+- Player search
+- Global hockey coverage visualization
+- Career media contribution workflow
+- Player enrichment contribution controls
+- Certification-gated trusted contributor privileges
+
+#### Fan
+- Dedicated Fan Hub
+- Player discovery experience
+- Role-specific Fan access
+
+### Administration
+
+- Administrative user management
+- Founder account creation
+- Founder lifetime access
+- Founder temporary-password workflow
+- Founder-owned Scout workspace provisioning
+- Founder accounts excluded from Stripe billing
+
+### Quality Assurance
+
+- Automated API test suite
+- Billing integration tests
+- Subscription cancellation tests
+- Subscription resume tests
+- Founder account tests
+- Authentication tests
+- Health endpoint tests
+- Database availability health reporting
+- 57 automated tests passing
+- Structured User Acceptance Testing workbook
+- Multi-role sandbox subscription testing
+
+## Improved
+
+- Registration now routes users to the correct role-specific membership
+- Subscription access recognizes active and trialing accounts
+- Workspace changes update the active application session
+- Workspace branding responsiveness in desktop navigation
+- Billing state synchronization
+- Stripe webhook handling
+- Authentication session restoration
+- Role-specific dashboard routing
+- Subscription success flow
+- Navigation between account settings and dashboards
+
+## Security & Access Control
+
+- Subscription-aware route protection
+- Role-specific application experiences
+- Media certification separated from paid Media membership
+- Founder lifetime-access bypass
+- Authenticated billing operations
+- Stripe webhook signature verification
+- Certification-gated Media contribution privileges
+
+## Testing
+
+The 1.1 UAT Candidate completed local integration testing across:
+
+- Scout
+- Player
+- Family
+- Media
+- Fan
+
+Validated workflows include:
+
+- Registration
+- Role selection
+- Stripe sandbox checkout
+- 14-day trial activation
+- Correct role assignment
+- Correct dashboard routing
+- Stripe webhook synchronization
+- MongoDB subscription persistence
+- Cancellation at period end
+- Trial/subscription resumption
+- Continued access during the remaining trial period
+- Logout/login persistence
+- Media certification requests
+- Workspace branding changes
+
+Automated test status:
+
+**57 tests passed across 7 test files.**
 
 ---
 
 # Version 1.0 Professional Edition
 
 **Release Date:** June 2026
-
-## Added
-
-### Platform Foundation
-
-* React + Vite frontend
-* Node.js / Express backend
-* MongoDB database integration
-* REST API architecture
-* Responsive application layout
-
-### Prospect Intelligence
-
-* Global prospect database
-* Fast player search
-* Advanced filtering
-* Player intelligence cards
-* External research links
-* AI-assisted player enrichment
-
-### Analytics
-
-* Dashboard metrics
-* Prospect scoring
-* Country statistics
-* Position analytics
-* Recruiting insights
-
-### Visualization
-
-* Interactive player cards
-* World map visualization
-* Modern dashboard interface
-* KPI metrics
-* Responsive design
-
-### Trust Center
-
-* About
-* Privacy Policy
-* Security
-* Responsible AI
-* Data Sources
-* Standards & Compliance
-* Accessibility
-* Terms of Service
-* Release Notes
-* System Architecture
-
-### Documentation
-
-* README
-* Architecture documentation
-* Product roadmap
-* Changelog
-* Governance documentation
-
----
-
-## Improved
-
-* Search performance
-* Modular React component structure
-* Shared layouts
-* Navigation consistency
-* User interface responsiveness
-* Documentation quality
-* Platform governance
-
----
-
-## Security
-
-* Trust Center introduced
-* Security documentation added
-* Responsible AI principles documented
-* Privacy documentation established
-* Standards and compliance guidance published
-
----
-
-## Technical Improvements
-
-* Layered application architecture
-* Shared legal page layout
-* Reusable Trust components
-* Modular routing
-* Improved project organization
-
----
-
-# Upcoming
-
-The following capabilities are currently planned for future releases.
-
-## Version 1.1
-
-* Digital Player Card Export
-* Saved Searches
-* Watch Lists
-* Enhanced Analytics
-* Shareable Scouting Reports
-
-## Version 1.2
-
-* Organization Accounts
-* Team Collaboration
-* Role-Based Permissions
-* Shared Scouting Notes
-
-## Version 2.0
-
-* AI Scouting Reports
-* Draft Board Management
-* Recruiting Pipelines
-* Team Dashboards
-* Mobile Experience
-
----
-
-# Versioning Policy
-
-Major versions introduce significant platform capabilities or architectural enhancements.
-
-Minor versions introduce new functionality while maintaining compatibility.
-
-Patch releases focus on stability, bug fixes, documentation, and performance improvements.
-
----
-
-# Continuous Development
-
-TheProspector is actively maintained.
-
-Platform improvements are delivered incrementally through ongoing development, documentation updates, user feedback, and engineering refinement.
-
-The complete product vision is maintained in **ROADMAP.md**.

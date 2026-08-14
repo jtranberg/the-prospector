@@ -5,6 +5,17 @@ import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+/**
+ * ------------------------------------------------------------
+ * Stripe subscription plan configuration
+ * ------------------------------------------------------------
+ *
+ * These are currently the Stripe TEST price IDs used while the
+ * Prospector is still running through sandbox validation.
+ *
+ * When Stripe is moved to live mode, these environment variables
+ * will need to be replaced with the corresponding live Price IDs.
+ */
 function getSubscriptionPlans() {
   return {
     scout: {
@@ -30,6 +41,12 @@ function getSubscriptionPlans() {
   };
 }
 
+/**
+ * Subscription hierarchy.
+ *
+ * Used by the upgrade route to make sure this endpoint only
+ * supports upward plan movement.
+ */
 const PLAN_LEVELS = {
   player: 1,
   family: 2,
@@ -38,6 +55,12 @@ const PLAN_LEVELS = {
   scout: 4,
 };
 
+/**
+ * Create the Stripe client only when needed.
+ *
+ * This lets the application boot normally while still producing
+ * a clear error if the Stripe secret key has not been configured.
+ */
 function getStripe() {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 
@@ -48,6 +71,27 @@ function getStripe() {
   return new Stripe(stripeSecretKey);
 }
 
+/**
+ * ------------------------------------------------------------
+ * CREATE CHECKOUT SESSION
+ * ------------------------------------------------------------
+ *
+ * Creates a Stripe subscription checkout for the requested plan.
+ *
+ * IMPORTANT:
+ * Every new subscription currently begins with a 14-day trial.
+ *
+ * Stripe will create the subscription with:
+ *
+ *   subscription.status = "trialing"
+ *
+ * During the trial, the user should still receive normal product
+ * access. When the trial ends successfully, Stripe will transition
+ * the subscription to "active".
+ *
+ * The Stripe webhook is responsible for keeping MongoDB synchronized
+ * with the real Stripe subscription status.
+ */
 router.post("/create-checkout-session", requireAuth, async (req, res) => {
   try {
     const user = req.user;
@@ -95,6 +139,12 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
 
       customer_email: user.email,
 
+      /**
+       * Checkout Session metadata.
+       *
+       * This lets the checkout-completed webhook reconnect the
+       * Stripe session to the correct Prospector user and plan.
+       */
       metadata: {
         userId: String(userId),
         plan: requestedPlan,
@@ -102,7 +152,24 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
         app: "united_sports_prospects",
       },
 
+      /**
+       * --------------------------------------------------------
+       * 14-DAY FREE TRIAL
+       * --------------------------------------------------------
+       *
+       * This creates a real Stripe subscription immediately, but
+       * Stripe places it in "trialing" status for 14 days.
+       *
+       * The customer will automatically move into normal billing
+       * when the trial expires unless the subscription is canceled.
+       *
+       * Metadata is also copied directly onto the Subscription so
+       * future subscription webhook events still know which plan
+       * and Prospector user they belong to.
+       */
       subscription_data: {
+        trial_period_days: 14,
+
         metadata: {
           userId: String(userId),
           plan: requestedPlan,
@@ -112,18 +179,33 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
       },
     });
 
-    res.json({
+    return res.json({
       url: session.url,
     });
   } catch (error) {
     console.error("Stripe checkout error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       error: error.message || "Unable to create checkout session",
     });
   }
 });
 
+/**
+ * ------------------------------------------------------------
+ * UPGRADE SUBSCRIPTION
+ * ------------------------------------------------------------
+ *
+ * Moves an existing paid subscription to a higher Prospector plan.
+ *
+ * NOTE:
+ * For the initial trial rollout, upgrades remain restricted to
+ * subscriptions whose Stripe status is already "active".
+ *
+ * Trial users will complete their initial 14-day trial on the plan
+ * they originally selected. We can add trial-plan switching later
+ * after the basic trial lifecycle has been validated.
+ */
 router.post("/upgrade-subscription", requireAuth, async (req, res) => {
   try {
     const stripe = getStripe();
@@ -168,7 +250,16 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
       });
     }
 
-    if (user.subscriptionStatus !== "active" || !user.stripeSubscriptionId) {
+    /**
+     * Keep upgrades active-only during the first trial release.
+     *
+     * This avoids introducing mid-trial price changes while we are
+     * validating the simpler signup -> trial -> active lifecycle.
+     */
+    if (
+      user.subscriptionStatus !== "active" ||
+      !user.stripeSubscriptionId
+    ) {
       return res.status(400).json({
         error: "An active Stripe subscription is required to upgrade.",
       });
@@ -242,7 +333,9 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
 
     user.plan = requestedPlan;
     user.subscriptionStatus = updatedSubscription.status;
-    user.cancelAtPeriodEnd = Boolean(updatedSubscription.cancel_at_period_end);
+    user.cancelAtPeriodEnd = Boolean(
+      updatedSubscription.cancel_at_period_end,
+    );
     user.subscriptionUpdatedAt = new Date();
 
     if (updatedSubscription.current_period_end) {
@@ -283,7 +376,17 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
   }
 });
 
-
+/**
+ * ------------------------------------------------------------
+ * CANCEL SUBSCRIPTION
+ * ------------------------------------------------------------
+ *
+ * Schedules the subscription to end at the end of its current
+ * billing/trial period instead of canceling immediately.
+ *
+ * Trial users use this same route. That lets someone cancel during
+ * the free trial before their first normal payment is due.
+ */
 router.post("/cancel-subscription", requireAuth, async (req, res) => {
   try {
     const stripe = getStripe();
@@ -306,7 +409,8 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
 
     if (user.lifetimeAccess || user.plan === "founder") {
       return res.status(400).json({
-        error: "Founder accounts do not have a Stripe subscription to cancel.",
+        error:
+          "Founder accounts do not have a Stripe subscription to cancel.",
       });
     }
 
@@ -322,6 +426,13 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
       });
     }
 
+    /**
+     * Stripe keeps the subscription alive until the end of the
+     * current period.
+     *
+     * During a trial, that normally means access continues until the
+     * trial ends, then the subscription terminates instead of billing.
+     */
     const subscription = await stripe.subscriptions.update(
       user.stripeSubscriptionId,
       {
@@ -341,7 +452,7 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
 
     await user.save();
 
-    res.json({
+    return res.json({
       ok: true,
       message: "You may choose to resume your subscription.",
       billing: {
@@ -359,12 +470,27 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
       });
     }
 
-    res.status(500).json({
+    return res.status(500).json({
       error: error.message || "Could not cancel subscription.",
     });
   }
 });
 
+/**
+ * ------------------------------------------------------------
+ * CURRENT BILLING STATE
+ * ------------------------------------------------------------
+ *
+ * Returns the billing information used by the Prospector frontend.
+ *
+ * A subscription is cancellable when it is either:
+ *
+ *   active
+ *   trialing
+ *
+ * This is important because trial users must be able to cancel
+ * before their first paid billing cycle begins.
+ */
 router.get("/me", requireAuth, async (req, res) => {
   try {
     const userId = req.user.id || req.user.userId || req.user._id;
@@ -389,6 +515,8 @@ router.get("/me", requireAuth, async (req, res) => {
       ].join(" "),
     );
 
+    // Helpful during billing debugging if needed:
+    //
     // console.log("Billing user from DB:", {
     //   email: user?.email,
     //   plan: user?.plan,
@@ -397,10 +525,20 @@ router.get("/me", requireAuth, async (req, res) => {
     // });
 
     if (!user) {
-      return res.status(404).json({ error: "User not found." });
+      return res.status(404).json({
+        error: "User not found.",
+      });
     }
 
-    res.json({
+    /**
+     * Stripe considers a free-trial subscription "trialing".
+     *
+     * We intentionally allow both active and trialing users to
+     * schedule cancellation.
+     */
+    const cancellableStatuses = new Set(["active", "trialing"]);
+
+    return res.json({
       billing: {
         plan: user.plan,
         subscriptionStatus: user.subscriptionStatus,
@@ -413,7 +551,7 @@ router.get("/me", requireAuth, async (req, res) => {
 
         canCancel:
           Boolean(user.stripeSubscriptionId) &&
-          user.subscriptionStatus === "active" &&
+          cancellableStatuses.has(user.subscriptionStatus) &&
           !user.cancelAtPeriodEnd &&
           !user.lifetimeAccess &&
           user.plan !== "founder",
@@ -421,10 +559,24 @@ router.get("/me", requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error("Billing me error:", error);
-    res.status(500).json({ error: "Could not load billing information." });
+
+    return res.status(500).json({
+      error: "Could not load billing information.",
+    });
   }
 });
 
+/**
+ * ------------------------------------------------------------
+ * RESUME SUBSCRIPTION
+ * ------------------------------------------------------------
+ *
+ * Removes cancel_at_period_end from a subscription that was
+ * previously scheduled for cancellation.
+ *
+ * This also works for a trial subscription if the customer changes
+ * their mind before the trial/cancellation period ends.
+ */
 router.post("/resume-subscription", requireAuth, async (req, res) => {
   try {
     const stripe = getStripe();
@@ -466,21 +618,23 @@ router.post("/resume-subscription", requireAuth, async (req, res) => {
 
     user.subscriptionStatus = subscription.status;
     user.cancelAtPeriodEnd = false;
+
     user.subscriptionEndsAt = subscription.current_period_end
       ? new Date(subscription.current_period_end * 1000)
       : null;
+
     user.subscriptionUpdatedAt = new Date();
 
     await user.save();
 
-    res.json({
+    return res.json({
       ok: true,
       message: "Your subscription will continue.",
     });
   } catch (error) {
     console.error("Resume subscription error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       error: error.message || "Could not resume subscription.",
     });
   }

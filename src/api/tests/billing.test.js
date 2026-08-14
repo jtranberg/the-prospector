@@ -135,13 +135,14 @@ describe("Billing API", () => {
         app: "united_sports_prospects",
       },
       subscription_data: {
-        metadata: {
-          userId: registerResponse.body.user.id,
-          plan: "scout",
-          workspaceType: "SCOUT",
-          app: "united_sports_prospects",
-        },
-      },
+  trial_period_days: 14,
+  metadata: {
+    userId: registerResponse.body.user.id,
+    plan: "scout",
+    workspaceType: "SCOUT",
+    app: "united_sports_prospects",
+  },
+},
     });
   });
 

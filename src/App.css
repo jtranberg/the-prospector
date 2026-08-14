@@ -1567,11 +1567,13 @@ td small {
   }
 
   .account-button {
-    max-width: 160px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
+  width: auto;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
 
 .dashboard-card {
   margin-top: 15px;

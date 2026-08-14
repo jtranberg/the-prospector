@@ -5,6 +5,19 @@ import { useAuth } from "../../hooks/useAuth";
 
 function getWorkspaceLabels(workspaceType) {
   switch (workspaceType) {
+    case "":
+      return {
+        eyebrow: "Join United Sports Prospects",
+        intro:
+          "Choose the experience that best matches how you'll use The Prospector.",
+        workspaceLabel: "Workspace Name",
+        workspacePlaceholder: "My Workspace",
+        workspaceDescription:
+          "Choose your account type below and we'll tailor your workspace experience.",
+        submit: "Create Account",
+        loading: "Creating Account...",
+      };
+
     case "PLAYER":
       return {
         eyebrow: "Create Your Career",
@@ -87,7 +100,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState({
     name: "",
     workspaceName: "",
-    workspaceType: "SCOUT",
+    workspaceType: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -111,6 +124,11 @@ export default function RegisterPage() {
     event.preventDefault();
     setError("");
 
+    if (!form.workspaceType) {
+      setError("Please choose an account type.");
+      return;
+    }
+
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -124,25 +142,38 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-     await register({
-  name: form.name,
-  workspaceName: form.workspaceName,
-  workspaceType: form.workspaceType,
-  email: form.email,
-  password: form.password,
-});
+      await register({
+        name: form.name,
+        workspaceName: form.workspaceName,
+        workspaceType: form.workspaceType,
+        email: form.email,
+        password: form.password,
+      });
 
-if (form.workspaceType === "SCOUT") {
-  navigate("/subscribe/scout", { replace: true });
-  return;
-}
+      const subscriptionRoutes = {
+        SCOUT: "/subscribe/scout",
+        PLAYER: "/subscribe/player",
+        FAMILY: "/subscribe/family",
+        MEDIA: "/subscribe/media",
+        FAN: "/subscribe/fan",
+      };
 
-if (form.workspaceType === "SCOUT") {
-  navigate("/subscribe/scout", { replace: true });
-  return;
-}
+      const subscriptionRoute =
+        subscriptionRoutes[form.workspaceType];
 
-navigate("/", { replace: true });
+      if (subscriptionRoute) {
+        navigate(subscriptionRoute, {
+          replace: true,
+        });
+
+        return;
+      }
+
+      // TEAM does not currently have a dedicated
+      // Stripe subscription page.
+      navigate("/billing", {
+        replace: true,
+      });
     } catch (err) {
       setError(err.message || "Registration failed.");
     } finally {
@@ -159,12 +190,18 @@ navigate("/", { replace: true });
 
         <p className="muted">{labels.intro}</p>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <form
+          className="auth-form"
+          onSubmit={handleSubmit}
+        >
           <label>
-            Your Name<br></br>
+            Your Name
+            <br />
+
             <small className="muted">
-                 Your personal account name used for your profile.
+              Your personal account name used for your profile.
             </small>
+
             <input
               className="scout-input"
               type="text"
@@ -178,7 +215,11 @@ navigate("/", { replace: true });
 
           <label>
             {labels.workspaceLabel}
-            <small className="muted">{labels.workspaceDescription}</small>
+
+            <small className="muted">
+              {labels.workspaceDescription}
+            </small>
+
             <input
               className="scout-input"
               type="text"
@@ -196,28 +237,53 @@ navigate("/", { replace: true });
 
           <label>
             I am registering as
+
             <small className="muted">
               <br />
-              Select the experience that best matches how you&apos;ll use The
-              Prospector. You can change this later.
+              Select the experience that best matches how
+              you&apos;ll use The Prospector.
             </small>
+
             <select
               className="scout-input"
               name="workspaceType"
               value={form.workspaceType}
               onChange={updateField}
+              required
             >
-              <option value="SCOUT">Scout / Prospector</option>
-              <option value="PLAYER">Player / Career</option>
-              <option value="FAMILY">Family Hub</option>
-              <option value="MEDIA">Media Desk</option>
-              <option value="TEAM">Team HQ</option>
-              <option value="FAN">Fan Hub</option>
+              <option value="" disabled>
+                Choose your account type...
+              </option>
+
+              <option value="SCOUT">
+                Scout / Prospector
+              </option>
+
+              <option value="PLAYER">
+                Player / Career
+              </option>
+
+              <option value="FAMILY">
+                Family Hub
+              </option>
+
+              <option value="MEDIA">
+                Media Desk
+              </option>
+
+              <option value="TEAM">
+                Team HQ
+              </option>
+
+              <option value="FAN">
+                Fan Hub
+              </option>
             </select>
           </label>
 
           <label>
             Email
+
             <input
               className="scout-input"
               type="email"
@@ -231,6 +297,7 @@ navigate("/", { replace: true });
 
           <label>
             Password
+
             <input
               className="scout-input"
               type="password"
@@ -244,6 +311,7 @@ navigate("/", { replace: true });
 
           <label>
             Confirm Password
+
             <input
               className="scout-input"
               type="password"
@@ -255,15 +323,24 @@ navigate("/", { replace: true });
             />
           </label>
 
-          {error && <p className="error-text">{error}</p>}
+          {error && (
+            <p className="error-text">{error}</p>
+          )}
 
-          <button className="button-link" type="submit" disabled={loading}>
-            {loading ? labels.loading : labels.submit}
+          <button
+            className="button-link"
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? labels.loading
+              : labels.submit}
           </button>
         </form>
 
         <p className="muted">
-          Already have an account? <Link to="/login">Log in here</Link>
+          Already have an account?{" "}
+          <Link to="/login">Log in here</Link>
         </p>
       </section>
     </main>

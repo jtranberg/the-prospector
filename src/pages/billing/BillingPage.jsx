@@ -158,7 +158,9 @@ export default function BillingPage() {
     );
 
     const confirmed = window.confirm(
-      `Upgrade your membership to ${selectedPlan?.label || plan}? Stripe may charge a prorated amount for the remainder of the current billing period.`,
+      `Upgrade your membership to ${
+        selectedPlan?.label || plan
+      }? Stripe may charge a prorated amount for the remainder of the current billing period.`,
     );
 
     if (!confirmed) return;
@@ -244,8 +246,15 @@ export default function BillingPage() {
     };
   }, [token]);
 
-  const hasActiveSubscription =
-    billing?.subscriptionStatus === "active" &&
+  /**
+   * Trial users have the same product access as active subscribers.
+   *
+   * This prevents a trialing customer from seeing another
+   * "Choose Your Membership" prompt while they already have
+   * a valid Stripe subscription.
+   */
+  const hasSubscriptionAccess =
+    ["active", "trialing"].includes(billing?.subscriptionStatus) &&
     Boolean(billing?.stripeSubscriptionId);
 
   const currentPlanLabel =
@@ -266,7 +275,9 @@ export default function BillingPage() {
         <h1>Subscription</h1>
 
         {loading && <p className="muted">Loading billing information...</p>}
+
         {error && <p className="error-text">{error}</p>}
+
         {message && <p className="success-text">{message}</p>}
 
         {!loading && billing && (
@@ -294,14 +305,28 @@ export default function BillingPage() {
                 </p>
               )}
 
-              {hasActiveSubscription && (
+              {billing.subscriptionStatus === "trialing" && (
+                <p className="success-text">
+                  Your {currentPlanLabel} membership is in its free trial.
+                </p>
+              )}
+
+              {billing.subscriptionStatus === "active" && (
                 <p className="success-text">
                   Your {currentPlanLabel} membership is active.
                 </p>
               )}
             </div>
 
-            {hasActiveSubscription &&
+            {/**
+             * Upgrades remain active-only for the first
+             * trial rollout.
+             *
+             * Trial users keep the plan they originally
+             * selected until the trial lifecycle has been
+             * fully validated.
+             */}
+            {billing.subscriptionStatus === "active" &&
               !billing.lifetimeAccess &&
               !billing.cancelAtPeriodEnd &&
               upgradeOptions.length > 0 && (
@@ -331,7 +356,12 @@ export default function BillingPage() {
                 </div>
               )}
 
-            {!billing.lifetimeAccess && !hasActiveSubscription && (
+            {/**
+             * Only show membership choices when the user
+             * does not already have either an active or
+             * trialing Stripe subscription.
+             */}
+            {!billing.lifetimeAccess && !hasSubscriptionAccess && (
               <div className="claim-card">
                 <p className="eyebrow">Choose Your Membership</p>
 
@@ -359,7 +389,9 @@ export default function BillingPage() {
                 >
                   {canceling
                     ? "Scheduling Cancellation..."
-                    : "Cancel Subscription"}
+                    : billing.subscriptionStatus === "trialing"
+                      ? "Cancel Free Trial"
+                      : "Cancel Subscription"}
                 </button>
               )}
 
@@ -384,10 +416,13 @@ export default function BillingPage() {
                   >
                     {resuming
                       ? "Restoring Subscription..."
-                      : "Resume Subscription"}
+                      : billing.subscriptionStatus === "trialing"
+                        ? "Resume Free Trial"
+                        : "Resume Subscription"}
                   </button>
                 </>
               )}
+
               <Link className="button-link secondary" to="/dashboard">
                 Back to Dashboard
               </Link>

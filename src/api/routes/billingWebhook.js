@@ -82,19 +82,32 @@ router.post(
             break;
           }
 
+          const stripe = getStripe();
+
+          const subscription = await stripe.subscriptions.retrieve(
+            session.subscription,
+          );
+
           user.plan = requestedPlan;
-          user.subscriptionStatus = "active";
+          user.subscriptionStatus = subscription.status;
           user.stripeCustomerId = session.customer;
           user.stripeSubscriptionId = session.subscription;
-          user.cancelAtPeriodEnd = false;
-          user.subscriptionEndsAt = null;
+          user.cancelAtPeriodEnd = Boolean(subscription.cancel_at_period_end);
+
+          user.subscriptionEndsAt = subscription.current_period_end
+            ? new Date(subscription.current_period_end * 1000)
+            : null;
+
           user.subscriptionUpdatedAt = new Date();
 
           await user.save();
 
-          console.log(
-            `${requestedPlan} subscription activated for ${user.email}`,
-          );
+          console.log("Stripe subscription connected:", {
+            email: user.email,
+            plan: requestedPlan,
+            status: subscription.status,
+            subscriptionId: subscription.id,
+          });
 
           break;
         }
@@ -111,9 +124,7 @@ router.post(
             subscriptionUpdatedAt: new Date(),
           };
 
-          const subscriptionPlan = String(
-            subscription.metadata?.plan || "",
-          )
+          const subscriptionPlan = String(subscription.metadata?.plan || "")
             .trim()
             .toLowerCase();
 

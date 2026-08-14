@@ -45,17 +45,25 @@ export default function BillingSuccessPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card auth-card">
-        <p className="eyebrow">Subscription Confirmed</p>
+        <p className="eyebrow">Trial Confirmed</p>
 
-        <h1>Membership Activated</h1>
+        <h1>14-Day Free Trial Started</h1>
 
         <p className="muted">
-          Your sandbox subscription checkout was completed successfully.
+          Your Prospector membership is ready.
         </p>
 
-        {sessionId && <p className="muted">Stripe session confirmed.</p>}
+        <p className="muted">
+          You have full access during your 14-day free trial.
+        </p>
 
-        {refreshing && <p className="muted">Updating your account access...</p>}
+        {sessionId && (
+          <p className="muted">Stripe checkout confirmed.</p>
+        )}
+
+        {refreshing && (
+          <p className="muted">Updating your account access...</p>
+        )}
 
         {error && <p className="error-text">{error}</p>}
 
@@ -64,6 +72,7 @@ export default function BillingSuccessPage() {
             Go to Dashboard
           </Link>
         )}
+
         {!refreshing && error && (
           <Link className="button-link" to="/billing">
             Return to Billing
