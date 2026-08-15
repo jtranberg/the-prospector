@@ -201,7 +201,7 @@ export default function MediaDashboardPage() {
       setRequestingCertification(true);
       setCertificationMessage("");
 
-      const response = await fetch(
+      const requestPromise = fetch(
         `${API_URL}/api/media-certifications/request`,
         {
           method: "POST",
@@ -211,6 +211,12 @@ export default function MediaDashboardPage() {
           },
         },
       );
+
+      // Launch the prepared email during the original button click so the
+      // browser does not block it after the asynchronous request completes.
+      openCertificationEmail();
+
+      const response = await requestPromise;
 
       const data = await response.json().catch(() => ({}));
 
@@ -229,7 +235,6 @@ export default function MediaDashboardPage() {
         await refreshUser();
       }
 
-      openCertificationEmail();
     } catch (error) {
       setCertificationMessage(
         error instanceof TypeError

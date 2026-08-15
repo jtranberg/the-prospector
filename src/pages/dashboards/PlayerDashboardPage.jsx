@@ -204,13 +204,46 @@ export default function PlayerDashboardPage() {
     }
   }
 
+  function openPlayerVerificationEmail({
+    claimType,
+    playerName,
+    contactEmail,
+    eliteId = "",
+  }) {
+    const isNewProfile = claimType === "new_player_profile";
+    const emailSubject = isNewProfile
+      ? `New Player Profile Approval Request - ${playerName}`
+      : `Player Claim Verification Request - ${playerName}`;
+    const emailBody = [
+      "Hello United Sports Prospects,",
+      "",
+      isNewProfile
+        ? "I am requesting approval for a new player profile."
+        : "I am requesting verification of an existing player profile claim.",
+      "",
+      `Player: ${playerName}`,
+      `Account name: ${user?.name || "Player Member"}`,
+      `Account email: ${contactEmail || user?.email || "Not provided"}`,
+      `Workspace: ${workspaceName}`,
+      `Elite ID: ${eliteId || "Not provided"}`,
+      "Request status: Pending Admin approval",
+      "",
+      "This request has also been recorded in the Prospector Admin dashboard.",
+    ].join("\n");
+
+    window.location.href =
+      "mailto:united.sports.prospects@gmail.com" +
+      `?subject=${encodeURIComponent(emailSubject)}` +
+      `&body=${encodeURIComponent(emailBody)}`;
+  }
+
   async function requestPlayerClaim() {
     if (!myPlayer || !token) return;
 
     try {
       setSearchError("");
 
-      const response = await fetch(
+      const requestPromise = fetch(
         `${API_URL}/api/player-claims/request`,
         {
           method: "POST",
@@ -227,6 +260,15 @@ export default function PlayerDashboardPage() {
           }),
         },
       );
+
+      openPlayerVerificationEmail({
+        claimType: "existing_prospect",
+        playerName: myPlayer.name || "Unknown Player",
+        contactEmail: user?.email || "",
+        eliteId: myPlayer.eliteId || myPlayer.id || "",
+      });
+
+      const response = await requestPromise;
 
       const data = await response.json();
 
@@ -267,7 +309,9 @@ export default function PlayerDashboardPage() {
       setProfileRequestStatus("");
       setCreatingProfile(true);
 
-      const response = await fetch(
+      const eliteId = formData.get("eliteId")?.trim() || "";
+
+      const requestPromise = fetch(
         `${API_URL}/api/player-claims/request`,
         {
           method: "POST",
@@ -279,7 +323,7 @@ export default function PlayerDashboardPage() {
             claimType: "new_player_profile",
             playerName,
             contactEmail,
-            eliteId: formData.get("eliteId")?.trim() || "",
+            eliteId,
             jerseyNumber: formData.get("jerseyNumber") || "",
             dateOfBirth: formData.get("dateOfBirth") || "",
             nationality: formData.get("nationality")?.trim() || "",
@@ -300,6 +344,15 @@ export default function PlayerDashboardPage() {
           }),
         },
       );
+
+      openPlayerVerificationEmail({
+        claimType: "new_player_profile",
+        playerName,
+        contactEmail,
+        eliteId,
+      });
+
+      const response = await requestPromise;
 
       const data = await response.json();
 
