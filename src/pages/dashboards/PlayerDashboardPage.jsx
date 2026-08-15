@@ -8,6 +8,11 @@ import { loadNationalityStats } from "../../lib/liveProspects";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
 const MY_PLAYER_KEY = "player-dashboard-my-player";
 const RECENT_PLAYER_SEARCHES_KEY = "player-dashboard-recent-searches";
 
@@ -40,8 +45,10 @@ export default function PlayerDashboardPage() {
   });
 
   const [searchError, setSearchError] = useState("");
+  const [profileRequestStatus, setProfileRequestStatus] = useState("");
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [creatingProfile, setCreatingProfile] = useState(false);
 
   // Controls whether the long player profile creation form is visible.
   // Keeps the dashboard clean until the player chooses to create a profile.
@@ -100,7 +107,7 @@ export default function PlayerDashboardPage() {
 
   async function searchPlayer(query) {
     const response = await fetch(
-      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+      `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
     );
@@ -108,6 +115,12 @@ export default function PlayerDashboardPage() {
     const data = await response.json();
 
     if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error(
+          "No approved player profile was found. If you recently submitted a new profile, it will become searchable after administrator approval.",
+        );
+      }
+
       throw new Error(data.error || "Player not found");
     }
 
@@ -115,7 +128,9 @@ export default function PlayerDashboardPage() {
       data.prospects?.[0] || data.players?.[0] || data.results?.[0];
 
     if (!player) {
-      throw new Error("No player found.");
+      throw new Error(
+        "No approved player profile was found. If you recently submitted a new profile, it will become searchable after administrator approval.",
+      );
     }
 
     return player;
@@ -127,13 +142,18 @@ export default function PlayerDashboardPage() {
     try {
       setSearching(true);
       setSearchError("");
+      setProfileRequestStatus("");
 
       const player = await searchPlayer(query);
 
       setPlayerQuery(player.name || player.eliteId || query);
       saveMyPlayer(player);
     } catch (err) {
-      setSearchError(err.message || "Could not find player.");
+      setSearchError(
+        err instanceof TypeError
+          ? "We could not reach the player service. Please try again."
+          : err.message || "Could not find player.",
+      );
     } finally {
       setSearching(false);
     }
@@ -159,7 +179,7 @@ export default function PlayerDashboardPage() {
       setSearchError("");
 
       const response = await fetch(
-        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        `${API_URL}/api/prospects/enrich/${playerId}`,
         {
           method: "POST",
           headers: {
@@ -191,7 +211,7 @@ export default function PlayerDashboardPage() {
       setSearchError("");
 
       const response = await fetch(
-        "http://localhost:5050/api/player-claims/request",
+        `${API_URL}/api/player-claims/request`,
         {
           method: "POST",
           headers: {
@@ -214,40 +234,8 @@ export default function PlayerDashboardPage() {
         throw new Error(data.error || "Could not request verification.");
       }
 
-      const adminEmail =
-        data.verificationEmail || "united.sports.prospects@gmail.com";
-
-      const subject = encodeURIComponent(
-        `Player Profile Verification Request - ${myPlayer.name}`,
-      );
-
-      const body = encodeURIComponent(`
-Hello United Sports Prospects,
-
-I would like to request verification of my player profile.
-
-Player Name: ${myPlayer.name || ""}
-Elite ID: ${myPlayer.eliteId || myPlayer.id || ""}
-Nationality: ${myPlayer.nationality || ""}
-Position: ${myPlayer.position || ""}
-Team: ${myPlayer.team || ""}
-League: ${myPlayer.league || ""}
-
-I confirm that I am the athlete represented by this profile.
-
-Thank you,
-
-${user?.name || ""}
-${user?.email || ""}
-`);
-
-      window.location.href = `mailto:${adminEmail}?subject=${subject}&body=${body}`;
-      event.currentTarget.reset();
-
-      setShowCreateProfile(false);
-
-      alert(
-        "Your player profile request has been submitted. Our team will verify your information before activating your profile.",
+      setProfileRequestStatus(
+        "Your verification request has been submitted. Weâ€™ll notify you after administrator approval.",
       );
     } catch (err) {
       setSearchError(err.message || "Could not request verification.");
@@ -262,7 +250,8 @@ ${user?.email || ""}
       return;
     }
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
     const playerName = formData.get("name")?.trim();
     const contactEmail =
@@ -275,9 +264,11 @@ ${user?.email || ""}
 
     try {
       setSearchError("");
+      setProfileRequestStatus("");
+      setCreatingProfile(true);
 
       const response = await fetch(
-        "http://localhost:5050/api/player-claims/request",
+        `${API_URL}/api/player-claims/request`,
         {
           method: "POST",
           headers: {
@@ -289,6 +280,23 @@ ${user?.email || ""}
             playerName,
             contactEmail,
             eliteId: formData.get("eliteId")?.trim() || "",
+            jerseyNumber: formData.get("jerseyNumber") || "",
+            dateOfBirth: formData.get("dateOfBirth") || "",
+            nationality: formData.get("nationality")?.trim() || "",
+            placeOfBirth: formData.get("placeOfBirth")?.trim() || "",
+            position: formData.get("position") || "",
+            shoots: formData.get("shoots") || "",
+            catches: formData.get("catches") || "",
+            height: formData.get("height")?.trim() || "",
+            weight: formData.get("weight") || "",
+            team: formData.get("team")?.trim() || "",
+            league: formData.get("league")?.trim() || "",
+            school: formData.get("school")?.trim() || "",
+            graduationYear: formData.get("graduationYear") || "",
+            imageUrl: formData.get("imageUrl")?.trim() || "",
+            videoUrl: formData.get("videoUrl")?.trim() || "",
+            coachName: formData.get("coachName")?.trim() || "",
+            bio: formData.get("bio")?.trim() || "",
           }),
         },
       );
@@ -299,48 +307,19 @@ ${user?.email || ""}
         throw new Error(data.error || "Could not create profile request.");
       }
 
-      const adminEmail =
-        data.verificationEmail || "united.sports.prospects@gmail.com";
-
-      const subject = encodeURIComponent(
-        `New Athlete Profile Request - ${playerName}`,
+      form.reset();
+      setShowCreateProfile(false);
+      setProfileRequestStatus(
+        "Your player profile was submitted successfully and is awaiting administrator approval. Weâ€™ll notify you when it becomes available.",
       );
-
-      const body = encodeURIComponent(`
-Hello United Sports Prospects,
-
-I would like to request a new verified athlete profile.
-
-Player Name: ${playerName}
-Elite ID: ${formData.get("eliteId") || "Not provided"}
-Jersey Number: ${formData.get("jerseyNumber") || ""}
-Date of Birth: ${formData.get("dateOfBirth") || ""}
-Nationality: ${formData.get("nationality") || ""}
-Place of Birth: ${formData.get("placeOfBirth") || ""}
-Position: ${formData.get("position") || ""}
-Shoots: ${formData.get("shoots") || ""}
-Catches: ${formData.get("catches") || ""}
-Height: ${formData.get("height") || ""}
-Weight: ${formData.get("weight") || ""}
-Current Team: ${formData.get("team") || ""}
-League: ${formData.get("league") || ""}
-School: ${formData.get("school") || ""}
-Graduation Year: ${formData.get("graduationYear") || ""}
-Profile Image URL: ${formData.get("imageUrl") || ""}
-Highlight Video URL: ${formData.get("videoUrl") || ""}
-Coach Name: ${formData.get("coachName") || ""}
-
-About Me:
-${formData.get("bio") || ""}
-
-Submitted by:
-${user?.name || ""}
-${user?.email || ""}
-`);
-
-      window.location.href = `mailto:${adminEmail}?subject=${subject}&body=${body}`;
     } catch (err) {
-      setSearchError(err.message || "Could not create profile request.");
+      setSearchError(
+        err instanceof TypeError
+          ? "We could not reach the player service. Please try again."
+          : err.message || "Could not create profile request.",
+      );
+    } finally {
+      setCreatingProfile(false);
     }
   }
 
@@ -383,6 +362,11 @@ ${user?.email || ""}
         </form>
 
         {searchError && <p className="error-text">{searchError}</p>}
+        {profileRequestStatus && (
+          <p className="success-text" role="status">
+            {profileRequestStatus}
+          </p>
+        )}
       </section>
 
       <section className="dashboard-card">
@@ -392,7 +376,7 @@ ${user?.email || ""}
           onClick={() => setShowCreateProfile(!showCreateProfile)}
         >
           <div>
-            <p className="eyebrow">👤➕  Create My Athlete Profile</p>
+            <p className="eyebrow">ðŸ‘¤âž•  Create My Athlete Profile</p>
             <h2>Add Your Player Card</h2>
           </div>
 
@@ -404,7 +388,7 @@ ${user?.email || ""}
         <p className="muted">
           Can't find your player profile? Create your own verified player
           profile and begin building your permanent hockey record. If you don't
-          yet have an Elite ID, simply leave it blank — you can link it later.
+          yet have an Elite ID, simply leave it blank â€” you can link it later.
         </p>
 
         {/* Keep the dashboard compact until the player opens this section */}
@@ -633,8 +617,14 @@ ${user?.email || ""}
             </div>
 
             <div className="dashboard-actions">
-              <button className="button-link" type="submit">
-                Create My Hockey Profile
+              <button
+                className="button-link"
+                type="submit"
+                disabled={creatingProfile}
+              >
+                {creatingProfile
+                  ? "Submitting Profile..."
+                  : "Create My Hockey Profile"}
               </button>
             </div>
           </form>
@@ -648,7 +638,7 @@ ${user?.email || ""}
               <p className="eyebrow">My Player Card</p>
               <h2>{myPlayer.name || "My Profile"}</h2>
               <p>
-                {myPlayer.nationality || "Nationality unavailable"} •{" "}
+                {myPlayer.nationality || "Nationality unavailable"} â€¢{" "}
                 {myPlayer.position || "Position unavailable"}
               </p>
             </div>
@@ -733,7 +723,8 @@ ${user?.email || ""}
 
           <p className="muted">
             Track teams, seasons, milestones, achievements, photos, and moments
-            that define your development.
+            that define your development. New profiles begin with an empty
+            timeline and grow as your career progresses.
           </p>
 
           <Link className="button-link secondary" to="/timeline">
