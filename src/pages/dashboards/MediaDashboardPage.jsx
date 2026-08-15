@@ -24,6 +24,34 @@ function loadFromStorage(key, fallback) {
   }
 }
 
+function getTrustedContributorTier(contributionCount) {
+  if (contributionCount >= 20) {
+    return {
+      name: "Diamond",
+      className: "diamond",
+      progressMessage: "Highest contributor tier achieved.",
+    };
+  }
+
+  if (contributionCount >= 10) {
+    return {
+      name: "Gold",
+      className: "gold",
+      progressMessage: `${20 - contributionCount} more submission${
+        20 - contributionCount === 1 ? "" : "s"
+      } to Diamond.`,
+    };
+  }
+
+  return {
+    name: "Bronze",
+    className: "bronze",
+    progressMessage: `${10 - contributionCount} more submission${
+      10 - contributionCount === 1 ? "" : "s"
+    } to Gold.`,
+  };
+}
+
 export default function MediaDashboardPage() {
   const { user, token, refreshUser } = useAuth();
 
@@ -50,6 +78,10 @@ export default function MediaDashboardPage() {
   const [contributions, setContributions] = useState(() =>
     loadFromStorage(mediaContributionsKey, []),
   );
+
+  const contributionCount = contributions.length;
+  const trustedContributorTier =
+    getTrustedContributorTier(contributionCount);
 
   const [nationalityStats, setNationalityStats] = useState([]);
 
@@ -158,7 +190,7 @@ export default function MediaDashboardPage() {
       status: "Pending Review",
     };
 
-    const nextContributions = [contribution, ...contributions].slice(0, 20);
+    const nextContributions = [contribution, ...contributions].slice(0, 50);
 
     setContributions(nextContributions);
     localStorage.setItem(
@@ -361,6 +393,25 @@ export default function MediaDashboardPage() {
     Help preserve athletic careers through verified media, professional
     photography, articles, interviews, and historical documentation.
   </p>
+
+  {isCertifiedMedia && (
+    <div
+      className={`media-certification-badge prospect-card ${trustedContributorTier.className}`}
+      role="status"
+    >
+      <p className="eyebrow">Prospector Certified Media</p>
+      <h2>{trustedContributorTier.name} Trusted Contributor</h2>
+      <span className="status-pill">Certification Approved</span>
+      <p className="muted">
+        Media Cert ID: <strong>{mediaCertId}</strong>
+      </p>
+      <p className="muted">
+        {contributionCount} career-media submission
+        {contributionCount === 1 ? "" : "s"}.{" "}
+        {trustedContributorTier.progressMessage}
+      </p>
+    </div>
+  )}
 
   {!isCertifiedMedia && (
     <div className="dashboard-card">

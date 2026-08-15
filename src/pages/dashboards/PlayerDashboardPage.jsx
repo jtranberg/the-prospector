@@ -54,6 +54,10 @@ export default function PlayerDashboardPage() {
 
   const [searchError, setSearchError] = useState("");
   const [profileRequestStatus, setProfileRequestStatus] = useState("");
+  const [playerClaims, setPlayerClaims] = useState([]);
+  const [claimsLoading, setClaimsLoading] = useState(true);
+  const [claimsLoadError, setClaimsLoadError] = useState("");
+  const [requestingClaim, setRequestingClaim] = useState(false);
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
   const [creatingProfile, setCreatingProfile] = useState(false);
@@ -75,9 +79,87 @@ export default function PlayerDashboardPage() {
     loadMapStats();
   }, []);
 
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadMyClaims() {
+      if (!token) return;
+
+      try {
+        const response = await fetch(`${API_URL}/api/player-claims/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load verification status.");
+        }
+
+        if (!ignore) {
+          setPlayerClaims(data.claims || []);
+          setClaimsLoadError("");
+        }
+      } catch (error) {
+        if (!ignore) {
+          setClaimsLoadError(
+            error.message || "Could not load verification status.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setClaimsLoading(false);
+        }
+      }
+    }
+
+    void loadMyClaims();
+
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
+
   function getPlayerId(player) {
     return String(player?.eliteId || player?.id || "");
   }
+
+  function claimMatchesPlayer(claim, player) {
+    if (!claim || !player) return false;
+
+    const claimProspectId = String(
+      claim.prospectId?._id || claim.prospectId || "",
+    );
+    const playerProspectId = String(player._id || "");
+
+    if (claimProspectId && playerProspectId) {
+      return claimProspectId === playerProspectId;
+    }
+
+    const claimEliteId = String(claim.eliteId || "");
+    const playerEliteId = getPlayerId(player);
+
+    return Boolean(
+      claimEliteId && playerEliteId && claimEliteId === playerEliteId,
+    );
+  }
+
+  function saveClaim(claim) {
+    if (!claim?._id) return;
+
+    setPlayerClaims((current) => [
+      claim,
+      ...current.filter((item) => item._id !== claim._id),
+    ]);
+  }
+
+  const selectedPlayerClaim = myPlayer
+    ? playerClaims.find((claim) => claimMatchesPlayer(claim, myPlayer))
+    : null;
+
+  const selectedClaimStatus = selectedPlayerClaim?.status || "";
 
   function saveRecentSearch(player) {
     const eliteId = getPlayerId(player);
@@ -249,6 +331,7 @@ export default function PlayerDashboardPage() {
     if (!myPlayer || !token) return;
 
     try {
+      setRequestingClaim(true);
       setSearchError("");
 
       const requestPromise = fetch(
@@ -284,11 +367,15 @@ export default function PlayerDashboardPage() {
         throw new Error(data.error || "Could not request verification.");
       }
 
+      saveClaim(data.claim);
+
       setProfileRequestStatus(
         "Your verification request has been submitted. We'll notify you after administrator approval.",
       );
     } catch (err) {
       setSearchError(err.message || "Could not request verification.");
+    } finally {
+      setRequestingClaim(false);
     }
   }
 
@@ -367,6 +454,8 @@ export default function PlayerDashboardPage() {
       if (!response.ok) {
         throw new Error(data.error || "Could not create profile request.");
       }
+
+      saveClaim(data.claim);
 
       form.reset();
       setShowCreateProfile(false);
@@ -704,13 +793,55 @@ export default function PlayerDashboardPage() {
               </p>
             </div>
 
-            <button
-              className="button-link"
-              type="button"
-              onClick={requestPlayerClaim}
-            >
-              Request Verification
-            </button>
+            {claimsLoading && (
+              <button className="button-link" type="button" disabled>
+                Checking Verification...
+              </button>
+            )}
+
+            {!claimsLoading && claimsLoadError && (
+              <button
+                className="button-link"
+                type="button"
+                disabled
+                title={claimsLoadError}
+              >
+                Verification Status Unavailable
+              </button>
+            )}
+
+            {!claimsLoading &&
+              !claimsLoadError &&
+              selectedClaimStatus === "approved" && (
+                <span className="success-text" role="status">
+                  Profile Approved
+                </span>
+              )}
+
+            {!claimsLoading &&
+              !claimsLoadError &&
+              selectedClaimStatus === "pending" && (
+                <button className="button-link" type="button" disabled>
+                  Verification Pending
+                </button>
+              )}
+
+            {!claimsLoading &&
+              !claimsLoadError &&
+              !["approved", "pending"].includes(selectedClaimStatus) && (
+                <button
+                  className="button-link"
+                  type="button"
+                  onClick={requestPlayerClaim}
+                  disabled={requestingClaim}
+                >
+                  {requestingClaim
+                    ? "Submitting..."
+                    : selectedClaimStatus === "rejected"
+                      ? "Request Verification Again"
+                      : "Request Verification"}
+                </button>
+              )}
 
             <button
               className="button-link secondary"
