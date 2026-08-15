@@ -40,6 +40,10 @@ function getPipelineHealth(coveragePercent) {
 
 function DashboardPage({ prospects = [] }) {
   const { user, token } = useAuth();
+  const isAdmin =
+    user?.isAdmin === true ||
+    String(user?.platformRole || user?.role || "").toUpperCase() === "ADMIN";
+
   useEffect(() => {
   console.log("Authenticated user changed:", user);
 }, [user]);
@@ -474,6 +478,25 @@ function DashboardPage({ prospects = [] }) {
           <p>Global Hockey Intelligence Platform</p>
         </div>
       </section>
+
+      {isAdmin && (
+        <section className="dashboard-card">
+          <div className="section-header">
+            <div>
+              <p className="eyebrow">Admin Operations</p>
+              <h2>Player Claim Approvals</h2>
+              <p>
+                Review new player-profile requests, verify existing-player
+                claims, and approve or reject access.
+              </p>
+            </div>
+
+            <Link className="button-link" to="/admin/claims">
+              Review Player Claims
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="stats-grid">
         <StatCard label="Global Prospects" value={playerCountDisplay} />

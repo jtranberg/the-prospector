@@ -42,6 +42,27 @@ const playerClaimSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
+
+    profileData: {
+  jerseyNumber: { type: String, default: "" },
+  dateOfBirth: { type: String, default: "" },
+  nationality: { type: String, default: "" },
+  placeOfBirth: { type: String, default: "" },
+  position: { type: String, default: "" },
+  shoots: { type: String, default: "" },
+  catches: { type: String, default: "" },
+  height: { type: String, default: "" },
+  weight: { type: String, default: "" },
+  team: { type: String, default: "" },
+  league: { type: String, default: "" },
+  school: { type: String, default: "" },
+  graduationYear: { type: String, default: "" },
+  imageUrl: { type: String, default: "" },
+  videoUrl: { type: String, default: "" },
+  coachName: { type: String, default: "" },
+  bio: { type: String, default: "" },
+},
+
     verificationEmailSent: {
       type: Boolean,
       default: false,
@@ -94,5 +115,7 @@ playerClaimSchema.index(
     },
   },
 );
+
+
 
 export default mongoose.model("PlayerClaim", playerClaimSchema);

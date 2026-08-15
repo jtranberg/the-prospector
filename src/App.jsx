@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import "./App.css";
 
 import LandingPage from "./pages/LandingPage";
@@ -172,7 +173,8 @@ function App() {
                   onClick={() => setAccountMenuOpen((open) => !open)}
                   aria-expanded={accountMenuOpen}
                 >
-                  {user?.workspaceName || user?.name || "Account"} ▾
+                  <span>{user?.workspaceName || user?.name || "Account"}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
                 </button>
 
                 {accountMenuOpen && (
@@ -248,15 +250,27 @@ function App() {
                       Workspace Settings
                     </Link>
                     {user?.platformRole === "ADMIN" && (
-                      <Link
-                        to="/admin/subscriptions"
-                        onClick={() => {
-                          setAccountMenuOpen(false);
-                          setMobileMenuOpen(false);
-                        }}
-                      >
-                        Subscription Manager
-                      </Link>
+                      <>
+                        <Link
+                          to="/admin/claims"
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          Player Claim Approvals
+                        </Link>
+
+                        <Link
+                          to="/admin/subscriptions"
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          Subscription Manager
+                        </Link>
+                      </>
                     )}
 
                     <Link
@@ -403,7 +417,14 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        <Route path="/admin/claims" element={<AdminClaimsPage />} />
+        <Route
+          path="/admin/claims"
+          element={
+            <ProtectedRoute>
+              <AdminClaimsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/subscribe/player" element={<PlayerSubscriptionPage />} />
         <Route
           path="/admin/subscriptions"

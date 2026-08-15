@@ -15,6 +15,23 @@ router.post("/request", requireAuth, async (req, res) => {
       playerName,
       contactEmail,
       claimType,
+      jerseyNumber = "",
+      dateOfBirth = "",
+      nationality = "",
+      placeOfBirth = "",
+      position = "",
+      shoots = "",
+      catches = "",
+      height = "",
+      weight = "",
+      team = "",
+      league = "",
+      school = "",
+      graduationYear = "",
+      imageUrl = "",
+      videoUrl = "",
+      coachName = "",
+      bio = "",
     } = req.body;
 
     const resolvedClaimType = prospectId
@@ -77,6 +94,25 @@ router.post("/request", requireAuth, async (req, res) => {
       eliteId: eliteId || prospect?.eliteId || "",
       playerName,
       contactEmail,
+      profileData: {
+        jerseyNumber,
+        dateOfBirth,
+        nationality,
+        placeOfBirth,
+        position,
+        shoots,
+        catches,
+        height,
+        weight,
+        team,
+        league,
+        school,
+        graduationYear,
+        imageUrl,
+        videoUrl,
+        coachName,
+        bio,
+      },
       claimType: resolvedClaimType,
       status: "pending",
     });
@@ -113,7 +149,16 @@ router.get("/me", requireAuth, async (req, res) => {
 
 router.get("/pending", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const claims = await PlayerClaim.find({ status: "pending" }).sort({
+    const claims = await PlayerClaim.find({
+      $or: [
+        { status: "pending" },
+        {
+          status: "approved",
+          claimType: "new_player_profile",
+          prospectId: null,
+        },
+      ],
+    }).sort({
       createdAt: -1,
     });
 
@@ -137,25 +182,125 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
       });
     }
 
-    if (claim.status === "approved") {
+    // A fully completed approval is safely idempotent.
+    if (claim.status === "approved" && claim.prospectId) {
+      const prospect = await Prospect.findById(claim.prospectId);
+
       return res.json({
         message: "Claim is already approved.",
         claim,
+        prospect,
       });
     }
 
-    if (claim.prospectId) {
-      const existingApprovedClaim = await PlayerClaim.findOne({
+    let prospect = null;
+
+    if (claim.claimType === "new_player_profile") {
+      const profile = claim.profileData || {};
+
+      // New players may not have an Elite Prospects ID yet.
+      const resolvedEliteId =
+        claim.eliteId?.trim() || `PLAYER-${claim._id.toString()}`;
+
+      prospect = await Prospect.findOne({
+        eliteId: resolvedEliteId,
+      });
+
+      if (prospect) {
+        const conflictingClaim = await PlayerClaim.findOne({
+          prospectId: prospect._id,
+          status: "approved",
+          _id: { $ne: claim._id },
+        });
+
+        if (conflictingClaim) {
+          return res.status(409).json({
+            error: "This player profile already has an approved claim.",
+          });
+        }
+      } else {
+        const parsedBirthYear = profile.dateOfBirth
+          ? Number.parseInt(profile.dateOfBirth.slice(0, 4), 10)
+          : null;
+
+        prospect = await Prospect.create({
+          eliteId: resolvedEliteId,
+          name: claim.playerName,
+          team: profile.team || "",
+          league: profile.league || "",
+          position: profile.position || "",
+          dateOfBirth: profile.dateOfBirth || "",
+          yearOfBirth: Number.isFinite(parsedBirthYear)
+            ? parsedBirthYear
+            : undefined,
+          nationality: profile.nationality || "",
+          placeOfBirth: profile.placeOfBirth || "",
+          shoots: profile.shoots || "",
+          height: profile.height || "",
+          weight: profile.weight || "",
+          jerseyNumber: profile.jerseyNumber || "",
+          imageUrl: profile.imageUrl || "",
+          school: profile.school || "",
+          graduationYear: profile.graduationYear || "",
+          videoUrl: profile.videoUrl || "",
+          coachName: profile.coachName || "",
+          bio: profile.bio || "",
+
+          manualDateOfBirth: profile.dateOfBirth || null,
+          manualJerseyNumber: profile.jerseyNumber || null,
+          manualHeight: profile.height || null,
+          manualWeight: profile.weight || null,
+          manualShoots: profile.shoots || null,
+          manualUpdatedAt: new Date(),
+
+          profileOwnerUserId: claim.userId,
+          profileOrigin: "player_submitted",
+          profileApprovedAt: new Date(),
+
+          source: "player_submission",
+          status: "active",
+          statusText: "Verified Player Profile",
+          enriched: false,
+          syncedAt: new Date(),
+        });
+      }
+
+      prospect.profileOwnerUserId = claim.userId;
+      prospect.profileApprovedAt = new Date();
+      await prospect.save();
+
+      claim.prospectId = prospect._id;
+      claim.eliteId = prospect.eliteId;
+    } else {
+      if (!claim.prospectId) {
+        return res.status(400).json({
+          error: "This existing-player claim is missing its prospect ID.",
+        });
+      }
+
+      prospect = await Prospect.findById(claim.prospectId);
+
+      if (!prospect) {
+        return res.status(404).json({
+          error: "Prospect not found.",
+        });
+      }
+
+      const conflictingClaim = await PlayerClaim.findOne({
         prospectId: claim.prospectId,
         status: "approved",
         _id: { $ne: claim._id },
       });
 
-      if (existingApprovedClaim) {
+      if (conflictingClaim) {
         return res.status(409).json({
           error: "This player profile already has an approved claim.",
         });
       }
+
+      prospect.profileOwnerUserId = claim.userId;
+      prospect.profileApprovedAt = new Date();
+      await prospect.save();
     }
 
     claim.status = "approved";
@@ -166,11 +311,18 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
     await claim.save();
 
     res.json({
-      message: "Player claim approved.",
+      message: "Player profile created and claim approved.",
       claim,
+      prospect,
     });
   } catch (error) {
     console.error("Unable to approve player claim:", error);
+
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        error: "A player profile already exists with this Elite ID.",
+      });
+    }
 
     res.status(500).json({
       error: "Could not approve player claim.",

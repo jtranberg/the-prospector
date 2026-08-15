@@ -158,6 +158,30 @@ const prospectSchema = new mongoose.Schema(
     teamCountry: String,
 
     imageUrl: String,
+school: String,
+graduationYear: String,
+videoUrl: String,
+coachName: String,
+bio: String,
+
+profileOwnerUserId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  default: null,
+  index: true,
+},
+
+profileOrigin: {
+  type: String,
+  enum: ["elite_prospects", "player_submitted"],
+  default: "elite_prospects",
+},
+
+profileApprovedAt: {
+  type: Date,
+  default: null,
+},
+
     eliteUrl: String,
     eliteUpdatedAt: Date,
 
