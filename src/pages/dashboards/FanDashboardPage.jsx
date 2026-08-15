@@ -6,6 +6,11 @@ import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
 const LAST_FAN_PLAYER_KEY = "fan-last-player";
 const RECENT_FAN_SEARCHES_KEY = "fan-recent-searches";
 const SAVED_FAN_CARDS_KEY = "fan-saved-player-cards";
@@ -23,17 +28,22 @@ export default function FanDashboardPage() {
   const { user, token } = useAuth();
 
   const workspaceName = user?.workspaceName || "Fan Prospector";
+  const storageIdentity =
+    user?._id || user?.id || user?.email || "anonymous";
+  const lastFanPlayerKey = `${LAST_FAN_PLAYER_KEY}:${storageIdentity}`;
+  const recentFanSearchesKey = `${RECENT_FAN_SEARCHES_KEY}:${storageIdentity}`;
+  const savedFanCardsKey = `${SAVED_FAN_CARDS_KEY}:${storageIdentity}`;
 
   const [selectedPlayer, setSelectedPlayer] = useState(() =>
-    loadFromStorage(LAST_FAN_PLAYER_KEY, null),
+    loadFromStorage(lastFanPlayerKey, null),
   );
 
   const [recentSearches, setRecentSearches] = useState(() =>
-    loadFromStorage(RECENT_FAN_SEARCHES_KEY, []),
+    loadFromStorage(recentFanSearchesKey, []),
   );
 
   const [savedCards, setSavedCards] = useState(() =>
-    loadFromStorage(SAVED_FAN_CARDS_KEY, []),
+    loadFromStorage(savedFanCardsKey, []),
   );
 
   const [nationalityStats, setNationalityStats] = useState([]);
@@ -60,7 +70,7 @@ export default function FanDashboardPage() {
   }, []);
 
   function getPlayerId(player) {
-    return String(player?.eliteId || player?.id || "");
+    return String(player?.eliteId || player?.id || player?._id || "");
   }
 
   function saveRecentSearch(player) {
@@ -80,14 +90,14 @@ export default function FanDashboardPage() {
 
     setRecentSearches(nextSearches);
     localStorage.setItem(
-      RECENT_FAN_SEARCHES_KEY,
+      recentFanSearchesKey,
       JSON.stringify(nextSearches),
     );
   }
 
   function saveSelectedPlayer(player) {
     setSelectedPlayer(player);
-    localStorage.setItem(LAST_FAN_PLAYER_KEY, JSON.stringify(player));
+    localStorage.setItem(lastFanPlayerKey, JSON.stringify(player));
     saveRecentSearch(player);
   }
 
@@ -110,7 +120,7 @@ export default function FanDashboardPage() {
     ].slice(0, 12);
 
     setSavedCards(nextCards);
-    localStorage.setItem(SAVED_FAN_CARDS_KEY, JSON.stringify(nextCards));
+    localStorage.setItem(savedFanCardsKey, JSON.stringify(nextCards));
   }
 
   function removeSavedCard(eliteId) {
@@ -119,12 +129,12 @@ export default function FanDashboardPage() {
     );
 
     setSavedCards(nextCards);
-    localStorage.setItem(SAVED_FAN_CARDS_KEY, JSON.stringify(nextCards));
+    localStorage.setItem(savedFanCardsKey, JSON.stringify(nextCards));
   }
 
   async function searchPlayer(query) {
     const response = await fetch(
-      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+      `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
     );
@@ -158,8 +168,12 @@ export default function FanDashboardPage() {
       saveSelectedPlayer(player);
     } catch (err) {
       setSelectedPlayer(null);
-      localStorage.removeItem(LAST_FAN_PLAYER_KEY);
-      setSearchError(err.message || "Could not find player.");
+      localStorage.removeItem(lastFanPlayerKey);
+      setSearchError(
+        err instanceof TypeError
+          ? "We could not reach the player service. Please try again."
+          : err.message || "Could not find player.",
+      );
     } finally {
       setSearching(false);
     }
@@ -185,7 +199,7 @@ export default function FanDashboardPage() {
       setSearchError("");
 
       const response = await fetch(
-        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        `${API_URL}/api/prospects/enrich/${playerId}`,
         {
           method: "POST",
           headers: {
