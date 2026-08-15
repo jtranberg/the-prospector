@@ -1,4 +1,11 @@
+import { Link } from "react-router-dom";
 import { getProspectScore } from "../lib/prospectScoring";
+
+function getSourceLabel(source) {
+  if (source === "elite_prospects") return "Elite";
+  if (source === "player_submission") return "Player";
+  return "CSV";
+}
 
 function ProspectTable({ prospects = [] }) {
   return (
@@ -12,31 +19,51 @@ function ProspectTable({ prospects = [] }) {
             <th>Status</th>
             <th>Source</th>
             <th>Score</th>
+            <th>Profile</th>
           </tr>
         </thead>
 
         <tbody>
-          {prospects.map((player) => (
-            <tr key={player.id}>
-              <td>
-                <strong>{player.name || "Unknown Player"}</strong>
-                <small>{player.dateOfBirth || "Birth date unavailable"}</small>
-              </td>
+          {prospects.map((player) => {
+            const playerId = player.eliteId || player.id || player._id;
+            const playerName = player.name || "Unknown Player";
 
-              <td>{player.nationality || "N/A"}</td>
-              <td>{player.position || "N/A"}</td>
+            return (
+              <tr key={playerId}>
+                <td>
+                  <strong>{playerName}</strong>
+                  <small>
+                    {player.dateOfBirth || "Birth date unavailable"}
+                  </small>
+                </td>
 
-              <td>
-                <span className="status-pill">{player.status || "Watch"}</span>
-              </td>
+                <td>{player.nationality || "N/A"}</td>
+                <td>{player.position || "N/A"}</td>
 
-              <td>{player.source === "elite_prospects" ? "Elite" : "CSV"}</td>
+                <td>
+                  <span className="status-pill">
+                    {player.status || "Watch"}
+                  </span>
+                </td>
 
-              <td>
-                <strong>{getProspectScore(player)}</strong>
-              </td>
-            </tr>
-          ))}
+                <td>{getSourceLabel(player.source)}</td>
+
+                <td>
+                  <strong>{getProspectScore(player)}</strong>
+                </td>
+
+                <td>
+                  <Link
+                    className="button-link secondary"
+                    to={`/prospects/${encodeURIComponent(playerId)}`}
+                    aria-label={`View ${playerName} profile`}
+                  >
+                    View Profile
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

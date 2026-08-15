@@ -9,14 +9,32 @@ import { useAuth } from "../hooks/useAuth";
 
 const PAGE_SIZE = 50;
 
+const PROSPECT_LIST_STATE_KEY = "prospect-database-list-state";
+
+function loadProspectListState() {
+  try {
+    const saved = sessionStorage.getItem(PROSPECT_LIST_STATE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch {
+    return {};
+  }
+}
+
 function ProspectsPage() {
+    const initialListState = useMemo(() => loadProspectListState(), []);
+
   const [dbStats, setDbStats] = useState(null);
   const [prospects, setProspects] = useState([]);
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState("points");
+  const [page, setPage] = useState(initialListState.page || 1);
+const [sort, setSort] = useState(initialListState.sort || "points");
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeSearchTerm, setActiveSearchTerm] = useState("");
+const [searchTerm, setSearchTerm] = useState(
+  initialListState.searchTerm || "",
+);
+
+const [activeSearchTerm, setActiveSearchTerm] = useState(
+  initialListState.activeSearchTerm || "",
+);
   const [searchTotal, setSearchTotal] = useState(0);
 
   const [loadingPage, setLoadingPage] = useState(false);
@@ -65,6 +83,18 @@ const workspaceName =
 
     loadPage();
   }, [page, sort, activeSearchTerm]);
+
+  useEffect(() => {
+  sessionStorage.setItem(
+    PROSPECT_LIST_STATE_KEY,
+    JSON.stringify({
+      page,
+      sort,
+      searchTerm,
+      activeSearchTerm,
+    }),
+  );
+}, [page, sort, searchTerm, activeSearchTerm]);
 
   const activeTotal = activeSearchTerm ? searchTotal : dbStats?.total || 0;
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import "./App.css";
@@ -52,6 +52,9 @@ import PlayerSubscriptionPage from "./pages/subscribe/PlayerSubscriptionPage";
 import FamilySubscriptionPage from "./pages/subscribe/FamilySubscriptionPage";
 import FanSubscriptionPage from "./pages/subscribe/FanSubscriptionPage";
 import MediaSubscriptionPage from "./pages/subscribe/MediaSubscriptionPage";
+import PlayerTimelinePage from "./pages/PlayerTimelinePage";
+
+import ProspectProfilePage from "./pages/ProspectProfilePage";
 
 import { hasProductAccess } from "./utils/productAccess";
 
@@ -61,11 +64,39 @@ function App() {
   const [prospects, setProspects] = useState(csvProspects);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
 
   const location = useLocation();
   const isLandingPage = location.pathname === "/";
 
   const { user, logout, isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+
+    function handlePointerDown(event) {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
+        setAccountMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     if (isLandingPage) {
@@ -166,7 +197,7 @@ function App() {
 
           <div className="nav-auth">
             {isAuthenticated ? (
-              <div className="account-menu">
+              <div className="account-menu" ref={accountMenuRef}>
                 <button
                   className="account-button"
                   type="button"
@@ -380,6 +411,18 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/prospects/:eliteId"
+          element={
+            <ProtectedRoute>
+              <SubscriptionRoute>
+                <ProspectProfilePage />
+              </SubscriptionRoute>
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/map"
           element={
@@ -451,21 +494,21 @@ function App() {
           }
         />
         <Route
-  path="/subscribe/fan"
-  element={
-    <ProtectedRoute>
-      <FanSubscriptionPage />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/subscribe/media"
-  element={
-    <ProtectedRoute>
-      <MediaSubscriptionPage />
-    </ProtectedRoute>
-  }
-/>
+          path="/subscribe/fan"
+          element={
+            <ProtectedRoute>
+              <FanSubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscribe/media"
+          element={
+            <ProtectedRoute>
+              <MediaSubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/subscribe/player"
           element={
@@ -488,6 +531,17 @@ function App() {
           element={
             <ProtectedRoute>
               <WorkspaceSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/timeline"
+          element={
+            <ProtectedRoute>
+              <SubscriptionRoute>
+                <PlayerTimelinePage />
+              </SubscriptionRoute>
             </ProtectedRoute>
           }
         />

@@ -73,8 +73,25 @@ export async function loadProspectPage({
   page = 1,
   limit = 50,
   sort = "points",
+  q = "",
 } = {}) {
-  const url = `${API_BASE}/api/prospects?page=${page}&limit=${limit}&sort=${sort}`;
+  const cleanQuery = String(q || "").trim();
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    sort,
+  });
+
+  if (cleanQuery) {
+    params.set("q", cleanQuery);
+  }
+
+  const endpoint = cleanQuery
+    ? "/api/prospects/search"
+    : "/api/prospects";
+
+  const url = `${API_BASE}${endpoint}?${params.toString()}`;
 
   console.log("LOADING PROSPECT PAGE FROM:", url);
 
