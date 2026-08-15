@@ -1,26 +1,23 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import ProspectCard from "../../components/ProspectCard";
 import { getProspectScore } from "../../lib/prospectScoring";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
 const LAST_FAMILY_PLAYER_KEY = "family-last-player";
 const RECENT_FAMILY_SEARCHES_KEY = "family-recent-searches";
 
-function loadLastFamilyPlayer() {
+function loadFromStorage(key, fallback) {
   try {
-    const savedPlayer = localStorage.getItem(LAST_FAMILY_PLAYER_KEY);
-    return savedPlayer ? JSON.parse(savedPlayer) : null;
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
   } catch {
-    return null;
-  }
-}
-
-function loadRecentSearches() {
-  try {
-    const savedSearches = localStorage.getItem(RECENT_FAMILY_SEARCHES_KEY);
-    return savedSearches ? JSON.parse(savedSearches) : [];
-  } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -28,9 +25,18 @@ export default function FamilyDashboardPage() {
   const { user, token } = useAuth();
 
   const workspaceName = user?.workspaceName || "Family Hub";
+  const storageIdentity =
+    user?._id || user?.id || user?.email || "anonymous";
+  const lastFamilyPlayerKey = `${LAST_FAMILY_PLAYER_KEY}:${storageIdentity}`;
+  const recentFamilySearchesKey = `${RECENT_FAMILY_SEARCHES_KEY}:${storageIdentity}`;
 
-  const [selectedPlayer, setSelectedPlayer] = useState(loadLastFamilyPlayer);
-  const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
+  const [selectedPlayer, setSelectedPlayer] = useState(() =>
+    loadFromStorage(lastFamilyPlayerKey, null),
+  );
+
+  const [recentSearches, setRecentSearches] = useState(() =>
+    loadFromStorage(recentFamilySearchesKey, []),
+  );
 
   const [playerQuery, setPlayerQuery] = useState(() => {
     return selectedPlayer?.name || selectedPlayer?.eliteId || "";
@@ -40,8 +46,12 @@ export default function FamilyDashboardPage() {
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
 
+  function getPlayerId(player) {
+    return String(player?.eliteId || player?.id || player?._id || "");
+  }
+
   function saveRecentSearch(player) {
-    const eliteId = String(player.eliteId || player.id || "");
+    const eliteId = getPlayerId(player);
 
     if (!eliteId) return;
 
@@ -55,20 +65,20 @@ export default function FamilyDashboardPage() {
 
     setRecentSearches(nextSearches);
     localStorage.setItem(
-      RECENT_FAMILY_SEARCHES_KEY,
+      recentFamilySearchesKey,
       JSON.stringify(nextSearches),
     );
   }
 
   function saveSelectedPlayer(player) {
     setSelectedPlayer(player);
-    localStorage.setItem(LAST_FAMILY_PLAYER_KEY, JSON.stringify(player));
+    localStorage.setItem(lastFamilyPlayerKey, JSON.stringify(player));
     saveRecentSearch(player);
   }
 
   async function searchPlayer(query) {
     const response = await fetch(
-      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+      `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
     );
@@ -102,8 +112,12 @@ export default function FamilyDashboardPage() {
       saveSelectedPlayer(player);
     } catch (err) {
       setSelectedPlayer(null);
-      localStorage.removeItem(LAST_FAMILY_PLAYER_KEY);
-      setSearchError(err.message || "Could not find player.");
+      localStorage.removeItem(lastFamilyPlayerKey);
+      setSearchError(
+        err instanceof TypeError
+          ? "We could not reach the player service. Please try again."
+          : err.message || "Could not find player.",
+      );
     } finally {
       setSearching(false);
     }
@@ -122,14 +136,14 @@ export default function FamilyDashboardPage() {
   async function handleEnrichPlayer() {
     if (!selectedPlayer) return;
 
-    const playerId = selectedPlayer.eliteId || selectedPlayer.id;
+    const playerId = getPlayerId(selectedPlayer);
 
     try {
       setEnriching(true);
       setSearchError("");
 
       const response = await fetch(
-        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        `${API_URL}/api/prospects/enrich/${playerId}`,
         {
           method: "POST",
           headers: {
@@ -145,7 +159,6 @@ export default function FamilyDashboardPage() {
       }
 
       const enrichedPlayer = data.prospect || data.player || data;
-
       saveSelectedPlayer(enrichedPlayer);
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
@@ -170,7 +183,6 @@ export default function FamilyDashboardPage() {
 
       <section className="dashboard-card">
         <p className="eyebrow">Family Dashboard</p>
-
         <h1>{workspaceName}</h1>
 
         <p className="muted">
@@ -232,25 +244,32 @@ export default function FamilyDashboardPage() {
       <section className="dashboard-grid">
         <article className="dashboard-card">
           <p className="eyebrow">Career Timeline</p>
-          <h2>Build the Story</h2>
+          <h2>Follow the Story</h2>
+          <span className="status-pill">View-Only Access Planned</span>
           <p className="muted">
-            Track seasons, teams, photos, achievements, and important moments as
-            your athlete grows.
+            Follow approved seasons, teams, achievements, and important moments
+            as your athlete&apos;s career grows.
           </p>
         </article>
 
         <article className="dashboard-card">
           <p className="eyebrow">Memories</p>
-          <h2>Upload Media</h2>
+          <h2>Media Archive</h2>
+          <span className="status-pill">Media Membership Required</span>
           <p className="muted">
-            Add photos, game moments, articles, and keepsakes that help preserve
-            the full career journey.
+            Media members can contribute photographs, game moments, articles,
+            and approved keepsakes. Family members can view published media.
           </p>
+
+          <Link className="button-link secondary" to="/subscribe/media">
+            Explore Media Membership
+          </Link>
         </article>
 
         <article className="dashboard-card">
           <p className="eyebrow">Digital Keepsake</p>
           <h2>Player Card Editions</h2>
+          <span className="status-pill">Coming Soon</span>
           <p className="muted">
             Each enriched card becomes a snapshot in time, preserving memories,
             milestones, and contributions throughout an athlete&apos;s career.
