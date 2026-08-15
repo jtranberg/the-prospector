@@ -6,6 +6,11 @@ import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
 const LAST_MEDIA_PLAYER_KEY = "media-last-player";
 const RECENT_MEDIA_SEARCHES_KEY = "media-recent-searches";
 const MEDIA_CONTRIBUTIONS_KEY = "media-contributions";
@@ -25,17 +30,22 @@ export default function MediaDashboardPage() {
   const workspaceName = user?.workspaceName || "Media Prospector";
 
   const isCertifiedMedia = Boolean(user?.prospectorCertId);
+  const storageIdentity =
+    user?._id || user?.id || user?.email || "anonymous";
+  const lastMediaPlayerKey = `${LAST_MEDIA_PLAYER_KEY}:${storageIdentity}`;
+  const recentMediaSearchesKey = `${RECENT_MEDIA_SEARCHES_KEY}:${storageIdentity}`;
+  const mediaContributionsKey = `${MEDIA_CONTRIBUTIONS_KEY}:${storageIdentity}`;
 
   const [selectedPlayer, setSelectedPlayer] = useState(() =>
-    loadFromStorage(LAST_MEDIA_PLAYER_KEY, null),
+    loadFromStorage(lastMediaPlayerKey, null),
   );
 
   const [recentSearches, setRecentSearches] = useState(() =>
-    loadFromStorage(RECENT_MEDIA_SEARCHES_KEY, []),
+    loadFromStorage(recentMediaSearchesKey, []),
   );
 
   const [contributions, setContributions] = useState(() =>
-    loadFromStorage(MEDIA_CONTRIBUTIONS_KEY, []),
+    loadFromStorage(mediaContributionsKey, []),
   );
 
   const [nationalityStats, setNationalityStats] = useState([]);
@@ -70,7 +80,7 @@ export default function MediaDashboardPage() {
   }, []);
 
   function getPlayerId(player) {
-    return String(player?.eliteId || player?.id || "");
+    return String(player?.eliteId || player?.id || player?._id || "");
   }
 
   function updateMediaField(event) {
@@ -109,14 +119,14 @@ export default function MediaDashboardPage() {
 
     setRecentSearches(nextSearches);
     localStorage.setItem(
-      RECENT_MEDIA_SEARCHES_KEY,
+      recentMediaSearchesKey,
       JSON.stringify(nextSearches),
     );
   }
 
   function saveSelectedPlayer(player) {
     setSelectedPlayer(player);
-    localStorage.setItem(LAST_MEDIA_PLAYER_KEY, JSON.stringify(player));
+    localStorage.setItem(lastMediaPlayerKey, JSON.stringify(player));
     saveRecentSearch(player);
   }
 
@@ -143,7 +153,7 @@ export default function MediaDashboardPage() {
 
     setContributions(nextContributions);
     localStorage.setItem(
-      MEDIA_CONTRIBUTIONS_KEY,
+      mediaContributionsKey,
       JSON.stringify(nextContributions),
     );
 
@@ -158,7 +168,7 @@ export default function MediaDashboardPage() {
 
   async function searchPlayer(query) {
     const response = await fetch(
-      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+      `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
     );
@@ -192,8 +202,12 @@ export default function MediaDashboardPage() {
       saveSelectedPlayer(player);
     } catch (err) {
       setSelectedPlayer(null);
-      localStorage.removeItem(LAST_MEDIA_PLAYER_KEY);
-      setSearchError(err.message || "Could not find player.");
+      localStorage.removeItem(lastMediaPlayerKey);
+      setSearchError(
+        err instanceof TypeError
+          ? "We could not reach the player service. Please try again."
+          : err.message || "Could not find player.",
+      );
     } finally {
       setSearching(false);
     }
@@ -212,14 +226,14 @@ export default function MediaDashboardPage() {
   async function handleEnrichPlayer() {
     if (!selectedPlayer || !isCertifiedMedia) return;
 
-    const playerId = selectedPlayer.eliteId || selectedPlayer.id;
+    const playerId = getPlayerId(selectedPlayer);
 
     try {
       setEnriching(true);
       setSearchError("");
 
       const response = await fetch(
-        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        `${API_URL}/api/prospects/enrich/${playerId}`,
         {
           method: "POST",
           headers: {
