@@ -4,43 +4,79 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
+const ACCESS_STATUSES = new Set(["active", "trialing"]);
+const MAX_REFRESH_ATTEMPTS = 10;
+const REFRESH_INTERVAL_MS = 1500;
+
 export default function BillingSuccessPage() {
   const [searchParams] = useSearchParams();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   const [refreshing, setRefreshing] = useState(true);
   const [error, setError] = useState("");
 
   const sessionId = searchParams.get("session_id");
+  const hasAccess = Boolean(
+    user?.lifetimeAccess || ACCESS_STATUSES.has(user?.subscriptionStatus),
+  );
 
   useEffect(() => {
-    let ignore = false;
+    if (hasAccess) return undefined;
+
+    let cancelled = false;
+    let timeoutId;
+    let attempts = 0;
 
     async function refreshAccount() {
+      attempts += 1;
+
       try {
-        setError("");
-
-        // Give the Stripe webhook a moment to update MongoDB.
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-
         await refreshUser();
-      } catch (err) {
-        if (!ignore) {
-          setError(err.message || "Could not refresh your membership.");
+
+        if (!cancelled) {
+          setError("");
         }
-      } finally {
-        if (!ignore) {
-          setRefreshing(false);
+      } catch (refreshError) {
+        if (!cancelled) {
+          setError(
+            refreshError.message || "Could not refresh your membership.",
+          );
         }
+      }
+
+      if (cancelled) return;
+
+      if (attempts < MAX_REFRESH_ATTEMPTS) {
+        timeoutId = window.setTimeout(
+          refreshAccount,
+          REFRESH_INTERVAL_MS,
+        );
+      } else {
+        setRefreshing(false);
       }
     }
 
-    refreshAccount();
+    timeoutId = window.setTimeout(refreshAccount, 750);
 
     return () => {
-      ignore = true;
+      cancelled = true;
+      window.clearTimeout(timeoutId);
     };
-  }, [refreshUser]);
+  }, [hasAccess, refreshUser]);
+
+  async function retryAccountRefresh() {
+    try {
+      setRefreshing(true);
+      setError("");
+      await refreshUser();
+    } catch (refreshError) {
+      setError(
+        refreshError.message || "Could not refresh your membership.",
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   return (
     <main className="app-shell">
@@ -50,33 +86,49 @@ export default function BillingSuccessPage() {
         <h1>14-Day Free Trial Started</h1>
 
         <p className="muted">
-          Your Prospector membership is ready.
+          Your Prospector membership is being activated.
         </p>
 
         <p className="muted">
           You have full access during your 14-day free trial.
         </p>
 
-        {sessionId && (
-          <p className="muted">Stripe checkout confirmed.</p>
-        )}
+        {sessionId && <p className="muted">Stripe checkout confirmed.</p>}
 
-        {refreshing && (
+        {!hasAccess && refreshing && (
           <p className="muted">Updating your account access...</p>
         )}
 
-        {error && <p className="error-text">{error}</p>}
+        {!hasAccess && error && <p className="error-text">{error}</p>}
 
-        {!refreshing && !error && (
-          <Link className="button-link" to="/dashboard">
-            Go to Dashboard
-          </Link>
+        {hasAccess && (
+          <>
+            <p className="success-text">Your membership is ready.</p>
+            <Link className="button-link" to="/dashboard">
+              Go to Dashboard
+            </Link>
+          </>
         )}
 
-        {!refreshing && error && (
-          <Link className="button-link" to="/billing">
-            Return to Billing
-          </Link>
+        {!hasAccess && !refreshing && (
+          <>
+            <p className="muted">
+              Stripe confirmed your checkout, but account activation is still
+              processing. Refresh access before continuing.
+            </p>
+
+            <button
+              className="button-link"
+              type="button"
+              onClick={retryAccountRefresh}
+            >
+              Refresh Account Access
+            </button>
+
+            <Link className="button-link secondary" to="/billing">
+              Return to Billing
+            </Link>
+          </>
         )}
       </section>
     </main>

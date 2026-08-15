@@ -20,6 +20,8 @@ import billingWebhookRoutes from "./routes/billingWebhook.js";
 
 import adminUsersRoutes from "./routes/adminUsers.js";
 import adminFounderRoutes from "./routes/admin/founders.js";
+import mediaCertificationRoutes from "./routes/mediaCertificationRoutes.js";
+import scoutNotesRoutes from "./routes/scoutNotesRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,6 +101,8 @@ app.use("/api/player-claims", playerClaimsRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminUsersRoutes);
 app.use("/api/admin/founders", adminFounderRoutes);
+app.use("/api/media-certifications", mediaCertificationRoutes);
+app.use("/api/scout-notes", scoutNotesRoutes);
 
 async function startServer() {
   try {

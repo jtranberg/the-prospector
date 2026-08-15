@@ -25,11 +25,14 @@ function loadFromStorage(key, fallback) {
 }
 
 export default function MediaDashboardPage() {
-  const { user, token } = useAuth();
+  const { user, token, refreshUser } = useAuth();
 
   const workspaceName = user?.workspaceName || "Media Prospector";
 
-  const isCertifiedMedia = Boolean(user?.prospectorCertId);
+  // Prefer the role-specific certification field. Keep the legacy field as a
+  // temporary fallback so previously certified media accounts remain valid.
+  const mediaCertId = user?.mediaCertId || user?.prospectorCertId || "";
+  const isCertifiedMedia = Boolean(mediaCertId);
   const storageIdentity =
     user?._id || user?.id || user?.email || "anonymous";
   const lastMediaPlayerKey = `${LAST_MEDIA_PLAYER_KEY}:${storageIdentity}`;
@@ -65,6 +68,12 @@ export default function MediaDashboardPage() {
   const [searchError, setSearchError] = useState("");
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [certificationStatus, setCertificationStatus] = useState(
+    user?.mediaCertificationStatus || "not_requested",
+  );
+  const [requestingCertification, setRequestingCertification] =
+    useState(false);
+  const [certificationMessage, setCertificationMessage] = useState("");
 
   useEffect(() => {
     async function loadMediaMapStats() {
@@ -144,7 +153,7 @@ export default function MediaDashboardPage() {
       credit: mediaForm.credit || user?.name || "Media Contributor",
       notes: mediaForm.notes,
       fileName: mediaForm.fileName,
-      certId: user?.prospectorCertId,
+      certId: mediaCertId,
       createdAt: new Date().toISOString(),
       status: "Pending Review",
     };
@@ -164,6 +173,72 @@ export default function MediaDashboardPage() {
       notes: "",
       fileName: "",
     });
+  }
+
+  function openCertificationEmail() {
+    const emailSubject = "Prospector Media Certification Request";
+    const emailBody = [
+      "Hello App Intelligence,",
+      "",
+      "I am requesting Prospector Certified Media approval.",
+      "",
+      `Name: ${user?.name || "Media Member"}`,
+      `Account email: ${user?.email || "Not provided"}`,
+      `Workspace: ${workspaceName}`,
+      "Request status: Pending Admin approval",
+      "",
+      "This request has also been recorded in the Prospector Admin dashboard.",
+    ].join("\n");
+
+    window.location.href =
+      `mailto:appintelligence.ca@gmail.com` +
+      `?subject=${encodeURIComponent(emailSubject)}` +
+      `&body=${encodeURIComponent(emailBody)}`;
+  }
+
+  async function handleCertificationRequest() {
+    try {
+      setRequestingCertification(true);
+      setCertificationMessage("");
+
+      const response = await fetch(
+        `${API_URL}/api/media-certifications/request`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Could not submit certification request.",
+        );
+      }
+
+      setCertificationStatus(data.certification?.status || "pending");
+      setCertificationMessage(
+        data.message || "Media certification request submitted.",
+      );
+
+      if (refreshUser) {
+        await refreshUser();
+      }
+
+      openCertificationEmail();
+    } catch (error) {
+      setCertificationMessage(
+        error instanceof TypeError
+          ? "We could not reach the certification service. Please try again."
+          : error.message || "Could not submit certification request.",
+      );
+    } finally {
+      setRequestingCertification(false);
+    }
   }
 
   async function searchPlayer(query) {
@@ -294,12 +369,26 @@ export default function MediaDashboardPage() {
         trusted permanent player record.
       </p>
 
-      <a
-        className="button-link"
-        href="mailto:appintelligence.ca@gmail.com?subject=Prospector Media Certification Request"
-      >
-        Request Certification
-      </a>
+      {certificationStatus === "pending" ? (
+        <p className="status-pill">Certification Pending</p>
+      ) : (
+        <button
+          className="button-link"
+          type="button"
+          onClick={handleCertificationRequest}
+          disabled={requestingCertification}
+        >
+          {requestingCertification
+            ? "Submitting..."
+            : certificationStatus === "rejected"
+              ? "Request Certification Again"
+              : "Request Certification"}
+        </button>
+      )}
+
+      {certificationMessage && (
+        <p className="muted">{certificationMessage}</p>
+      )}
     </div>
   )}
 

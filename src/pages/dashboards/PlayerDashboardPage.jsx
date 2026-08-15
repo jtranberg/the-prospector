@@ -235,7 +235,7 @@ export default function PlayerDashboardPage() {
       }
 
       setProfileRequestStatus(
-        "Your verification request has been submitted. Weâ€™ll notify you after administrator approval.",
+        "Your verification request has been submitted. We'll notify you after administrator approval.",
       );
     } catch (err) {
       setSearchError(err.message || "Could not request verification.");
@@ -310,7 +310,7 @@ export default function PlayerDashboardPage() {
       form.reset();
       setShowCreateProfile(false);
       setProfileRequestStatus(
-        "Your player profile was submitted successfully and is awaiting administrator approval. Weâ€™ll notify you when it becomes available.",
+        "Your player profile was submitted successfully and is awaiting administrator approval. We'll notify you when it becomes available.",
       );
     } catch (err) {
       setSearchError(
@@ -376,7 +376,7 @@ export default function PlayerDashboardPage() {
           onClick={() => setShowCreateProfile(!showCreateProfile)}
         >
           <div>
-            <p className="eyebrow">ðŸ‘¤âž•  Create My Athlete Profile</p>
+            <p className="eyebrow">Create My Athlete Profile</p>
             <h2>Add Your Player Card</h2>
           </div>
 
@@ -388,7 +388,7 @@ export default function PlayerDashboardPage() {
         <p className="muted">
           Can't find your player profile? Create your own verified player
           profile and begin building your permanent hockey record. If you don't
-          yet have an Elite ID, simply leave it blank â€” you can link it later.
+          yet have an Elite ID, simply leave it blank &mdash; you can link it later.
         </p>
 
         {/* Keep the dashboard compact until the player opens this section */}
@@ -638,7 +638,7 @@ export default function PlayerDashboardPage() {
               <p className="eyebrow">My Player Card</p>
               <h2>{myPlayer.name || "My Profile"}</h2>
               <p>
-                {myPlayer.nationality || "Nationality unavailable"} â€¢{" "}
+                {myPlayer.nationality || "Nationality unavailable"}{" \u2022 "}
                 {myPlayer.position || "Position unavailable"}
               </p>
             </div>

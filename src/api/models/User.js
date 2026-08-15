@@ -107,6 +107,54 @@ const userSchema = new mongoose.Schema(
     },
 
     // ==========================
+    // Media Certification
+    // ==========================
+
+    mediaCertId: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+
+    mediaCertificationStatus: {
+      type: String,
+      enum: ["not_requested", "pending", "approved", "rejected"],
+      default: "not_requested",
+      index: true,
+    },
+
+    mediaCertificationRequestedAt: {
+      type: Date,
+      default: null,
+    },
+
+    mediaCertificationApprovedAt: {
+      type: Date,
+      default: null,
+    },
+
+    mediaCertificationRejectedAt: {
+      type: Date,
+      default: null,
+    },
+
+    mediaCertificationApprovedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    mediaCertificationAdminNotes: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 1000,
+    },
+
+    // ==========================
     // Email Verification
     // ==========================
 
@@ -146,6 +194,7 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+
     mustChangePassword: {
       type: Boolean,
       default: false,

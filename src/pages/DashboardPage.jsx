@@ -23,6 +23,11 @@ import {
   loadPipelineSummary, // <-- add this
 } from "../lib/liveProspects";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
 function getDatabaseMilestone(total) {
   if (!total) return "Building Dataset";
   if (total >= 100000) return "Global Pro Network";
@@ -73,6 +78,14 @@ function DashboardPage({ prospects = [] }) {
 
   const [enrichLoading, setEnrichLoading] = useState(false);
 
+  const [showScoutNotes, setShowScoutNotes] = useState(false);
+  const [scoutNotes, setScoutNotes] = useState("");
+  const [scoutNoteStatus, setScoutNoteStatus] = useState("watch");
+  const [loadedNoteEliteId, setLoadedNoteEliteId] = useState("");
+  const [scoutNoteSaving, setScoutNoteSaving] = useState(false);
+  const [scoutNoteMessage, setScoutNoteMessage] = useState("");
+  const [scoutNoteError, setScoutNoteError] = useState("");
+
   const [pipelineSummary, setPipelineSummary] = useState(null);
 
   const [showGreeting, setShowGreeting] = useState(() => {
@@ -96,6 +109,9 @@ function DashboardPage({ prospects = [] }) {
   );
 
   const displayPlayer = selectedPlayerDetail || selectedPlayer;
+  const selectedNoteEliteId = String(
+    displayPlayer?.eliteId || displayPlayer?.id || "",
+  );
 
   const scoutXP = getScoutXP(prospects);
   const scoutLevel = getScoutLevel(scoutXP);
@@ -391,6 +407,144 @@ function DashboardPage({ prospects = [] }) {
       cancelled = true;
     };
   }, [selectedPlayerId]);
+
+  useEffect(() => {
+    if (!selectedNoteEliteId || !token) return undefined;
+
+    const controller = new AbortController();
+
+    fetch(
+      `${API_URL}/api/scout-notes/${encodeURIComponent(selectedNoteEliteId)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        signal: controller.signal,
+      },
+    )
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load Scout notes.");
+        }
+
+        return data;
+      })
+      .then((data) => {
+        const note = data.note;
+
+        setScoutNotes(note?.notes || "");
+        setScoutNoteStatus(note?.status || "watch");
+        setScoutNoteMessage("");
+        setScoutNoteError("");
+        setLoadedNoteEliteId(selectedNoteEliteId);
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          setScoutNotes("");
+          setScoutNoteStatus("watch");
+          setScoutNoteError(
+            error instanceof TypeError
+              ? "We could not reach the Scout notes service."
+              : error.message || "Could not load Scout notes.",
+          );
+          setLoadedNoteEliteId(selectedNoteEliteId);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [selectedNoteEliteId, token]);
+
+  async function handleSaveScoutNote() {
+    if (!selectedNoteEliteId || !displayPlayer) return;
+
+    try {
+      setScoutNoteSaving(true);
+      setScoutNoteMessage("");
+      setScoutNoteError("");
+
+      const response = await fetch(
+        `${API_URL}/api/scout-notes/${encodeURIComponent(selectedNoteEliteId)}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            playerName: displayPlayer.name || "Unknown Player",
+            notes: scoutNotes,
+            status: scoutNoteStatus,
+          }),
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not save Scout note.");
+      }
+
+      setScoutNotes(data.note?.notes || "");
+      setScoutNoteStatus(data.note?.status || "watch");
+      setScoutNoteMessage("Scout note saved.");
+    } catch (error) {
+      setScoutNoteError(
+        error instanceof TypeError
+          ? "We could not reach the Scout notes service."
+          : error.message || "Could not save Scout note.",
+      );
+    } finally {
+      setScoutNoteSaving(false);
+    }
+  }
+
+  async function handleDeleteScoutNote() {
+    if (!selectedNoteEliteId) return;
+
+    const confirmed = window.confirm(
+      "Delete your private Scout note for this player?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setScoutNoteSaving(true);
+      setScoutNoteMessage("");
+      setScoutNoteError("");
+
+      const response = await fetch(
+        `${API_URL}/api/scout-notes/${encodeURIComponent(selectedNoteEliteId)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not delete Scout note.");
+      }
+
+      setScoutNotes("");
+      setScoutNoteStatus("watch");
+      setScoutNoteMessage("Scout note deleted.");
+    } catch (error) {
+      setScoutNoteError(
+        error instanceof TypeError
+          ? "We could not reach the Scout notes service."
+          : error.message || "Could not delete Scout note.",
+      );
+    } finally {
+      setScoutNoteSaving(false);
+    }
+  }
 
   return (
     <main className="app-shell">
@@ -883,6 +1037,14 @@ function DashboardPage({ prospects = [] }) {
 
             <div className="hockey-card-actions">
               <button
+                className="button-link secondary"
+                type="button"
+                onClick={() => setShowScoutNotes((current) => !current)}
+              >
+                {showScoutNotes ? "Close Scout Notes" : "Scout Notes"}
+              </button>
+
+              <button
                 className="button-link"
                 type="button"
                 onClick={handleEnrich}
@@ -916,6 +1078,78 @@ function DashboardPage({ prospects = [] }) {
               )}
             </div>
           </div>
+
+          {showScoutNotes && (
+            <section className="dashboard-card scout-notes-panel">
+              <p className="eyebrow">Private Scout Intelligence</p>
+              <h3>Scout Notes</h3>
+              <p className="muted">
+                These notes are private to your Scout account and are not
+                displayed on the public player card.
+              </p>
+
+              {loadedNoteEliteId !== selectedNoteEliteId ? (
+                <p className="muted">Loading your Scout note...</p>
+              ) : (
+                <>
+                  <label className="sort-control">
+                    <span>Evaluation Status</span>
+                    <select
+                      value={scoutNoteStatus}
+                      onChange={(event) =>
+                        setScoutNoteStatus(event.target.value)
+                      }
+                    >
+                      <option value="watch">Watch</option>
+                      <option value="follow_up">Follow Up</option>
+                      <option value="priority">Priority</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                  </label>
+
+                  <textarea
+                    className="scout-input"
+                    rows="7"
+                    maxLength="5000"
+                    value={scoutNotes}
+                    onChange={(event) => setScoutNotes(event.target.value)}
+                    placeholder="Add private observations, projection, strengths, concerns, and follow-up items..."
+                  />
+
+                  <p className="muted">
+                    {scoutNotes.length.toLocaleString()} / 5,000 characters
+                  </p>
+
+                  {scoutNoteMessage && (
+                    <p className="success-text">{scoutNoteMessage}</p>
+                  )}
+                  {scoutNoteError && (
+                    <p className="error-text">{scoutNoteError}</p>
+                  )}
+
+                  <div className="dashboard-actions">
+                    <button
+                      className="button-link"
+                      type="button"
+                      onClick={handleSaveScoutNote}
+                      disabled={scoutNoteSaving}
+                    >
+                      {scoutNoteSaving ? "Saving..." : "Save Scout Note"}
+                    </button>
+
+                    <button
+                      className="button-link secondary"
+                      type="button"
+                      onClick={handleDeleteScoutNote}
+                      disabled={scoutNoteSaving || !scoutNotes}
+                    >
+                      Delete Note
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           <div className="hockey-card-frame">
             <ProspectCard

@@ -6,6 +6,7 @@ import "./App.css";
 import LandingPage from "./pages/LandingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
 import ProspectsPage from "./pages/ProspectsPage";
+import ProspectProfilePage from "./pages/ProspectProfilePage";
 import CookiePolicyPage from "./pages/CookiePolicyPage";
 import ContactPage from "./pages/ContactPage";
 
@@ -36,6 +37,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
 
 import AdminClaimsPage from "./pages/admin/AdminClaimsPage";
+import MediaCertificationApprovalsPage from "./pages/admin/MediaCertificationApprovalsPage";
 
 import { loadCsvProspects } from "./lib/prospectMapper";
 import { loadProspects } from "./lib/liveProspects";
@@ -53,8 +55,6 @@ import FamilySubscriptionPage from "./pages/subscribe/FamilySubscriptionPage";
 import FanSubscriptionPage from "./pages/subscribe/FanSubscriptionPage";
 import MediaSubscriptionPage from "./pages/subscribe/MediaSubscriptionPage";
 import PlayerTimelinePage from "./pages/PlayerTimelinePage";
-
-import ProspectProfilePage from "./pages/ProspectProfilePage";
 
 import { hasProductAccess } from "./utils/productAccess";
 
@@ -293,6 +293,16 @@ function App() {
                         </Link>
 
                         <Link
+                          to="/admin/media-certifications"
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          Media Certification Approvals
+                        </Link>
+
+                        <Link
                           to="/admin/subscriptions"
                           onClick={() => {
                             setAccountMenuOpen(false);
@@ -411,18 +421,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        <Route
-          path="/prospects/:eliteId"
-          element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
-                <ProspectProfilePage />
-              </SubscriptionRoute>
-            </ProtectedRoute>
-          }
-        />
-
         <Route
           path="/map"
           element={
@@ -468,6 +466,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/admin/media-certifications"
+          element={
+            <ProtectedRoute>
+              <MediaCertificationApprovalsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/subscribe/player" element={<PlayerSubscriptionPage />} />
         <Route
           path="/admin/subscriptions"
@@ -494,21 +500,21 @@ function App() {
           }
         />
         <Route
-          path="/subscribe/fan"
-          element={
-            <ProtectedRoute>
-              <FanSubscriptionPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/subscribe/media"
-          element={
-            <ProtectedRoute>
-              <MediaSubscriptionPage />
-            </ProtectedRoute>
-          }
-        />
+  path="/subscribe/fan"
+  element={
+    <ProtectedRoute>
+      <FanSubscriptionPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/subscribe/media"
+  element={
+    <ProtectedRoute>
+      <MediaSubscriptionPage />
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/subscribe/player"
           element={
@@ -531,6 +537,17 @@ function App() {
           element={
             <ProtectedRoute>
               <WorkspaceSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/prospects/:eliteId"
+          element={
+            <ProtectedRoute>
+              <SubscriptionRoute>
+                <ProspectProfilePage />
+              </SubscriptionRoute>
             </ProtectedRoute>
           }
         />

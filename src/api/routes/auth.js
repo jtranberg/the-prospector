@@ -156,6 +156,16 @@ function getSafeUser(user, workspace = null) {
     lifetimeAccess: user.lifetimeAccess,
     mustChangePassword: user.mustChangePassword,
 
+    mediaCertId: user.mediaCertId || "",
+    mediaCertificationStatus:
+      user.mediaCertificationStatus || "not_requested",
+    mediaCertificationRequestedAt:
+      user.mediaCertificationRequestedAt || null,
+    mediaCertificationApprovedAt:
+      user.mediaCertificationApprovedAt || null,
+    mediaCertificationRejectedAt:
+      user.mediaCertificationRejectedAt || null,
+
     workspace: getSafeWorkspace(workspace),
   };
 }
