@@ -1,13 +1,26 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 
-const API_BASE = "http://localhost:5050/api";
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
+
+const API_BASE = `${API_URL}/api`;
+
+function hasTemporaryEliteId(claim) {
+  const eliteId = String(claim?.eliteId || "").trim();
+
+  return !eliteId || eliteId.toUpperCase().startsWith("PLAYER-");
+}
 
 export default function AdminClaimsPage() {
   const { token, user } = useAuth();
 
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeClaimId, setActiveClaimId] = useState("");
+  const [eliteIdInputs, setEliteIdInputs] = useState({});
   const [actionMessage, setActionMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -24,15 +37,15 @@ export default function AdminClaimsPage() {
         },
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || "Could not load pending claims.");
+        throw new Error(data.error || "Could not load player claims.");
       }
 
       setClaims(data.claims || []);
     } catch (err) {
-      setError(err.message || "Could not load pending claims.");
+      setError(err.message || "Could not load player claims.");
     } finally {
       setLoading(false);
     }
@@ -40,6 +53,7 @@ export default function AdminClaimsPage() {
 
   async function updateClaimStatus(claimId, action) {
     try {
+      setActiveClaimId(claimId);
       setActionMessage("");
       setError("");
 
@@ -57,7 +71,7 @@ export default function AdminClaimsPage() {
         },
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.error || `Could not ${action} claim.`);
@@ -67,6 +81,55 @@ export default function AdminClaimsPage() {
       await loadClaims();
     } catch (err) {
       setError(err.message || `Could not ${action} claim.`);
+    } finally {
+      setActiveClaimId("");
+    }
+  }
+
+  async function attachEliteId(event, claim) {
+    event.preventDefault();
+
+    const eliteId = String(eliteIdInputs[claim._id] || "").trim();
+
+    if (!eliteId) {
+      setError("Enter the Elite ID or paste the Elite Prospects player URL.");
+      return;
+    }
+
+    try {
+      setActiveClaimId(claim._id);
+      setActionMessage("");
+      setError("");
+
+      const response = await fetch(
+        `${API_BASE}/player-claims/${claim._id}/elite-id`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ eliteId }),
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not attach the Elite ID.");
+      }
+
+      setEliteIdInputs((current) => {
+        const next = { ...current };
+        delete next[claim._id];
+        return next;
+      });
+      setActionMessage(data.message || "Elite ID attached successfully.");
+      await loadClaims();
+    } catch (err) {
+      setError(err.message || "Could not attach the Elite ID.");
+    } finally {
+      setActiveClaimId("");
     }
   }
 
@@ -74,25 +137,19 @@ export default function AdminClaimsPage() {
     let ignore = false;
 
     async function fetchClaims() {
-      if (!token || !isAdmin) {
-        if (!ignore) setLoading(false);
-        return;
-      }
+      if (!token || !isAdmin) return;
 
       try {
-        setLoading(true);
-        setError("");
-
         const response = await fetch(`${API_BASE}/player-claims/pending`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          throw new Error(data.error || "Could not load pending claims.");
+          throw new Error(data.error || "Could not load player claims.");
         }
 
         if (!ignore) {
@@ -100,7 +157,7 @@ export default function AdminClaimsPage() {
         }
       } catch (err) {
         if (!ignore) {
-          setError(err.message || "Could not load pending claims.");
+          setError(err.message || "Could not load player claims.");
         }
       } finally {
         if (!ignore) {
@@ -109,7 +166,7 @@ export default function AdminClaimsPage() {
       }
     }
 
-    fetchClaims();
+    void fetchClaims();
 
     return () => {
       ignore = true;
@@ -137,11 +194,11 @@ export default function AdminClaimsPage() {
         <h1>Player Claim Approvals</h1>
 
         <p className="muted">
-          Review pending player verification requests and approve access when
-          the athlete has been confirmed.
+          Review player verification requests and attach official Elite IDs
+          after they are supplied by approved players.
         </p>
 
-        {loading && <p className="muted">Loading pending claims...</p>}
+        {loading && <p className="muted">Loading player claims...</p>}
         {error && <p className="error-text">{error}</p>}
         {actionMessage && <p className="success-text">{actionMessage}</p>}
       </section>
@@ -149,58 +206,129 @@ export default function AdminClaimsPage() {
       <section className="dashboard-card">
         <div className="section-header">
           <div>
-            <p className="eyebrow">Pending</p>
-            <h2>{claims.length} Verification Requests</h2>
+            <p className="eyebrow">Admin Review</p>
+            <h2>
+              {claims.length} Player Request{claims.length === 1 ? "" : "s"}
+            </h2>
           </div>
         </div>
 
         {!loading && claims.length === 0 && (
-          <p className="muted">No pending player claims right now.</p>
+          <p className="muted">No player claims require attention.</p>
         )}
 
         <div className="claim-list">
-          {claims.map((claim) => (
-            <article className="claim-card" key={claim._id}>
-              <div>
-                <p className="eyebrow">{claim.claimType}</p>
-                <h3>{claim.playerName}</h3>
+          {claims.map((claim) => {
+            const isWorking = activeClaimId === claim._id;
+            const needsEliteId =
+              claim.status === "approved" &&
+              Boolean(claim.prospectId) &&
+              hasTemporaryEliteId(claim);
+            const approvalNeedsCompletion =
+              claim.status === "approved" && !claim.prospectId;
 
-                <p className="muted">
-                  Email: {claim.contactEmail || "No email provided"}
-                </p>
+            return (
+              <article className="claim-card" key={claim._id}>
+                <div>
+                  <p className="eyebrow">{claim.claimType}</p>
+                  <h3>{claim.playerName}</h3>
 
-                <p className="muted">
-                  Elite ID: {claim.eliteId || "Not provided"}
-                </p>
+                  <p className="muted">
+                    Email: {claim.contactEmail || "No email provided"}
+                  </p>
 
-                <p className="muted">
-                  Prospect ID: {claim.prospectId || "New player profile"}
-                </p>
+                  <p className="muted">
+                    Elite ID:{" "}
+                    {hasTemporaryEliteId(claim)
+                      ? "Pending"
+                      : claim.eliteId}
+                  </p>
 
-                <p className="muted">
-                  Status: <strong>{claim.status}</strong>
-                </p>
-              </div>
+                  <p className="muted">
+                    Prospect ID: {claim.prospectId || "New player profile"}
+                  </p>
 
-              <div className="dashboard-actions">
-                <button
-                  className="button-link"
-                  type="button"
-                  onClick={() => updateClaimStatus(claim._id, "approve")}
-                >
-                  Approve
-                </button>
+                  <p className="muted">
+                    Status: <strong>{claim.status}</strong>
+                  </p>
+                </div>
 
-                <button
-                  className="button-link secondary"
-                  type="button"
-                  onClick={() => updateClaimStatus(claim._id, "reject")}
-                >
-                  Reject
-                </button>
-              </div>
-            </article>
-          ))}
+                {claim.status === "pending" && (
+                  <div className="dashboard-actions">
+                    <button
+                      className="button-link"
+                      type="button"
+                      onClick={() =>
+                        updateClaimStatus(claim._id, "approve")
+                      }
+                      disabled={isWorking}
+                    >
+                      {isWorking ? "Working..." : "Approve"}
+                    </button>
+
+                    <button
+                      className="button-link secondary"
+                      type="button"
+                      onClick={() => updateClaimStatus(claim._id, "reject")}
+                      disabled={isWorking}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+
+                {approvalNeedsCompletion && (
+                  <div className="dashboard-actions">
+                    <button
+                      className="button-link"
+                      type="button"
+                      onClick={() =>
+                        updateClaimStatus(claim._id, "approve")
+                      }
+                      disabled={isWorking}
+                    >
+                      {isWorking ? "Working..." : "Complete Approval"}
+                    </button>
+                  </div>
+                )}
+
+                {needsEliteId && (
+                  <form
+                    className="family-player-search"
+                    onSubmit={(event) => attachEliteId(event, claim)}
+                  >
+                    <label htmlFor={`elite-id-${claim._id}`}>
+                      Official Elite ID
+                    </label>
+
+                    <input
+                      id={`elite-id-${claim._id}`}
+                      className="scout-input"
+                      type="text"
+                      inputMode="numeric"
+                      value={eliteIdInputs[claim._id] || ""}
+                      onChange={(event) =>
+                        setEliteIdInputs((current) => ({
+                          ...current,
+                          [claim._id]: event.target.value,
+                        }))
+                      }
+                      placeholder="Elite ID or player profile URL"
+                      disabled={isWorking}
+                    />
+
+                    <button
+                      className="button-link"
+                      type="submit"
+                      disabled={isWorking}
+                    >
+                      {isWorking ? "Attaching..." : "Attach Elite ID"}
+                    </button>
+                  </form>
+                )}
+              </article>
+            );
+          })}
         </div>
       </section>
     </main>

@@ -1540,7 +1540,6 @@ td small {
 
     order: 3;
   }
-  
 
  .nav-links {
     display: none;
@@ -2709,4 +2708,77 @@ td small {
 
 .section-toggle.open .toggle-icon {
     transform: rotate(180deg);
+}
+
+/* =====================================================
+   AUTH PAGES
+   Keeps long headings readable and separated on mobile.
+   ===================================================== */
+
+.auth-card {
+  max-width: 640px;
+  margin: 15px auto 0;
+  overflow: visible;
+}
+
+.auth-card > .eyebrow {
+  margin-bottom: 12px;
+}
+
+.auth-card h1 {
+  max-width: 100%;
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.auth-card > .muted {
+  margin: 0 0 18px;
+  line-height: 1.55;
+}
+
+.auth-form {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  margin: 24px 0 18px;
+}
+
+.auth-form label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.auth-form .scout-input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .auth-card {
+    margin-top: 0;
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+
+  .auth-card h1 {
+    margin-bottom: 14px;
+    font-size: clamp(1.8rem, 9vw, 2.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .auth-form {
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .auth-form .button-link {
+    width: 100%;
+    min-height: 44px;
+  }
 }

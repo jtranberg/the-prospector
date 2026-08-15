@@ -29,13 +29,21 @@ export default function PlayerDashboardPage() {
   const { user, token } = useAuth();
 
   const workspaceName = user?.workspaceName || "My Prospector";
+  const storageIdentity = String(
+    user?._id || user?.id || user?.email || "anonymous",
+  )
+    .trim()
+    .toLowerCase();
+  const myPlayerKey = `${MY_PLAYER_KEY}:${storageIdentity}`;
+  const recentPlayerSearchesKey =
+    `${RECENT_PLAYER_SEARCHES_KEY}:${storageIdentity}`;
 
   const [myPlayer, setMyPlayer] = useState(() =>
-    loadFromStorage(MY_PLAYER_KEY, null),
+    loadFromStorage(myPlayerKey, null),
   );
 
   const [recentSearches, setRecentSearches] = useState(() =>
-    loadFromStorage(RECENT_PLAYER_SEARCHES_KEY, []),
+    loadFromStorage(recentPlayerSearchesKey, []),
   );
 
   const [nationalityStats, setNationalityStats] = useState([]);
@@ -88,20 +96,20 @@ export default function PlayerDashboardPage() {
 
     setRecentSearches(nextSearches);
     localStorage.setItem(
-      RECENT_PLAYER_SEARCHES_KEY,
+      recentPlayerSearchesKey,
       JSON.stringify(nextSearches),
     );
   }
 
   function saveMyPlayer(player) {
     setMyPlayer(player);
-    localStorage.setItem(MY_PLAYER_KEY, JSON.stringify(player));
+    localStorage.setItem(myPlayerKey, JSON.stringify(player));
     saveRecentSearch(player);
   }
 
   function clearMyPlayer() {
     setMyPlayer(null);
-    localStorage.removeItem(MY_PLAYER_KEY);
+    localStorage.removeItem(myPlayerKey);
     setPlayerQuery("");
   }
 

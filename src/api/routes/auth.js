@@ -23,6 +23,33 @@ const ALLOWED_WORKSPACE_TYPES = [
   // "AGENCY",
 ];
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MINIMUM_PASSWORD_LENGTH = 8;
+const MAXIMUM_PASSWORD_LENGTH = 128;
+const MAXIMUM_EMAIL_LENGTH = 254;
+const MAXIMUM_NAME_LENGTH = 80;
+const MAXIMUM_WORKSPACE_NAME_LENGTH = 100;
+
+function getDefaultWorkspaceName(name, workspaceType) {
+  const ownerName = name || "My";
+
+  switch (workspaceType) {
+    case "PLAYER":
+      return `${ownerName}'s Career`;
+    case "FAMILY":
+      return `${ownerName}'s Family Hub`;
+    case "MEDIA":
+      return `${ownerName}'s Media Desk`;
+    case "TEAM":
+      return `${ownerName}'s Team HQ`;
+    case "FAN":
+      return `${ownerName}'s Fan Hub`;
+    case "SCOUT":
+    default:
+      return `${ownerName}'s Prospector`;
+  }
+}
+
 function getPlanFromWorkspaceType(workspaceType) {
   switch (workspaceType) {
     case "PLAYER":
@@ -178,49 +205,90 @@ router.post("/register", async (req, res) => {
   try {
     const { User, Workspace } = getModels();
 
-    const { name, email, password, workspaceName, workspaceType } = req.body;
+    const { name, email, password, workspaceName, workspaceType } =
+      req.body || {};
 
     const cleanEmail = String(email || "")
       .trim()
       .toLowerCase();
     const cleanName = String(name || "").trim();
-    const cleanWorkspaceName = String(
-      workspaceName || `${cleanName || "Scout"}'s Prospector`,
-    ).trim();
-
-    const cleanWorkspaceType = String(workspaceType || "SCOUT")
+    const cleanWorkspaceType = String(workspaceType || "")
       .trim()
       .toUpperCase();
+    const cleanWorkspaceName = String(workspaceName || "").trim();
 
-    if (!cleanEmail || !password) {
+    if (!cleanName) {
       return res.status(400).json({
-        error: "Email and password are required",
+        error: "Name is required.",
       });
     }
 
-    if (String(password).length < 8) {
+    if (cleanName.length > MAXIMUM_NAME_LENGTH) {
       return res.status(400).json({
-        error: "Password must be at least 8 characters",
+        error: `Name must be ${MAXIMUM_NAME_LENGTH} characters or fewer.`,
+      });
+    }
+
+    if (!cleanEmail) {
+      return res.status(400).json({
+        error: "Email is required.",
+      });
+    }
+
+    if (
+      cleanEmail.length > MAXIMUM_EMAIL_LENGTH ||
+      !EMAIL_PATTERN.test(cleanEmail)
+    ) {
+      return res.status(400).json({
+        error: "Enter a valid email address.",
+      });
+    }
+
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({
+        error: "Password is required.",
+      });
+    }
+
+    if (password.length < MINIMUM_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        error: `Password must be at least ${MINIMUM_PASSWORD_LENGTH} characters.`,
+      });
+    }
+
+    if (password.length > MAXIMUM_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        error: `Password must be ${MAXIMUM_PASSWORD_LENGTH} characters or fewer.`,
       });
     }
 
     if (!ALLOWED_WORKSPACE_TYPES.includes(cleanWorkspaceType)) {
       return res.status(400).json({
-        error: "Invalid workspace type",
+        error: "Choose a valid account type.",
       });
     }
+
+    if (cleanWorkspaceName.length > MAXIMUM_WORKSPACE_NAME_LENGTH) {
+      return res.status(400).json({
+        error: `Workspace name must be ${MAXIMUM_WORKSPACE_NAME_LENGTH} characters or fewer.`,
+      });
+    }
+
+    const resolvedWorkspaceName =
+      cleanWorkspaceName ||
+      getDefaultWorkspaceName(cleanName, cleanWorkspaceType);
 
     const existingUser = await User.findOne({ email: cleanEmail });
 
     if (existingUser) {
       return res.status(409).json({
-        error: "An account already exists for that email",
+        error: "An account already exists for that email.",
       });
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const baseSlug = createSlug(cleanWorkspaceName) || "prospector-workspace";
+    const baseSlug = createSlug(resolvedWorkspaceName) || "prospector-workspace";
     let slug = baseSlug;
     let suffix = 2;
 
@@ -234,7 +302,7 @@ router.post("/register", async (req, res) => {
     const workspacePlan = cleanWorkspaceType === "TEAM" ? "TEAM" : "SCOUT";
 
     const workspace = await Workspace.create({
-      name: cleanWorkspaceName,
+      name: resolvedWorkspaceName,
       slug,
       ownerId: userId,
       workspaceType: cleanWorkspaceType,
@@ -271,8 +339,17 @@ router.post("/register", async (req, res) => {
   } catch (error) {
     console.error("Register error:", error);
 
+    if (
+      error?.code === 11000 &&
+      (error?.keyPattern?.email || error?.keyValue?.email)
+    ) {
+      return res.status(409).json({
+        error: "An account already exists for that email.",
+      });
+    }
+
     return res.status(500).json({
-      error: "Registration failed",
+      error: "Registration is temporarily unavailable.",
     });
   }
 });

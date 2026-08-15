@@ -7,6 +7,20 @@ const router = express.Router();
 
 const VERIFICATION_EMAIL = "united.sports.prospects@gmail.com";
 
+function normalizeEliteId(value) {
+  const candidate = String(value || "").trim();
+
+  if (!candidate) return "";
+
+  const urlMatch = candidate.match(
+    /eliteprospects\.com\/player\/(\d+)(?:\/|$)/i,
+  );
+
+  const resolvedId = urlMatch?.[1] || candidate;
+
+  return /^\d+$/.test(resolvedId) ? resolvedId : "";
+}
+
 router.post("/request", requireAuth, async (req, res) => {
   try {
     const {
@@ -155,6 +169,11 @@ router.get("/pending", requireAuth, requireAdmin, async (req, res) => {
         {
           status: "approved",
           claimType: "new_player_profile",
+          eliteId: /^PLAYER-/i,
+        },
+        {
+          status: "approved",
+          claimType: "new_player_profile",
           prospectId: null,
         },
       ],
@@ -172,6 +191,100 @@ router.get("/pending", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const eliteId = normalizeEliteId(req.body.eliteId);
+
+    if (!eliteId) {
+      return res.status(400).json({
+        error: "Enter a valid numeric Elite ID or Elite Prospects player URL.",
+      });
+    }
+
+    const claim = await PlayerClaim.findById(req.params.id);
+
+    if (!claim) {
+      return res.status(404).json({
+        error: "Claim not found.",
+      });
+    }
+
+    if (claim.status !== "approved" || !claim.prospectId) {
+      return res.status(400).json({
+        error: "Approve and create the player profile before attaching an Elite ID.",
+      });
+    }
+
+    const prospect = await Prospect.findById(claim.prospectId);
+
+    if (!prospect) {
+      return res.status(404).json({
+        error: "Prospect not found.",
+      });
+    }
+
+    const currentEliteId = String(prospect.eliteId || "").trim();
+
+    if (currentEliteId && !currentEliteId.toUpperCase().startsWith("PLAYER-")) {
+      if (currentEliteId === eliteId) {
+        return res.json({
+          message: "This Elite ID is already attached to the player profile.",
+          claim,
+          prospect,
+        });
+      }
+
+      return res.status(409).json({
+        error: "This player profile already has an official Elite ID.",
+      });
+    }
+
+    const duplicateProspect = await Prospect.findOne({
+      eliteId,
+      _id: { $ne: prospect._id },
+    });
+
+    if (duplicateProspect) {
+      return res.status(409).json({
+        error: "That Elite ID is already attached to another player profile.",
+      });
+    }
+
+    const temporaryEliteId = prospect.eliteId;
+
+    prospect.eliteId = eliteId;
+    await prospect.save();
+
+    claim.eliteId = eliteId;
+    claim.adminNotes = [
+      claim.adminNotes,
+      `Elite ID ${eliteId} attached; replaced ${temporaryEliteId}.`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    await claim.save();
+
+    res.json({
+      message: "Elite ID attached. Official-record enrichment is now available.",
+      claim,
+      prospect,
+    });
+  } catch (error) {
+    console.error("Unable to attach Elite ID:", error);
+
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        error: "That Elite ID is already attached to another player profile.",
+      });
+    }
+
+    res.status(500).json({
+      error: "Could not attach the Elite ID.",
+    });
+  }
+});
+
 router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
   try {
     const claim = await PlayerClaim.findById(req.params.id);
@@ -182,7 +295,6 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
       });
     }
 
-    // A fully completed approval is safely idempotent.
     if (claim.status === "approved" && claim.prospectId) {
       const prospect = await Prospect.findById(claim.prospectId);
 
@@ -198,7 +310,6 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
     if (claim.claimType === "new_player_profile") {
       const profile = claim.profileData || {};
 
-      // New players may not have an Elite Prospects ID yet.
       const resolvedEliteId =
         claim.eliteId?.trim() || `PLAYER-${claim._id.toString()}`;
 

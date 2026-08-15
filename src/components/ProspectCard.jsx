@@ -10,6 +10,14 @@ function formatValue(value, fallback = "N/A") {
     : value;
 }
 
+// New Prospector-created profiles use a temporary PLAYER-... identifier until
+// Elite Prospects creates an official profile and assigns its permanent ID.
+function isEliteIdPending(player) {
+  const candidateId = String(player?.eliteId || player?.id || "").trim();
+
+  return !candidateId || candidateId.toUpperCase().startsWith("PLAYER-");
+}
+
 // Age supports manual scout entry first, then Elite age.
 function formatAge(player) {
   if (player.manualAge) return `${player.manualAge} ⭐`;
@@ -93,6 +101,10 @@ function getDecision(score) {
 
 // Creates a simple human-readable scout recommendation.
 function getScoutNote(player, score, ppg) {
+  if (isEliteIdPending(player)) {
+    return "Prospector profile. Elite Prospects ID pending before enrichment.";
+  }
+
   if (!player.enriched) return "Basic profile. Enrich before final ranking.";
   if (score >= 80) return "Strong invite signal. Move up the review board.";
   if (ppg >= 1) return "Strong production signal. Worth a deeper look.";
@@ -317,6 +329,7 @@ function ProspectCard({
     : null;
 
   const eliteId = activePlayer.eliteId || activePlayer.id;
+  const eliteIdPending = isEliteIdPending(activePlayer);
 
   const score = getProspectScore(activePlayer);
   const ppg = Number(getPPG(activePlayer)) || 0;
@@ -549,10 +562,30 @@ function ProspectCard({
             className="intel-button"
             type="button"
             onClick={onEnrich}
-            disabled={enriching || !onEnrich}
+            disabled={eliteIdPending || enriching || !onEnrich}
+            title={
+              eliteIdPending
+                ? "An official Elite ID is required before this record can be preserved."
+                : "Preserve the latest official Elite Prospects record."
+            }
           >
-            {enriching ? "Preserving..." : "Preserve Official Record"}
+            {eliteIdPending
+              ? "Preserve Official Record - Elite ID Required"
+              : enriching
+                ? "Preserving..."
+                : "Preserve Official Record"}
           </button>
+        )}
+
+        {canShowEnrich && eliteIdPending && (
+          <a
+            className="intel-button"
+            href="https://help.eliteprospects.com/help/add-a-player-staff-to-elite-prospects"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Apply for Elite Prospects Profile
+          </a>
         )}
 
         {/* SCOUT / MEDIA / ADMIN only: podcast talking-point brief. */}
@@ -804,13 +837,21 @@ function ProspectCard({
 
           <div>
             <span>Elite ID</span>
-            <strong>{activePlayer.eliteId || activePlayer.id || "N/A"}</strong>
+            <strong>
+              {eliteIdPending
+                ? "Pending"
+                : activePlayer.eliteId || activePlayer.id || "N/A"}
+            </strong>
           </div>
 
           <div>
             <span>Source</span>
             <strong>
-              {activePlayer.source === "elite_prospects" ? "Elite" : "CSV"}
+              {eliteIdPending
+                ? "Prospector"
+                : activePlayer.source === "elite_prospects"
+                  ? "Elite"
+                  : "CSV"}
             </strong>
           </div>
         </div>

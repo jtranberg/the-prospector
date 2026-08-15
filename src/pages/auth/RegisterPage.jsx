@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MINIMUM_PASSWORD_LENGTH = 8;
+
 function getWorkspaceLabels(workspaceType) {
   switch (workspaceType) {
     case "":
@@ -110,6 +113,10 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const labels = getWorkspaceLabels(form.workspaceType);
+  const passwordIsLongEnough =
+    form.password.length >= MINIMUM_PASSWORD_LENGTH;
+  const passwordsMatch =
+    Boolean(form.confirmPassword) && form.password === form.confirmPassword;
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -118,14 +125,42 @@ export default function RegisterPage() {
       ...current,
       [name]: value,
     }));
+
+    if (error) setError("");
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
+    const cleanName = form.name.trim();
+    const cleanWorkspaceName = form.workspaceName.trim();
+    const cleanEmail = form.email.trim().toLowerCase();
+
+    if (!cleanName) {
+      setError("Please enter your name.");
+      return;
+    }
+
     if (!form.workspaceType) {
       setError("Please choose an account type.");
+      return;
+    }
+
+    if (!cleanEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!passwordIsLongEnough) {
+      setError(
+        `Password must be at least ${MINIMUM_PASSWORD_LENGTH} characters.`,
+      );
       return;
     }
 
@@ -134,19 +169,14 @@ export default function RegisterPage() {
       return;
     }
 
-    if (form.password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-
     try {
       setLoading(true);
 
       await register({
-        name: form.name,
-        workspaceName: form.workspaceName,
+        name: cleanName,
+        workspaceName: cleanWorkspaceName,
         workspaceType: form.workspaceType,
-        email: form.email,
+        email: cleanEmail,
         password: form.password,
       });
 
@@ -158,24 +188,30 @@ export default function RegisterPage() {
         FAN: "/subscribe/fan",
       };
 
-      const subscriptionRoute =
-        subscriptionRoutes[form.workspaceType];
+      const subscriptionRoute = subscriptionRoutes[form.workspaceType];
 
       if (subscriptionRoute) {
-        navigate(subscriptionRoute, {
-          replace: true,
-        });
-
+        navigate(subscriptionRoute, { replace: true });
         return;
       }
 
-      // TEAM does not currently have a dedicated
-      // Stripe subscription page.
-      navigate("/billing", {
-        replace: true,
-      });
+      navigate("/billing", { replace: true });
     } catch (err) {
-      setError(err.message || "Registration failed.");
+      const message = String(err?.message || "");
+
+      if (err?.status === 409 || /already exists/i.test(message)) {
+        setError(
+          "An account already exists for this email. Try logging in or reset your password.",
+        );
+      } else if (err instanceof TypeError) {
+        setError(
+          "We could not reach the registration service. Please try again.",
+        );
+      } else if (err?.status >= 500) {
+        setError("Registration is temporarily unavailable. Please try again.");
+      } else {
+        setError(message || "Registration failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -185,23 +221,15 @@ export default function RegisterPage() {
     <main className="app-shell">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">{labels.eyebrow}</p>
-
         <h1>Register</h1>
-
         <p className="muted">{labels.intro}</p>
 
-        <form
-          className="auth-form"
-          onSubmit={handleSubmit}
-        >
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <label>
             Your Name
-            <br />
-
             <small className="muted">
               Your personal account name used for your profile.
             </small>
-
             <input
               className="scout-input"
               type="text"
@@ -209,17 +237,16 @@ export default function RegisterPage() {
               value={form.name}
               onChange={updateField}
               autoComplete="name"
-              placeholder="eg. User Name"
+              placeholder="e.g. User Name"
+              maxLength={80}
+              required
+              disabled={loading}
             />
           </label>
 
           <label>
             {labels.workspaceLabel}
-
-            <small className="muted">
-              {labels.workspaceDescription}
-            </small>
-
+            <small className="muted">{labels.workspaceDescription}</small>
             <input
               className="scout-input"
               type="text"
@@ -228,6 +255,7 @@ export default function RegisterPage() {
               onChange={updateField}
               placeholder={labels.workspacePlaceholder}
               maxLength={100}
+              disabled={loading}
             />
           </label>
 
@@ -237,53 +265,32 @@ export default function RegisterPage() {
 
           <label>
             I am registering as
-
             <small className="muted">
-              <br />
-              Select the experience that best matches how
-              you&apos;ll use The Prospector.
+              Select the experience that best matches how you&apos;ll use The
+              Prospector.
             </small>
-
             <select
               className="scout-input"
               name="workspaceType"
               value={form.workspaceType}
               onChange={updateField}
               required
+              disabled={loading}
             >
               <option value="" disabled>
                 Choose your account type...
               </option>
-
-              <option value="SCOUT">
-                Scout / Prospector
-              </option>
-
-              <option value="PLAYER">
-                Player / Career
-              </option>
-
-              <option value="FAMILY">
-                Family Hub
-              </option>
-
-              <option value="MEDIA">
-                Media Desk
-              </option>
-
-              <option value="TEAM">
-                Team HQ
-              </option>
-
-              <option value="FAN">
-                Fan Hub
-              </option>
+              <option value="SCOUT">Scout / Prospector</option>
+              <option value="PLAYER">Player / Career</option>
+              <option value="FAMILY">Family Hub</option>
+              <option value="MEDIA">Media Desk</option>
+              <option value="TEAM">Team HQ</option>
+              <option value="FAN">Fan Hub</option>
             </select>
           </label>
 
           <label>
             Email
-
             <input
               className="scout-input"
               type="email"
@@ -291,13 +298,22 @@ export default function RegisterPage() {
               value={form.email}
               onChange={updateField}
               autoComplete="email"
+              inputMode="email"
+              maxLength={254}
               required
+              disabled={loading}
             />
           </label>
 
           <label>
             Password
-
+            <small className="muted">
+              Use at least {MINIMUM_PASSWORD_LENGTH} characters.
+              {form.password &&
+                (passwordIsLongEnough
+                  ? " Requirement met."
+                  : ` ${MINIMUM_PASSWORD_LENGTH - form.password.length} more required.`)}
+            </small>
             <input
               className="scout-input"
               type="password"
@@ -305,13 +321,19 @@ export default function RegisterPage() {
               value={form.password}
               onChange={updateField}
               autoComplete="new-password"
+              minLength={MINIMUM_PASSWORD_LENGTH}
               required
+              disabled={loading}
             />
           </label>
 
           <label>
             Confirm Password
-
+            {form.confirmPassword && (
+              <small className={passwordsMatch ? "success-text" : "muted"}>
+                {passwordsMatch ? "Passwords match." : "Passwords must match."}
+              </small>
+            )}
             <input
               className="scout-input"
               type="password"
@@ -319,28 +341,25 @@ export default function RegisterPage() {
               value={form.confirmPassword}
               onChange={updateField}
               autoComplete="new-password"
+              minLength={MINIMUM_PASSWORD_LENGTH}
               required
+              disabled={loading}
             />
           </label>
 
           {error && (
-            <p className="error-text">{error}</p>
+            <p className="error-text" role="alert">
+              {error}
+            </p>
           )}
 
-          <button
-            className="button-link"
-            type="submit"
-            disabled={loading}
-          >
-            {loading
-              ? labels.loading
-              : labels.submit}
+          <button className="button-link" type="submit" disabled={loading}>
+            {loading ? labels.loading : labels.submit}
           </button>
         </form>
 
         <p className="muted">
-          Already have an account?{" "}
-          <Link to="/login">Log in here</Link>
+          Already have an account? <Link to="/login">Log in here</Link>
         </p>
       </section>
     </main>
