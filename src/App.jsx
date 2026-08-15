@@ -133,7 +133,7 @@ function App() {
     (a, b) => getProspectScore(b) - getProspectScore(a),
   );
 
-  const FOOTBALL_APP_URL = import.meta.env.VITE_FOOTBALL_APP_URL || "";
+  // const FOOTBALL_APP_URL = import.meta.env.VITE_FOOTBALL_APP_URL || "";
 
   const mySports = [
     {
@@ -142,12 +142,12 @@ function App() {
       href: "/dashboard",
       external: false,
     },
-    {
-      key: "football",
-      label: "🏈 Football Prospects",
-      href: FOOTBALL_APP_URL,
-      external: true,
-    },
+    // {
+    //   key: "football",
+    //   label: "🏈 Football Prospects",
+    //   href: FOOTBALL_APP_URL,
+    //   external: true,
+    // },
   ];
 
   return (
