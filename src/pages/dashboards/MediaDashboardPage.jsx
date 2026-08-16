@@ -207,46 +207,48 @@ export default function MediaDashboardPage() {
     });
   }
 
-  function openCertificationEmail() {
-    const emailSubject = "Prospector Media Certification Request";
-    const emailBody = [
-      "Hello App Intelligence,",
-      "",
-      "I am requesting Prospector Certified Media approval.",
-      "",
-      `Name: ${user?.name || "Media Member"}`,
-      `Account email: ${user?.email || "Not provided"}`,
-      `Workspace: ${workspaceName}`,
-      "Request status: Pending Admin approval",
-      "",
-      "This request has also been recorded in the Prospector Admin dashboard.",
-    ].join("\n");
+function getCertificationEmailUrl() {
+  const emailSubject = "Prospector Media Certification Request";
 
-    window.location.href =
-      `mailto:appintelligence.ca@gmail.com` +
-      `?subject=${encodeURIComponent(emailSubject)}` +
-      `&body=${encodeURIComponent(emailBody)}`;
-  }
+  const emailBody = [
+    "Hello App Intelligence,",
+    "",
+    "I am requesting Prospector Certified Media approval.",
+    "",
+    `Name: ${user?.name || "Media Member"}`,
+    `Account email: ${user?.email || "Not provided"}`,
+    `Workspace: ${workspaceName}`,
+    "Request status: Pending Admin approval",
+    "",
+    "This request has also been recorded in the Prospector Admin dashboard.",
+  ].join("\n");
+
+  return (
+    "mailto:appintelligence.ca@gmail.com" +
+    `?subject=${encodeURIComponent(emailSubject)}` +
+    `&body=${encodeURIComponent(emailBody)}`
+  );
+}
 
   async function handleCertificationRequest() {
     try {
       setRequestingCertification(true);
       setCertificationMessage("");
 
-      const requestPromise = fetch(
-        `${API_URL}/api/media-certifications/request`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        },
-      );
+     
 
-      // Launch the prepared email during the original button click so the
-      // browser does not block it after the asynchronous request completes.
-      openCertificationEmail();
+      const requestPromise = fetch(
+  `${API_URL}/api/media-certifications/request`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    keepalive: true,
+  },
+);
+      
 
       const response = await requestPromise;
 
@@ -428,18 +430,25 @@ export default function MediaDashboardPage() {
       {certificationStatus === "pending" ? (
         <p className="status-pill">Certification Pending</p>
       ) : (
-        <button
-          className="button-link"
-          type="button"
-          onClick={handleCertificationRequest}
-          disabled={requestingCertification}
-        >
-          {requestingCertification
-            ? "Submitting..."
-            : certificationStatus === "rejected"
-              ? "Request Certification Again"
-              : "Request Certification"}
-        </button>
+      <a
+  className="button-link"
+  href={getCertificationEmailUrl()}
+  onClick={(event) => {
+    if (requestingCertification) {
+      event.preventDefault();
+      return;
+    }
+
+    void handleCertificationRequest();
+  }}
+  aria-disabled={requestingCertification}
+>
+  {requestingCertification
+    ? "Submitting..."
+    : certificationStatus === "rejected"
+      ? "Request Certification Again"
+      : "Request Certification"}
+</a>
       )}
 
       {certificationMessage && (
