@@ -30,6 +30,16 @@ const MAXIMUM_EMAIL_LENGTH = 254;
 const MAXIMUM_NAME_LENGTH = 80;
 const MAXIMUM_WORKSPACE_NAME_LENGTH = 100;
 
+const COMMON_EMAIL_SUFFIXES = ["com", "net", "org", "ca", "co", "io"];
+
+function hasDuplicatedEmailSuffix(email) {
+  const domain = String(email).split("@")[1] || "";
+
+  return COMMON_EMAIL_SUFFIXES.some((suffix) =>
+    domain.endsWith(`.${suffix}${suffix}`),
+  );
+}
+
 function getDefaultWorkspaceName(name, workspaceType) {
   const ownerName = name || "My";
 
@@ -236,13 +246,15 @@ router.post("/register", async (req, res) => {
     }
 
     if (
-      cleanEmail.length > MAXIMUM_EMAIL_LENGTH ||
-      !EMAIL_PATTERN.test(cleanEmail)
-    ) {
-      return res.status(400).json({
-        error: "Enter a valid email address.",
-      });
-    }
+  cleanEmail.length > MAXIMUM_EMAIL_LENGTH ||
+  !EMAIL_PATTERN.test(cleanEmail) ||
+  hasDuplicatedEmailSuffix(cleanEmail)
+) {
+  return res.status(400).json({
+    error:
+      "Please check your email address. The domain ending may have been entered twice.",
+  });
+}
 
     if (typeof password !== "string" || !password) {
       return res.status(400).json({

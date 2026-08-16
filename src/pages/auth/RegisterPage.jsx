@@ -4,6 +4,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const COMMON_EMAIL_SUFFIXES = ["com", "net", "org", "ca", "co", "io"];
+
+function hasDuplicatedEmailSuffix(email) {
+  const domain = String(email).split("@")[1] || "";
+
+  return COMMON_EMAIL_SUFFIXES.some((suffix) =>
+    domain.endsWith(`.${suffix}${suffix}`),
+  );
+}
 const MINIMUM_PASSWORD_LENGTH = 8;
 
 function getWorkspaceLabels(workspaceType) {
@@ -152,10 +161,15 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!EMAIL_PATTERN.test(cleanEmail)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+   if (
+  !EMAIL_PATTERN.test(cleanEmail) ||
+  hasDuplicatedEmailSuffix(cleanEmail)
+) {
+  setError(
+    "Please check your email address. The domain ending may have been entered twice.",
+  );
+  return;
+}
 
     if (!passwordIsLongEnough) {
       setError(
