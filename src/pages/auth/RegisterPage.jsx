@@ -114,6 +114,7 @@ export default function RegisterPage() {
     workspaceName: "",
     workspaceType: "",
     email: "",
+    confirmEmail: "",
     password: "",
     confirmPassword: "",
   });
@@ -122,8 +123,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const labels = getWorkspaceLabels(form.workspaceType);
-  const passwordIsLongEnough =
-    form.password.length >= MINIMUM_PASSWORD_LENGTH;
+  const passwordIsLongEnough = form.password.length >= MINIMUM_PASSWORD_LENGTH;
   const passwordsMatch =
     Boolean(form.confirmPassword) && form.password === form.confirmPassword;
 
@@ -145,6 +145,7 @@ export default function RegisterPage() {
     const cleanName = form.name.trim();
     const cleanWorkspaceName = form.workspaceName.trim();
     const cleanEmail = form.email.trim().toLowerCase();
+    const cleanConfirmEmail = form.confirmEmail.trim().toLowerCase();
 
     if (!cleanName) {
       setError("Please enter your name.");
@@ -161,15 +162,20 @@ export default function RegisterPage() {
       return;
     }
 
-   if (
-  !EMAIL_PATTERN.test(cleanEmail) ||
-  hasDuplicatedEmailSuffix(cleanEmail)
-) {
-  setError(
-    "Please check your email address. The domain ending may have been entered twice.",
-  );
-  return;
-}
+    if (cleanEmail !== cleanConfirmEmail) {
+      setError("Email addresses do not match.");
+      return;
+    }
+
+    if (
+      !EMAIL_PATTERN.test(cleanEmail) ||
+      hasDuplicatedEmailSuffix(cleanEmail)
+    ) {
+      setError(
+        "Please check your email address. The domain ending may have been entered twice.",
+      );
+      return;
+    }
 
     if (!passwordIsLongEnough) {
       setError(
@@ -312,6 +318,21 @@ export default function RegisterPage() {
               value={form.email}
               onChange={updateField}
               autoComplete="email"
+              inputMode="email"
+              maxLength={254}
+              required
+              disabled={loading}
+            />
+          </label>
+          <label>
+            Confirm Email
+            <input
+              className="scout-input"
+              type="email"
+              name="confirmEmail"
+              value={form.confirmEmail}
+              onChange={updateField}
+              autoComplete="off"
               inputMode="email"
               maxLength={254}
               required
