@@ -322,7 +322,7 @@ export default function PlayerDashboardPage() {
     ].join("\n");
 
     window.location.href =
-      "mailto:united.sports.prospects@gmail.com" +
+      "mailto:appintelligence.ca@gmail.com" +
       `?subject=${encodeURIComponent(emailSubject)}` +
       `&body=${encodeURIComponent(emailBody)}`;
   }

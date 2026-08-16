@@ -5,7 +5,7 @@ import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-const VERIFICATION_EMAIL = "united.sports.prospects@gmail.com";
+const VERIFICATION_EMAIL = "appintelligence.ca@gmail.com";
 
 function normalizeEliteId(value) {
   const candidate = String(value || "").trim();
