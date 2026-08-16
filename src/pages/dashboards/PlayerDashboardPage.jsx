@@ -35,8 +35,7 @@ export default function PlayerDashboardPage() {
     .trim()
     .toLowerCase();
   const myPlayerKey = `${MY_PLAYER_KEY}:${storageIdentity}`;
-  const recentPlayerSearchesKey =
-    `${RECENT_PLAYER_SEARCHES_KEY}:${storageIdentity}`;
+  const recentPlayerSearchesKey = `${RECENT_PLAYER_SEARCHES_KEY}:${storageIdentity}`;
 
   const [myPlayer, setMyPlayer] = useState(() =>
     loadFromStorage(myPlayerKey, null),
@@ -177,10 +176,7 @@ export default function PlayerDashboardPage() {
     ].slice(0, 5);
 
     setRecentSearches(nextSearches);
-    localStorage.setItem(
-      recentPlayerSearchesKey,
-      JSON.stringify(nextSearches),
-    );
+    localStorage.setItem(recentPlayerSearchesKey, JSON.stringify(nextSearches));
   }
 
   function saveMyPlayer(player) {
@@ -334,23 +330,21 @@ export default function PlayerDashboardPage() {
       setRequestingClaim(true);
       setSearchError("");
 
-      const requestPromise = fetch(
-        `${API_URL}/api/player-claims/request`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            claimType: "existing_prospect",
-            prospectId: myPlayer._id,
-            eliteId: myPlayer.eliteId || myPlayer.id || "",
-            playerName: myPlayer.name || "Unknown Player",
-            contactEmail: user?.email || "",
-          }),
+      const requestPromise = fetch(`${API_URL}/api/player-claims/request`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          claimType: "existing_prospect",
+          prospectId: myPlayer._id,
+          eliteId: myPlayer.eliteId || myPlayer.id || "",
+          playerName: myPlayer.name || "Unknown Player",
+          contactEmail: user?.email || "",
+        }),
+        keepalive: true,
+      });
 
       openPlayerVerificationEmail({
         claimType: "existing_prospect",
@@ -406,39 +400,37 @@ export default function PlayerDashboardPage() {
 
       const eliteId = formData.get("eliteId")?.trim() || "";
 
-      const requestPromise = fetch(
-        `${API_URL}/api/player-claims/request`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            claimType: "new_player_profile",
-            playerName,
-            contactEmail,
-            eliteId,
-            jerseyNumber: formData.get("jerseyNumber") || "",
-            dateOfBirth: formData.get("dateOfBirth") || "",
-            nationality: formData.get("nationality")?.trim() || "",
-            placeOfBirth: formData.get("placeOfBirth")?.trim() || "",
-            position: formData.get("position") || "",
-            shoots: formData.get("shoots") || "",
-            catches: formData.get("catches") || "",
-            height: formData.get("height")?.trim() || "",
-            weight: formData.get("weight") || "",
-            team: formData.get("team")?.trim() || "",
-            league: formData.get("league")?.trim() || "",
-            school: formData.get("school")?.trim() || "",
-            graduationYear: formData.get("graduationYear") || "",
-            imageUrl: formData.get("imageUrl")?.trim() || "",
-            videoUrl: formData.get("videoUrl")?.trim() || "",
-            coachName: formData.get("coachName")?.trim() || "",
-            bio: formData.get("bio")?.trim() || "",
-          }),
+      const requestPromise = fetch(`${API_URL}/api/player-claims/request`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          claimType: "new_player_profile",
+          playerName,
+          contactEmail,
+          eliteId,
+          jerseyNumber: formData.get("jerseyNumber") || "",
+          dateOfBirth: formData.get("dateOfBirth") || "",
+          nationality: formData.get("nationality")?.trim() || "",
+          placeOfBirth: formData.get("placeOfBirth")?.trim() || "",
+          position: formData.get("position") || "",
+          shoots: formData.get("shoots") || "",
+          catches: formData.get("catches") || "",
+          height: formData.get("height")?.trim() || "",
+          weight: formData.get("weight") || "",
+          team: formData.get("team")?.trim() || "",
+          league: formData.get("league")?.trim() || "",
+          school: formData.get("school")?.trim() || "",
+          graduationYear: formData.get("graduationYear") || "",
+          imageUrl: formData.get("imageUrl")?.trim() || "",
+          videoUrl: formData.get("videoUrl")?.trim() || "",
+          coachName: formData.get("coachName")?.trim() || "",
+          bio: formData.get("bio")?.trim() || "",
+        }),
+        keepalive: true,
+      });
 
       openPlayerVerificationEmail({
         claimType: "new_player_profile",
@@ -531,14 +523,19 @@ export default function PlayerDashboardPage() {
           </div>
 
           <span className="toggle-icon">
-  {showCreateProfile ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
-</span>
+            {showCreateProfile ? (
+              <ChevronUp size={22} />
+            ) : (
+              <ChevronDown size={22} />
+            )}
+          </span>
         </button>
 
         <p className="muted">
           Can't find your player profile? Create your own verified player
           profile and begin building your permanent hockey record. If you don't
-          yet have an Elite ID, simply leave it blank &mdash; you can link it later.
+          yet have an Elite ID, simply leave it blank &mdash; you can link it
+          later.
         </p>
 
         {/* Keep the dashboard compact until the player opens this section */}
@@ -788,7 +785,8 @@ export default function PlayerDashboardPage() {
               <p className="eyebrow">My Player Card</p>
               <h2>{myPlayer.name || "My Profile"}</h2>
               <p>
-                {myPlayer.nationality || "Nationality unavailable"}{" \u2022 "}
+                {myPlayer.nationality || "Nationality unavailable"}
+                {" \u2022 "}
                 {myPlayer.position || "Position unavailable"}
               </p>
             </div>
