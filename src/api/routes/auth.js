@@ -18,7 +18,7 @@ const ALLOWED_WORKSPACE_TYPES = [
   "PLAYER",
   "FAMILY",
   "MEDIA",
-  "TEAM",
+  // "TEAM",
   "FAN",
   // "AGENCY",
 ];

@@ -16,15 +16,59 @@ export default function RoleDashboardRouter({ prospects }) {
     "SCOUT"
   ).toUpperCase();
 
-  // 👇 TEMPORARY DEBUG
-  console.log("USER:", user);
-  console.log("workspaceType:", workspaceType);
+  const dashboardIdentity = String(
+    user?._id ||
+    user?.id ||
+    user?.email ||
+    "anonymous",
+  )
+    .trim()
+    .toLowerCase();
 
-  if (workspaceType === "PLAYER") return <PlayerDashboardPage />;
-  if (workspaceType === "FAMILY") return <FamilyDashboardPage />;
-  if (workspaceType === "MEDIA") return <MediaDashboardPage />;
-  if (workspaceType === "TEAM") return <TeamDashboardPage />;
-  if (workspaceType === "FAN") return <FanDashboardPage />;
+  if (workspaceType === "PLAYER") {
+    return (
+      <PlayerDashboardPage
+        key={`player:${dashboardIdentity}`}
+      />
+    );
+  }
 
-  return <DashboardPage prospects={prospects} />;
+  if (workspaceType === "FAMILY") {
+    return (
+      <FamilyDashboardPage
+        key={`family:${dashboardIdentity}`}
+      />
+    );
+  }
+
+  if (workspaceType === "MEDIA") {
+    return (
+      <MediaDashboardPage
+        key={`media:${dashboardIdentity}`}
+      />
+    );
+  }
+
+  if (workspaceType === "TEAM") {
+    return (
+      <TeamDashboardPage
+        key={`team:${dashboardIdentity}`}
+      />
+    );
+  }
+
+  if (workspaceType === "FAN") {
+    return (
+      <FanDashboardPage
+        key={`fan:${dashboardIdentity}`}
+      />
+    );
+  }
+
+  return (
+    <DashboardPage
+      key={`scout:${dashboardIdentity}`}
+      prospects={prospects}
+    />
+  );
 }

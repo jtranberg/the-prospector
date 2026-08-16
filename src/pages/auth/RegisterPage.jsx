@@ -304,7 +304,7 @@ export default function RegisterPage() {
               <option value="PLAYER">Player / Career</option>
               <option value="FAMILY">Family Hub</option>
               <option value="MEDIA">Media Desk</option>
-              <option value="TEAM">Team HQ</option>
+              {/* <option value="TEAM">Team HQ</option> */}
               <option value="FAN">Fan Hub</option>
             </select>
           </label>
