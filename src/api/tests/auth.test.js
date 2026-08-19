@@ -1,5 +1,12 @@
 import request from "supertest";
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterAll,
+} from "vitest";
 
 import app from "../app.js";
 import { getAuthConnection } from "../db/authDb.js";
@@ -9,6 +16,13 @@ import {
   clearTestDb,
   disconnectTestDb,
 } from "./testDb.js";
+
+const scoutRegistration = {
+  name: "Test Scout",
+  email: "test@example.com",
+  password: "Password123!",
+  workspaceType: "SCOUT",
+};
 
 beforeAll(async () => {
   await connectTestDb();
@@ -26,49 +40,38 @@ describe("Auth API", () => {
   it("registers a user", async () => {
     const response = await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     expect(response.body.user.email).toBe("test@example.com");
     expect(response.body.user.platformRole).toBe("USER");
-expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
+    expect(response.body.user.workspace.workspaceType).toBe("SCOUT");
     expect(response.body.token).toBeTruthy();
   });
 
   it("rejects duplicate email registration", async () => {
     await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     const response = await request(app)
       .post("/api/auth/register")
       .send({
+        ...scoutRegistration,
         name: "Another Scout",
-        email: "test@example.com",
-        password: "Password123!",
       })
       .expect(409);
 
-    expect(response.body.error).toBe("An account already exists for that email");
+    expect(response.body.error).toBe(
+      "An account already exists for that email.",
+    );
   });
 
   it("logs in a registered user", async () => {
     await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     const response = await request(app)
@@ -86,11 +89,7 @@ expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
   it("rejects bad login password", async () => {
     await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     const response = await request(app)
@@ -107,11 +106,7 @@ expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
   it("gets current user with token", async () => {
     const registerResponse = await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     const response = await request(app)
@@ -125,11 +120,7 @@ expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
   it("changes password", async () => {
     const registerResponse = await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     await request(app)
@@ -153,11 +144,7 @@ expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
   it("creates a forgot password reset token", async () => {
     await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     await request(app)
@@ -167,11 +154,11 @@ expect(response.body.user.workspace.workspaceType).toBe("SCOUT");;
       })
       .expect(200);
 
-   const User = getUserModel(getAuthConnection());
+    const User = getUserModel(getAuthConnection());
 
-const user = await User.findOne({ email: "test@example.com" }).select(
-  "+resetPasswordToken +resetPasswordExpires",
-);
+    const user = await User.findOne({
+      email: "test@example.com",
+    }).select("+resetPasswordToken +resetPasswordExpires");
 
     expect(user.resetPasswordToken).toBeTruthy();
     expect(user.resetPasswordExpires).toBeTruthy();
@@ -180,11 +167,7 @@ const user = await User.findOne({ email: "test@example.com" }).select(
   it("deletes private account data", async () => {
     const registerResponse = await request(app)
       .post("/api/auth/register")
-      .send({
-        name: "Test Scout",
-        email: "test@example.com",
-        password: "Password123!",
-      })
+      .send(scoutRegistration)
       .expect(201);
 
     await request(app)
@@ -192,9 +175,11 @@ const user = await User.findOne({ email: "test@example.com" }).select(
       .set("Authorization", `Bearer ${registerResponse.body.token}`)
       .expect(200);
 
-   const User = getUserModel(getAuthConnection());
+    const User = getUserModel(getAuthConnection());
 
-const deletedUser = await User.findOne({ email: "test@example.com" });
+    const deletedUser = await User.findOne({
+      email: "test@example.com",
+    });
 
     expect(deletedUser).toBeNull();
 
