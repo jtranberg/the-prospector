@@ -1,7 +1,10 @@
-/* eslint-disable no-undef */
 import express from "express";
-import Stripe from "stripe";
 
+import {
+  getStripe,
+  getStripeWebhookSecret,
+  getSubscriptionPeriodEnd,
+} from "../config/stripeConfig.js";
 import { getAuthConnection } from "../db/authDb.js";
 import getUserModel from "../models/User.js";
 
@@ -14,16 +17,6 @@ const VALID_SUBSCRIPTION_PLANS = new Set([
   "fan",
   "media",
 ]);
-
-function getStripe() {
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
-  if (!stripeSecretKey) {
-    throw new Error("Missing STRIPE_SECRET_KEY in backend .env file.");
-  }
-
-  return new Stripe(stripeSecretKey);
-}
 
 // Stripe requires the raw request body.
 router.post(
@@ -40,7 +33,7 @@ router.post(
       event = stripe.webhooks.constructEvent(
         req.body,
         signature,
-        process.env.STRIPE_WEBHOOK_SECRET,
+        getStripeWebhookSecret(),
       );
     } catch (error) {
       console.error("Webhook signature verification failed.");
@@ -88,14 +81,16 @@ router.post(
             session.subscription,
           );
 
+          const subscriptionPeriodEnd = getSubscriptionPeriodEnd(subscription);
+
           user.plan = requestedPlan;
           user.subscriptionStatus = subscription.status;
           user.stripeCustomerId = session.customer;
           user.stripeSubscriptionId = session.subscription;
           user.cancelAtPeriodEnd = Boolean(subscription.cancel_at_period_end);
 
-          user.subscriptionEndsAt = subscription.current_period_end
-            ? new Date(subscription.current_period_end * 1000)
+          user.subscriptionEndsAt = subscriptionPeriodEnd
+            ? new Date(subscriptionPeriodEnd * 1000)
             : null;
 
           user.subscriptionUpdatedAt = new Date();
@@ -115,6 +110,8 @@ router.post(
         case "customer.subscription.updated": {
           const subscription = event.data.object;
 
+          const subscriptionPeriodEnd = getSubscriptionPeriodEnd(subscription);
+
           const authConnection = getAuthConnection();
           const User = getUserModel(authConnection);
 
@@ -132,10 +129,8 @@ router.post(
             update.plan = subscriptionPlan;
           }
 
-          if (subscription.current_period_end) {
-            update.subscriptionEndsAt = new Date(
-              subscription.current_period_end * 1000,
-            );
+          if (subscriptionPeriodEnd) {
+            update.subscriptionEndsAt = new Date(subscriptionPeriodEnd * 1000);
           } else {
             update.subscriptionEndsAt = null;
           }

@@ -1,45 +1,14 @@
 /* eslint-disable no-undef */
 import express from "express";
-import Stripe from "stripe";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import {
+  getStripe,
+  getStripeMode,
+  getSubscriptionPeriodEnd,
+  getSubscriptionPlans,
+} from "../config/stripeConfig.js";
 
 const router = express.Router();
-
-/**
- * ------------------------------------------------------------
- * Stripe subscription plan configuration
- * ------------------------------------------------------------
- *
- * These are currently the Stripe TEST price IDs used while the
- * Prospector is still running through sandbox validation.
- *
- * When Stripe is moved to live mode, these environment variables
- * will need to be replaced with the corresponding live Price IDs.
- */
-function getSubscriptionPlans() {
-  return {
-    scout: {
-      priceId: process.env.STRIPE_SCOUT_TEST_PRICE_ID,
-      workspaceType: "SCOUT",
-    },
-    player: {
-      priceId: process.env.STRIPE_PLAYER_TEST_PRICE_ID,
-      workspaceType: "PLAYER",
-    },
-    family: {
-      priceId: process.env.STRIPE_FAMILY_TEST_PRICE_ID,
-      workspaceType: "FAMILY",
-    },
-    fan: {
-      priceId: process.env.STRIPE_FAN_TEST_PRICE_ID,
-      workspaceType: "FAN",
-    },
-    media: {
-      priceId: process.env.STRIPE_MEDIA_TEST_PRICE_ID,
-      workspaceType: "MEDIA",
-    },
-  };
-}
 
 /**
  * Subscription hierarchy.
@@ -54,22 +23,6 @@ const PLAN_LEVELS = {
   media: 3,
   scout: 4,
 };
-
-/**
- * Create the Stripe client only when needed.
- *
- * This lets the application boot normally while still producing
- * a clear error if the Stripe secret key has not been configured.
- */
-function getStripe() {
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
-  if (!stripeSecretKey) {
-    throw new Error("Missing STRIPE_SECRET_KEY in backend .env file.");
-  }
-
-  return new Stripe(stripeSecretKey);
-}
 
 /**
  * ------------------------------------------------------------
@@ -111,7 +64,7 @@ router.post("/create-checkout-session", requireAuth, async (req, res) => {
 
     if (!planConfig.priceId) {
       throw new Error(
-        `Missing Stripe test price ID for the ${requestedPlan} plan.`,
+        `Missing Stripe ${getStripeMode()} price ID for the ${requestedPlan} plan.`,
       );
     }
 
@@ -226,7 +179,7 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
 
     if (!planConfig.priceId) {
       throw new Error(
-        `Missing Stripe test price ID for the ${requestedPlan} plan.`,
+        `Missing Stripe ${getStripeMode()} price ID for the ${requestedPlan} plan.`,
       );
     }
 
@@ -256,10 +209,7 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
      * This avoids introducing mid-trial price changes while we are
      * validating the simpler signup -> trial -> active lifecycle.
      */
-    if (
-      user.subscriptionStatus !== "active" ||
-      !user.stripeSubscriptionId
-    ) {
+    if (user.subscriptionStatus !== "active" || !user.stripeSubscriptionId) {
       return res.status(400).json({
         error: "An active Stripe subscription is required to upgrade.",
       });
@@ -331,17 +281,15 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
       },
     );
 
+    const subscriptionPeriodEnd = getSubscriptionPeriodEnd(updatedSubscription);
+
     user.plan = requestedPlan;
     user.subscriptionStatus = updatedSubscription.status;
-    user.cancelAtPeriodEnd = Boolean(
-      updatedSubscription.cancel_at_period_end,
-    );
+    user.cancelAtPeriodEnd = Boolean(updatedSubscription.cancel_at_period_end);
     user.subscriptionUpdatedAt = new Date();
 
-    if (updatedSubscription.current_period_end) {
-      user.subscriptionEndsAt = new Date(
-        updatedSubscription.current_period_end * 1000,
-      );
+    if (subscriptionPeriodEnd) {
+      user.subscriptionEndsAt = new Date(subscriptionPeriodEnd * 1000);
     }
 
     await user.save();
@@ -409,8 +357,7 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
 
     if (user.lifetimeAccess || user.plan === "founder") {
       return res.status(400).json({
-        error:
-          "Founder accounts do not have a Stripe subscription to cancel.",
+        error: "Founder accounts do not have a Stripe subscription to cancel.",
       });
     }
 
@@ -440,14 +387,14 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
       },
     );
 
+    const subscriptionPeriodEnd = getSubscriptionPeriodEnd(subscription);
+
     user.cancelAtPeriodEnd = true;
     user.subscriptionStatus = subscription.status;
     user.subscriptionUpdatedAt = new Date();
 
-    if (subscription.current_period_end) {
-      user.subscriptionEndsAt = new Date(
-        subscription.current_period_end * 1000,
-      );
+    if (subscriptionPeriodEnd) {
+      user.subscriptionEndsAt = new Date(subscriptionPeriodEnd * 1000);
     }
 
     await user.save();
@@ -616,12 +563,15 @@ router.post("/resume-subscription", requireAuth, async (req, res) => {
       },
     );
 
+    const subscriptionPeriodEnd =
+  getSubscriptionPeriodEnd(subscription);
+
     user.subscriptionStatus = subscription.status;
     user.cancelAtPeriodEnd = false;
 
-    user.subscriptionEndsAt = subscription.current_period_end
-      ? new Date(subscription.current_period_end * 1000)
-      : null;
+    user.subscriptionEndsAt = subscriptionPeriodEnd
+  ? new Date(subscriptionPeriodEnd * 1000)
+  : null;
 
     user.subscriptionUpdatedAt = new Date();
 
