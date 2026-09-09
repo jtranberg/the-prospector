@@ -19,11 +19,15 @@ export default function ContactPage() {
         <p>
           Email:
           <a
-  href="mailto:appintelligence.ca@gmail.com"
-  className="contact-link"
->
-  {" "}appintelligence.ca@gmail.com
-</a>
+            href="mailto:appintelligence.ca@gmail.com"
+            className="contact-link"
+          >
+            {" "}appintelligence.ca@gmail.com
+          </a>
+          <a href="mailto:build@appintelligence.ca">
+            build@appintelligence.ca
+          </a>
+
         </p>
 
         <h2>Platform Information</h2>
@@ -40,13 +44,13 @@ export default function ContactPage() {
         <p>
           Website:
           <a
-  href="https://appintelligence.ca"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="contact-link"
->
-  App Intelligence
-</a>
+            href="https://appintelligence.ca"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="contact-link"
+          >
+            App Intelligence
+          </a>
         </p>
       </section>
     </main>
