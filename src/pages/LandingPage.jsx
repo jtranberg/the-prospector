@@ -496,6 +496,7 @@ export default function LandingPage() {
           <strong>Company</strong>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
+          <a href="mailto:build@appintelligence.ca">build@appintelligence.ca</a>
           <Link to="/release-notes">Release Notes</Link>
 
           <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
