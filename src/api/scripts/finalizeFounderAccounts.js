@@ -9,6 +9,7 @@ import getWorkspaceModel from "../models/Workspace.js";
 import PlayerClaim from "../models/PlayerClaim.js";
 import PlayerProfile from "../models/PlayerProfile.js";
 import ScoutNote from "../models/ScoutNote.js";
+import { getStripe, getStripeMode } from "../config/stripeConfig.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,17 +52,9 @@ async function main() {
     throw new Error("Expected both retired @test.com accounts to exist.");
   }
 
-  const connectedSubscriptions = retiringUsers.filter(
+  const subscriptionUsers = retiringUsers.filter(
     (user) => user.stripeSubscriptionId,
   );
-
-  if (connectedSubscriptions.length) {
-    throw new Error(
-      `Refusing to retire accounts with Stripe subscriptions: ${connectedSubscriptions
-        .map((user) => user.email)
-        .join(", ")}`,
-    );
-  }
 
   const retiringIds = retiringUsers.map((user) => user._id);
 
@@ -84,7 +77,10 @@ async function main() {
     ScoutNote.find({ userId: { $in: retiringIds } }).lean(),
   ]);
 
-  console.log(`\n=== ${APPLY ? "APPLYING" : "DRY RUN"} FOUNDER FINALIZATION ===`);
+  console.log(
+    `\n=== ${APPLY ? "APPLYING" : "DRY RUN"} FOUNDER FINALIZATION ===`,
+  );
+  console.log("Stripe mode:", getStripeMode());
 
   console.table([
     {
@@ -102,7 +98,12 @@ async function main() {
   ]);
 
   console.log("\nAccounts to retire:");
-  console.table(retiringUsers.map((user) => ({ email: user.email })));
+  console.table(
+    retiringUsers.map((user) => ({
+      email: user.email,
+      stripeSubscriptionId: user.stripeSubscriptionId || "",
+    })),
+  );
 
   console.table([
     { collection: "Users", count: retiringUsers.length },
@@ -115,6 +116,36 @@ async function main() {
   if (!APPLY) {
     console.log("\nDry run only. No data changed.");
     return;
+  }
+
+  if (getStripeMode() !== "live") {
+    throw new Error(
+      "Refusing founder finalization: run --apply only with live Stripe.",
+    );
+  }
+
+  const stripe = getStripe();
+
+  for (const user of subscriptionUsers) {
+    try {
+      const subscription = await stripe.subscriptions.retrieve(
+        user.stripeSubscriptionId,
+      );
+
+      if (subscription.status !== "canceled") {
+        await stripe.subscriptions.cancel(subscription.id);
+        console.log(`Canceled Stripe subscription for ${user.email}`);
+      }
+    } catch (error) {
+      if (error?.code === "resource_missing") {
+        console.log(
+          `No live Stripe subscription found for ${user.email}; continuing.`,
+        );
+        continue;
+      }
+
+      throw error;
+    }
   }
 
   await User.updateOne(
