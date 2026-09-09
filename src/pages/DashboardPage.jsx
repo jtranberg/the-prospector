@@ -50,8 +50,8 @@ function DashboardPage({ prospects = [] }) {
     String(user?.platformRole || user?.role || "").toUpperCase() === "ADMIN";
 
   useEffect(() => {
-  console.log("Authenticated user changed:", user);
-}, [user]);
+    console.log("Authenticated user changed:", user);
+  }, [user]);
   const workspaceName =
     user?.workspaceName?.trim() || `${user?.name || "Scout"}'s Prospector`;
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
@@ -356,11 +356,11 @@ function DashboardPage({ prospects = [] }) {
 
       setHasSearched(true);
       setSearchResults([
-  {
-    ...detail,
-    scoutScore: getProspectScore(detail),
-  },
-]);
+        {
+          ...detail,
+          scoutScore: getProspectScore(detail),
+        },
+      ]);
       setSearchTotal(1);
       setSearchPage(1);
       setActiveSearchTerm(`Elite ID ${cleanId}`);
@@ -1193,6 +1193,9 @@ function DashboardPage({ prospects = [] }) {
 
           <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
             Powered by App Intelligence
+          </a>
+          <a href="mailto:support@appintelligence.ca">
+            support@appintelligence.ca
           </a>
         </div>
       </footer>
