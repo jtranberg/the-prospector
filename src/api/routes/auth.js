@@ -2,6 +2,7 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { Resend } from "resend";
 
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
@@ -38,6 +39,30 @@ function hasDuplicatedEmailSuffix(email) {
   return COMMON_EMAIL_SUFFIXES.some((suffix) =>
     domain.endsWith(`.${suffix}${suffix}`),
   );
+}
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+async function sendPasswordResetEmail({ to, resetUrl }) {
+  const { data, error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM,
+    to: [to],
+    subject: "Reset your Prospector password",
+    text: `Reset your password: ${resetUrl}\n\nThis link expires in 30 minutes.`,
+    html: `
+      <p>You requested a password reset for The Prospector.</p>
+      <p>
+        <a href="${resetUrl}">Reset your password</a>
+      </p>
+      <p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>
+    `,
+  });
+
+  if (error) {
+    throw new Error(error.message || "Email delivery failed");
+  }
+
+  return data;
 }
 
 function getDefaultWorkspaceName(name, workspaceType) {
@@ -643,9 +668,18 @@ router.post("/forgot-password", async (req, res) => {
 
     // Keep the reset link available during local development,
     // but prevent sensitive tokens from appearing in test output.
-    if (process.env.NODE_ENV !== "test") {
-      console.log("Password reset link:", resetUrl);
-    }
+   try {
+  await sendPasswordResetEmail({
+    to: user.email,
+    resetUrl,
+  });
+} catch (error) {
+  user.resetPasswordToken = null;
+  user.resetPasswordExpires = null;
+  await user.save();
+
+  console.error("Password-reset email delivery failed:", error);
+}
 
     return res.json({
       ok: true,
