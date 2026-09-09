@@ -41,9 +41,22 @@ function hasDuplicatedEmailSuffix(email) {
   );
 }
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+
 
 async function sendPasswordResetEmail({ to, resetUrl }) {
+  // Tests validate the reset-token flow without sending a real email.
+  if (process.env.NODE_ENV === "test") {
+    return;
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is missing");
+  }
+
+  const resend = new Resend(apiKey);
+
   const { data, error } = await resend.emails.send({
     from: process.env.EMAIL_FROM,
     to: [to],
@@ -51,9 +64,7 @@ async function sendPasswordResetEmail({ to, resetUrl }) {
     text: `Reset your password: ${resetUrl}\n\nThis link expires in 30 minutes.`,
     html: `
       <p>You requested a password reset for The Prospector.</p>
-      <p>
-        <a href="${resetUrl}">Reset your password</a>
-      </p>
+      <p><a href="${resetUrl}">Reset your password</a></p>
       <p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>
     `,
   });
@@ -64,7 +75,6 @@ async function sendPasswordResetEmail({ to, resetUrl }) {
 
   return data;
 }
-
 function getDefaultWorkspaceName(name, workspaceType) {
   const ownerName = name || "My";
 
