@@ -200,6 +200,13 @@ export default function RegisterPage() {
         password: form.password,
       });
 
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "sign_up", {
+          method: "email",
+          account_type: form.workspaceType.toLowerCase(),
+        });
+      }
+
       const subscriptionRoutes = {
         SCOUT: "/subscribe/scout",
         PLAYER: "/subscribe/player",
