@@ -86,9 +86,6 @@ const trustLinks = [
   },
 ];
 
-
-
-
 export default function LandingPage() {
   return (
     <main className="usp-landing">
@@ -127,14 +124,15 @@ export default function LandingPage() {
         <div className="usp-hero-glow usp-hero-glow-two" />
 
         <div className="usp-hero-content">
-          <p className="usp-eyebrow">Built for the Road to the Big Leagues</p>
+          <p className="usp-eyebrow">Your Player = Your Play</p>
 
-          <h1>Your Player = Your Play</h1>
+          <h1>Global Hockey Scouting and Player Intelligence</h1>
 
           <p className="usp-hero-copy">
-            Every big-league story begins with an up-and-comer. The Prospector
-            is built for emerging players working toward the next level—and the
-            people helping them get there.
+            Every big-league hockey story begins with an up-and-comer. The
+            Prospector helps emerging hockey players, families, fans, media,
+            scouts, and teams follow development, understand the competition,
+            build player visibility, and preserve the journey.
           </p>
 
           <p className="usp-hero-copy">
@@ -261,7 +259,7 @@ export default function LandingPage() {
 
             <p className="usp-eyebrow">Know Where They Stand</p>
 
-            <h3>Prospects</h3>
+            <h3>Global Hockey Prospects</h3>
 
             <p>
               Discover, research, compare, and evaluate players within the real
