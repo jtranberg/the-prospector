@@ -2732,7 +2732,6 @@ td small {
   line-height: 1.08;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .auth-card > .muted {
