@@ -114,7 +114,7 @@ export default function LandingPage() {
           </Link>
 
           <Link to="/register" className="usp-button usp-button-small">
-            Create Account
+            Start Free Trial
           </Link>
         </div>
       </nav>
@@ -140,6 +140,22 @@ export default function LandingPage() {
             competition, build their visibility, and capture a defining moment
             with your name on the card that preserves it.
           </p>
+
+          <div className="usp-hero-trial">
+            <p className="usp-trial-headline">
+              <strong>
+                Make Your Play to start your 14-Day</strong> 
+              </p>
+
+            <Link to="/register" className="usp-button usp-trial-button">
+              Free Trial
+            </Link>
+
+            <p className="usp-trial-detail">
+              Choose the experience that fits you—Scout, Player, Family,
+              Media, or Fan.
+            </p>
+          </div>
 
           <div className="usp-hero-proof">
             <span>Take action</span>
@@ -452,15 +468,15 @@ export default function LandingPage() {
           <h2>Take action. Be the moment. Preserve the journey.</h2>
 
           <p>
-            Find the player who matters to you. Recognize where they stand
-            today, capture the moment with a photograph, story, or piece of
-            media, and put your name on the card that preserves it.
+            Find the player who matters to you, understand where they stand,
+            and preserve the moments shaping their journey. Explore the
+            complete platform free for 14 days.
           </p>
         </div>
 
         <div className="usp-cta-actions">
           <Link to="/register" className="usp-button">
-            Make Your Play
+            Make Your Play & Start Your 14-Day ...free trial
           </Link>
 
           <Link to="/login" className="usp-button usp-button-secondary">
