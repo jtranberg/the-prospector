@@ -464,8 +464,9 @@
 
 .usp-stat-strip strong {
   color: #ffffff;
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
-  letter-spacing: -0.045em;
+  font-size: clamp(1.8rem, 3vw, 1.8rem);
+  line-height: 1.8rem;
+  letter-spacing: 0.05em;
 }
 
 .usp-stat-strip span {
