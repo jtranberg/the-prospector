@@ -19,13 +19,10 @@ export default function ContactPage() {
         <p>
           Email:
           <a
-            href="mailto:appintelligence.ca@gmail.com"
+            href="mailto:build@appintelligence.ca"
             className="contact-link"
           >
-            {" "}appintelligence.ca@gmail.com
-          </a>
-          <a href="mailto:build@appintelligence.ca">
-            build@appintelligence.ca
+            {" "}build@appintelligence.ca
           </a>
 
         </p>
@@ -49,7 +46,7 @@ export default function ContactPage() {
             rel="noopener noreferrer"
             className="contact-link"
           >
-            App Intelligence
+            @ App Intelligence.ca
           </a>
         </p>
       </section>
