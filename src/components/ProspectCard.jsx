@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getPPG } from "../lib/prospectScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
 import { getCountryCode } from "../lib/countryFlags";
+import { trackEvent } from "../lib/analytics";
 
 // Keeps display values clean and prevents blank/null fields from showing.
 function formatValue(value, fallback = "N/A") {
@@ -291,7 +292,6 @@ function ProspectCard({
   };
 
   const canShowPreserveMoment = showScoutIntel ?? true;
-  
 
   const canShowPodcastBrief =
     showPodcastBrief ??
@@ -379,6 +379,12 @@ function ProspectCard({
       }
 
       const data = await response.json();
+      
+      trackEvent("player_intel_saved", {
+        card_mode: normalizedCardMode.toLowerCase(),
+        resulting_tier: getCardTier(getProspectScore(data.prospect)),
+        data_quality: getDataQuality(data.prospect),
+      });
 
       // Save returned prospect data locally so the UI updates immediately.
       setSavedManual(data.prospect);
@@ -400,6 +406,19 @@ function ProspectCard({
 
   // Opens a targeted Google search for podcast research.
   // This is intentionally external for now; later it can become a Gemini/backend endpoint.
+  function handlePodcastToggle() {
+    const openingBrief = !briefOpen;
+
+    setBriefOpen(openingBrief);
+
+    if (openingBrief) {
+      trackEvent("podcast_brief_opened", {
+        card_mode: normalizedCardMode.toLowerCase(),
+        prospect_tier: cardTier,
+      });
+    }
+  }
+
   function handleStoryFinder() {
     const query = encodeURIComponent(
       [
@@ -412,6 +431,13 @@ function ProspectCard({
         .filter(Boolean)
         .join(" "),
     );
+
+    trackEvent("external_research_clicked", {
+      destination: "google",
+      source: "prospect_card",
+      card_mode: normalizedCardMode.toLowerCase(),
+      prospect_tier: cardTier,
+    });
 
     window.open(
       `https://www.google.com/search?q=${query}`,
@@ -593,7 +619,7 @@ function ProspectCard({
           <button
             className="story-button"
             type="button"
-            onClick={() => setBriefOpen((open) => !open)}
+            onClick={handlePodcastToggle}
           >
             🎙 {briefOpen ? "Close Podcast Brief" : "Podcast Brief"}
           </button>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import ProspectCard from "../../components/ProspectCard";
 import { getProspectScore } from "../../lib/prospectScoring";
+import { trackEvent } from "../../lib/analytics";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -160,6 +161,11 @@ export default function FamilyDashboardPage() {
 
       const enrichedPlayer = data.prospect || data.player || data;
       saveSelectedPlayer(enrichedPlayer);
+      trackEvent("player_enriched", {
+  card_mode: "family",
+  resulting_score: getProspectScore(enrichedPlayer),
+  enrichment_method: "official_record",
+});
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {

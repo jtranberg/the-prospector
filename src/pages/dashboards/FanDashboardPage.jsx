@@ -5,6 +5,7 @@ import ProspectCard from "../../components/ProspectCard";
 import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
+import { trackEvent } from "../../lib/analytics";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -217,6 +218,12 @@ export default function FanDashboardPage() {
       const enrichedPlayer = data.prospect || data.player || data;
 
       saveSelectedPlayer(enrichedPlayer);
+
+      trackEvent("player_enriched", {
+        card_mode: "fan",
+        resulting_score: getProspectScore(enrichedPlayer),
+        enrichment_method: "official_record",
+      });
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {
@@ -344,7 +351,7 @@ export default function FanDashboardPage() {
                 <h3>{card.name}</h3>
 
                 <p className="muted">
-                  {card.team || "Team unavailable"} •{" "}
+                  {card.team || "Team unavailable"} â€¢{" "}
                   {card.nationality || "Nationality unavailable"}
                 </p>
 

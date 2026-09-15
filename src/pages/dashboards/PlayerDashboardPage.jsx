@@ -5,6 +5,7 @@ import ProspectCard from "../../components/ProspectCard";
 import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
+import { trackEvent } from "../../lib/analytics";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -283,6 +284,12 @@ export default function PlayerDashboardPage() {
       const enrichedPlayer = data.prospect || data.player || data;
 
       saveMyPlayer(enrichedPlayer);
+
+      trackEvent("player_enriched", {
+        card_mode: "player",
+        resulting_score: getProspectScore(enrichedPlayer),
+        enrichment_method: "official_record",
+      });
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {

@@ -5,6 +5,7 @@ import ProspectCard from "../../components/ProspectCard";
 import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
+import { trackEvent } from "../../lib/analytics";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -365,6 +366,12 @@ function getCertificationEmailUrl() {
       const enrichedPlayer = data.prospect || data.player || data;
 
       saveSelectedPlayer(enrichedPlayer);
+
+      trackEvent("player_enriched", {
+        card_mode: "media",
+        resulting_score: getProspectScore(enrichedPlayer),
+        enrichment_method: "official_record",
+      });
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {

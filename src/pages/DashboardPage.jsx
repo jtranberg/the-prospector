@@ -8,6 +8,7 @@ import ProspectCharts from "../components/ProspectCharts";
 import { getProspectScore, getPPG } from "../lib/prospectScoring";
 import { getScoutXP, getScoutLevel } from "../lib/gamification";
 import { getWorkspaceDescription } from "../lib/workspaceBranding";
+import { trackEvent } from "../lib/analytics";
 
 import WorldProspectMap from "../components/WorldProspectMap";
 import { publishPlayerCard } from "../lib/publisher";
@@ -326,6 +327,12 @@ function DashboardPage({ prospects = [] }) {
       const detail = await loadProspectById(selectedPlayerId);
       setSelectedPlayerDetail(detail);
 
+      trackEvent("player_enriched", {
+        card_mode: "scout",
+        resulting_score: getProspectScore(detail),
+        enrichment_method: "official_record",
+      });
+
       const stats = await loadProspectStats();
       setDbStats(stats);
       setStatsError(false);
@@ -353,6 +360,12 @@ function DashboardPage({ prospects = [] }) {
 
       setSelectedPlayerId(cleanId);
       setSelectedPlayerDetail(detail);
+
+      trackEvent("player_enriched", {
+        card_mode: "scout",
+        resulting_score: getProspectScore(detail),
+        enrichment_method: "elite_id_import",
+      });
 
       setHasSearched(true);
       setSearchResults([
@@ -1155,6 +1168,7 @@ function DashboardPage({ prospects = [] }) {
             <ProspectCard
               player={displayPlayer}
               getProspectScore={getProspectScore}
+              showEnrich={false}
             />
           </div>
         </section>

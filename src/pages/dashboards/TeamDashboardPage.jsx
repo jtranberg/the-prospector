@@ -5,6 +5,12 @@ import ProspectCard from "../../components/ProspectCard";
 import WorldProspectMap from "../../components/WorldProspectMap";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
+import { trackEvent } from "../../lib/analytics";
+
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5050";
 
 const LAST_TEAM_PLAYER_KEY = "team-last-player";
 const RECENT_TEAM_SEARCHES_KEY = "team-recent-searches";
@@ -125,7 +131,7 @@ export default function TeamDashboardPage() {
 
   async function searchPlayer(query) {
     const response = await fetch(
-      `http://localhost:5050/api/prospects/search?q=${encodeURIComponent(
+      `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
     );
@@ -186,7 +192,7 @@ export default function TeamDashboardPage() {
       setSearchError("");
 
       const response = await fetch(
-        `http://localhost:5050/api/prospects/enrich/${playerId}`,
+        `${API_URL}/api/prospects/enrich/${playerId}`,
         {
           method: "POST",
           headers: {
@@ -204,6 +210,12 @@ export default function TeamDashboardPage() {
       const enrichedPlayer = data.prospect || data.player || data;
 
       saveSelectedPlayer(enrichedPlayer);
+
+      trackEvent("player_enriched", {
+        card_mode: "team",
+        resulting_score: getProspectScore(enrichedPlayer),
+        enrichment_method: "official_record",
+      });
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {
