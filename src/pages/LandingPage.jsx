@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import "./LandingPage.css";
+import sportsCss from "./LandingPage.sports.css?inline";
 
 const platformStats = [
   {
@@ -87,8 +89,27 @@ const trustLinks = [
 ];
 
 export default function LandingPage() {
+  const [sportsTheme, setSportsTheme] = useState(() => {
+    try {
+      return localStorage.getItem("uspLandingTheme") !== "classic";
+    } catch {
+      return true; // Sports theme is the default.
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "uspLandingTheme",
+        sportsTheme ? "sports" : "classic",
+      );
+    } catch {
+      // The toggle still works if browser storage is unavailable.
+    }
+  }, [sportsTheme]);
   return (
     <main className="usp-landing">
+      {sportsTheme && <style>{sportsCss}</style>}
       <nav className="usp-nav">
         <Link to="/" className="usp-brand">
           <img src="/icon.png" alt="" className="usp-brand-logo" />
@@ -118,8 +139,16 @@ export default function LandingPage() {
           </Link>
         </div>
       </nav>
-
+<button
+              type="button"
+              className="usp-button usp-button-small usp-button-secondary"
+              aria-pressed={sportsTheme}
+              onClick={() => setSportsTheme((current) => !current)}
+            >
+              {sportsTheme ? "View Classic Theme" : "View Sports Theme"}
+            </button>
       <section className="usp-hero">
+      
         <div className="usp-hero-glow usp-hero-glow-one" />
         <div className="usp-hero-glow usp-hero-glow-two" />
 
@@ -143,17 +172,16 @@ export default function LandingPage() {
 
           <div className="usp-hero-trial">
             <p className="usp-trial-headline">
-              <strong>
-                Make Your Play to start your 14-Day</strong> 
-              </p>
+              <strong>Make Your Play to start your 14-Day</strong>
+            </p>
 
             <Link to="/register" className="usp-button usp-trial-button">
               Free Trial
             </Link>
 
             <p className="usp-trial-detail">
-              Choose the experience that fits you—Scout, Player, Family,
-              Media, or Fan.
+              Choose the experience that fits you—Scout, Player, Family, Media,
+              or Fan.
             </p>
           </div>
 
@@ -161,6 +189,7 @@ export default function LandingPage() {
             <span>Take action</span>
             <span>Be the moment</span>
             <span>Preserve the journey</span>
+            
           </div>
         </div>
 
@@ -468,9 +497,9 @@ export default function LandingPage() {
           <h2>Take action. Be the moment. Preserve the journey.</h2>
 
           <p>
-            Find the player who matters to you, understand where they stand,
-            and preserve the moments shaping their journey. Explore the
-            complete platform free for 14 days.
+            Find the player who matters to you, understand where they stand, and
+            preserve the moments shaping their journey. Explore the complete
+            platform free for 14 days.
           </p>
         </div>
 
