@@ -1,4 +1,5 @@
 /* eslint-disable no-undef */
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -11,13 +12,10 @@ import prospectsRoutes from "./routes/prospects.js";
 import authRoutes from "./routes/auth.js";
 import playerProfileRoutes from "./routes/playerProfiles.js";
 import playerClaimsRoutes from "./routes/playerClaims.js";
-
-
 import { setAuthConnection } from "./db/authDb.js";
 
 import billingRoutes from "./routes/billing.js";
 import billingWebhookRoutes from "./routes/billingWebhook.js";
-
 import adminUsersRoutes from "./routes/adminUsers.js";
 import adminFounderRoutes from "./routes/admin/founders.js";
 import mediaCertificationRoutes from "./routes/mediaCertificationRoutes.js";
@@ -26,6 +24,7 @@ import scoutNotesRoutes from "./routes/scoutNotesRoutes.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Load the API's src/api/.env file, regardless of the launch directory.
 dotenv.config({
   path: path.join(__dirname, ".env"),
 });
@@ -35,6 +34,7 @@ app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5050;
 
+// Allow the local frontend and approved production origins.
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
@@ -43,8 +43,6 @@ const allowedOrigins = [
   "https://www.unitedsportsprospects.com",
   "https://the-observation-lounge.netlify.app",
 ].map((origin) => origin.replace(/\/+$/, ""));
-
-
 
 app.use(
   helmet({
@@ -58,10 +56,7 @@ app.use(
     origin(origin, callback) {
       const normalizedOrigin = origin?.replace(/\/+$/, "");
 
-      if (
-        !normalizedOrigin ||
-        allowedOrigins.includes(normalizedOrigin)
-      ) {
+      if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
 
@@ -73,11 +68,12 @@ app.use(
   }),
 );
 
-// Stripe webhook must receive the raw body before express.json()
+// Stripe needs the original request body to verify webhook signatures.
+// Register this route before express.json() transforms the body.
 app.use("/api/billing/webhook", billingWebhookRoutes);
-
 app.use(express.json());
 
+// Report whether the main Prospector database is connected.
 app.get("/api/health", (req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
 
@@ -93,7 +89,7 @@ app.get("/api/health", (req, res) => {
   res.status(databaseConnected ? 200 : 503).json(health);
 });
 
-// API Routes
+// API routes.
 app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
@@ -106,19 +102,19 @@ app.use("/api/scout-notes", scoutNotesRoutes);
 
 async function startServer() {
   try {
-    // Main Prospector database
+    // Connect to the main Prospector database first.
     await mongoose.connect(process.env.MONGODB_URI);
+    console.log("✅ Prospector MongoDB connected");
 
-    // Authentication / Workspace database
+    // Connect separately to the authentication/workspace database.
     const authConnection = await mongoose
       .createConnection(process.env.MONGODB_AUTH_URI)
       .asPromise();
 
     setAuthConnection(authConnection);
-
-    console.log("✅ Prospector MongoDB connected");
     console.log("✅ Auth MongoDB connected");
 
+    // Start accepting requests only after both databases are ready.
     app.listen(PORT, () => {
       console.log(
         `🚀 The Prospector API running on http://localhost:${PORT}`,
@@ -135,6 +131,7 @@ function bytesToMB(bytes) {
   return Math.round((bytes / 1024 / 1024) * 100) / 100;
 }
 
+// Print periodic memory readings while the API is running.
 setInterval(() => {
   const memory = process.memoryUsage();
 
