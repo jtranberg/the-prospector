@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import "./App.css";
-
 import LandingPage from "./pages/LandingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
+import DashboardPage from "./pages/DashboardPage";
+import PlayerDashboardPage from "./pages/dashboards/PlayerDashboardPage";
+import FamilyDashboardPage from "./pages/dashboards/FamilyDashboardPage";
+import FanDashboardPage from "./pages/dashboards/FanDashboardPage";
+import MediaDashboardPage from "./pages/dashboards/MediaDashboardPage";
+import TeamDashboardPage from "./pages/dashboards/TeamDashboardPage";
 import ProspectsPage from "./pages/ProspectsPage";
 import ProspectProfilePage from "./pages/ProspectProfilePage";
 import CookiePolicyPage from "./pages/CookiePolicyPage";
 import ContactPage from "./pages/ContactPage";
-
 import TrustCenterPage from "./pages/legal/TrustCenterPage";
 import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
 import SecurityPage from "./pages/legal/SecurityPage";
@@ -22,7 +26,6 @@ import ReleaseNotesPage from "./pages/legal/ReleaseNotesPage";
 import AccessibilityPage from "./pages/legal/AccessibilityPage";
 import SystemArchitecturePage from "./pages/legal/SystemArchitecturePage";
 import RefundPolicyPage from "./pages/legal/RefundPolicyPage";
-
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
@@ -30,50 +33,76 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import ChangePasswordPage from "./pages/auth/ChangePasswordPage";
 import DeleteAccountDataPage from "./pages/auth/DeleteAccountDataPage";
 import WorldProspectMap from "./components/WorldProspectMap";
-
 import WorkspaceSettingsPage from "./pages/workspace/WorkspaceSettingsPage";
-
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
-
 import AdminClaimsPage from "./pages/admin/AdminClaimsPage";
 import MediaCertificationApprovalsPage from "./pages/admin/MediaCertificationApprovalsPage";
-
 import { loadCsvProspects } from "./lib/prospectMapper";
 import { loadProspects } from "./lib/liveProspects";
 import { getProspectScore } from "./lib/prospectScoring";
 import { useAuth } from "./hooks/useAuth";
-
 import ScoutSubscriptionPage from "./pages/subscribe/ScoutSubscriptionPage";
 import BillingSuccessPage from "./pages/billing/BillingSuccessPage";
 import AdminSubscriptionsPage from "./pages/admin/AdminSubscriptionsPage";
 import BillingPage from "./pages/billing/BillingPage";
-
 import SubscriptionRoute from "./pages/subscribe/SubscriptionRoute";
 import PlayerSubscriptionPage from "./pages/subscribe/PlayerSubscriptionPage";
 import FamilySubscriptionPage from "./pages/subscribe/FamilySubscriptionPage";
 import FanSubscriptionPage from "./pages/subscribe/FanSubscriptionPage";
 import MediaSubscriptionPage from "./pages/subscribe/MediaSubscriptionPage";
 import PlayerTimelinePage from "./pages/PlayerTimelinePage";
-
 import { hasProductAccess } from "./utils/productAccess";
+// Local Vite development only. Production builds always use the real guards.
+const LOCAL_DEV_ACCESS = import.meta.env.DEV &&
+  ["localhost", "127.0.0.1", "[::1]", "::1"].includes(window.location.hostname);
+
+function LocalProtectedRoute({ children }) {
+  return LOCAL_DEV_ACCESS ? children : <ProtectedRoute>{children}</ProtectedRoute>;
+}
+
+function LocalSubscriptionRoute({ children }) {
+  return LOCAL_DEV_ACCESS ? children : <SubscriptionRoute>{children}</SubscriptionRoute>;
+}
+
+const DEV_DASHBOARDS = [
+  { role: "player", label: "Player", Component: PlayerDashboardPage },
+  { role: "family", label: "Family", Component: FamilyDashboardPage },
+  { role: "fan", label: "Fan", Component: FanDashboardPage },
+  { role: "media", label: "Media", Component: MediaDashboardPage },
+  { role: "team", label: "Team", Component: TeamDashboardPage },
+  { role: "scout", label: "Scout", Component: DashboardPage },
+];
+
+function DevDashboardMenu() {
+  return (
+    <details style={{ margin: "1rem auto", padding: "1rem", maxWidth: 1200 }}>
+      <summary style={{ cursor: "pointer", fontWeight: 700 }}>
+        Local development: choose a dashboard
+      </summary>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
+        {DEV_DASHBOARDS.map(({ role, label }) => (
+          <Link className="button-link secondary" key={role} to={`/dev/${role}`}>{label}</Link>
+        ))}
+        <Link className="button-link secondary" to="/prospects">Prospect Database</Link>
+        <Link className="button-link secondary" to="/map">Map</Link>
+        <Link className="button-link secondary" to="/timeline">Timeline</Link>
+      </div>
+    </details>
+  );
+}
 
 const csvProspects = loadCsvProspects();
-
 function App() {
   const [prospects, setProspects] = useState(csvProspects);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef(null);
-
   const location = useLocation();
   const isLandingPage = location.pathname === "/";
-
   const { user, logout, isAuthenticated } = useAuth();
-
   useEffect(() => {
     if (!accountMenuOpen) return;
-
     function handlePointerDown(event) {
       if (
         accountMenuRef.current &&
@@ -82,42 +111,33 @@ function App() {
         setAccountMenuOpen(false);
       }
     }
-
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         setAccountMenuOpen(false);
       }
     }
-
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [accountMenuOpen]);
-
   useEffect(() => {
     if (isLandingPage) {
       document.title =
         "United Sports Prospects | Hockey and Football Scouting Platform";
-
       return;
     }
-
     const workspaceName =
       user?.workspaceName?.trim() ||
       (user?.name ? `${user.name}'s Prospector` : "The Prospector");
-
     document.title = workspaceName;
   }, [isLandingPage, user?.workspaceName, user?.name]);
-
   useEffect(() => {
     async function loadMongoProspects() {
       try {
         const mongoPlayers = await loadProspects(100);
-
         if (mongoPlayers.length > 0) {
           setProspects(mongoPlayers);
         }
@@ -125,16 +145,12 @@ function App() {
         console.error("Using CSV fallback:", error.message);
       }
     }
-
     loadMongoProspects();
   }, []);
-
   const rankedProspects = [...prospects].sort(
     (a, b) => getProspectScore(b) - getProspectScore(a),
   );
-
   // const FOOTBALL_APP_URL = import.meta.env.VITE_FOOTBALL_APP_URL || "";
-
   const mySports = [
     {
       key: "hockey",
@@ -149,7 +165,6 @@ function App() {
     //   external: true,
     // },
   ];
-
   return (
     <>
       {!isLandingPage && (
@@ -160,7 +175,6 @@ function App() {
                 (user?.name ? `${user.name}'s Prospector` : "The Prospector")}
             </strong>
           </div>
-
           <div className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
             <Link
               to="/dashboard"
@@ -169,7 +183,6 @@ function App() {
             >
               Dashboard
             </Link>
-
             <Link
               to="/prospects"
               className="nav-link"
@@ -177,7 +190,6 @@ function App() {
             >
               Prospect Database
             </Link>
-
             <Link
               to="/trust"
               className="nav-link"
@@ -185,7 +197,6 @@ function App() {
             >
               Trust Center
             </Link>
-
             <Link
               to="/contact"
               className="nav-link"
@@ -194,7 +205,6 @@ function App() {
               Contact
             </Link>
           </div>
-
           <div className="nav-auth">
             {isAuthenticated ? (
               <div className="account-menu" ref={accountMenuRef}>
@@ -207,22 +217,17 @@ function App() {
                   <span>{user?.workspaceName || user?.name || "Account"}</span>
                   <ChevronDown size={16} aria-hidden="true" />
                 </button>
-
                 {accountMenuOpen && (
                   <div className="account-dropdown">
                     <div className="account-summary">
                       <strong>{user?.workspaceName || "My Prospector"}</strong>
                     </div>
-
                     <div className="account-divider" />
-
                     <div className="account-section-title">My Sports</div>
-
                     {mySports.map((sport) => {
                       if (!hasProductAccess(user, sport.key)) {
                         return null;
                       }
-
                       if (sport.external) {
                         if (!sport.href) {
                           return (
@@ -236,7 +241,6 @@ function App() {
                             </button>
                           );
                         }
-
                         return (
                           <a
                             key={sport.key}
@@ -252,7 +256,6 @@ function App() {
                           </a>
                         );
                       }
-
                       return (
                         <Link
                           key={sport.key}
@@ -266,11 +269,8 @@ function App() {
                         </Link>
                       );
                     })}
-
                     <div className="account-divider" />
-
                     <div className="account-section-title">Account</div>
-
                     <Link
                       to="/workspace-settings"
                       onClick={() => {
@@ -291,7 +291,6 @@ function App() {
                         >
                           Player Claim Approvals
                         </Link>
-
                         <Link
                           to="/admin/media-certifications"
                           onClick={() => {
@@ -301,7 +300,6 @@ function App() {
                         >
                           Media Certification Approvals
                         </Link>
-
                         <Link
                           to="/admin/subscriptions"
                           onClick={() => {
@@ -313,7 +311,6 @@ function App() {
                         </Link>
                       </>
                     )}
-
                     <Link
                       to="/trust"
                       onClick={() => {
@@ -323,7 +320,6 @@ function App() {
                     >
                       Trust Center
                     </Link>
-
                     <Link
                       to="/change-password"
                       onClick={() => {
@@ -333,7 +329,6 @@ function App() {
                     >
                       Change Password
                     </Link>
-
                     <Link
                       to="/delete-my-data"
                       onClick={() => {
@@ -353,7 +348,6 @@ function App() {
                       Billing
                     </Link>
                     <span className="session-badge">Secure Session</span>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -376,7 +370,6 @@ function App() {
                 >
                   Login
                 </Link>
-
                 <Link
                   to="/register"
                   className="nav-link"
@@ -397,44 +390,59 @@ function App() {
           </button>
         </nav>
       )}
+      {LOCAL_DEV_ACCESS && <DevDashboardMenu />}
       <Routes>
+        {LOCAL_DEV_ACCESS && (
+          <>
+            <Route path="/dev" element={
+              <main className="app-shell">
+                <section className="dashboard-card">
+                  <h1>Local Dashboard Development</h1>
+                  <p>Open the dashboard selector above to view Player, Family, Fan, Media, Team, or Scout.</p>
+                  <p>API actions still require valid backend credentials.</p>
+                </section>
+              </main>
+            } />
+            {DEV_DASHBOARDS.map(({ role, Component }) => (
+              <Route key={role} path={`/dev/${role}`} element={<Component key={`dev:${role}`} prospects={rankedProspects} />} />
+            ))}
+            <Route path="/preview/player" element={<PlayerDashboardPage />} />
+          </>
+        )}
         <Route path="/" element={<LandingPage />} />
-
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
+            <LocalProtectedRoute>
+              <LocalSubscriptionRoute>
                 <RoleDashboardRouter prospects={rankedProspects} />
-              </SubscriptionRoute>
-            </ProtectedRoute>
+              </LocalSubscriptionRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/prospects"
           element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
+            <LocalProtectedRoute>
+              <LocalSubscriptionRoute>
                 <ProspectsPage prospects={rankedProspects} />
-              </SubscriptionRoute>
-            </ProtectedRoute>
+              </LocalSubscriptionRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/map"
           element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
+            <LocalProtectedRoute>
+              <LocalSubscriptionRoute>
                 <WorldProspectMap
                   prospects={rankedProspects}
                   getProspectScore={getProspectScore}
                 />
-              </SubscriptionRoute>
-            </ProtectedRoute>
+              </LocalSubscriptionRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route path="/trust" element={<TrustCenterPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
@@ -452,147 +460,137 @@ function App() {
           element={<SystemArchitecturePage />}
         />
         <Route path="/refund-policy" element={<RefundPolicyPage />} />
-
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-
         <Route
           path="/admin/claims"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <AdminClaimsPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/admin/media-certifications"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <MediaCertificationApprovalsPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
-        <Route path="/subscribe/player" element={<PlayerSubscriptionPage />} />
         <Route
           path="/admin/subscriptions"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <AdminSubscriptionsPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/subscribe/scout"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <ScoutSubscriptionPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/subscribe/family"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <FamilySubscriptionPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
   path="/subscribe/fan"
   element={
-    <ProtectedRoute>
+    <LocalProtectedRoute>
       <FanSubscriptionPage />
-    </ProtectedRoute>
+    </LocalProtectedRoute>
   }
 />
 <Route
   path="/subscribe/media"
   element={
-    <ProtectedRoute>
+    <LocalProtectedRoute>
       <MediaSubscriptionPage />
-    </ProtectedRoute>
+    </LocalProtectedRoute>
   }
 />
         <Route
           path="/subscribe/player"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <PlayerSubscriptionPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/billing/success"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <BillingSuccessPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/workspace-settings"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <WorkspaceSettingsPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/prospects/:eliteId"
           element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
+            <LocalProtectedRoute>
+              <LocalSubscriptionRoute>
                 <ProspectProfilePage />
-              </SubscriptionRoute>
-            </ProtectedRoute>
+              </LocalSubscriptionRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/timeline"
           element={
-            <ProtectedRoute>
-              <SubscriptionRoute>
+            <LocalProtectedRoute>
+              <LocalSubscriptionRoute>
                 <PlayerTimelinePage />
-              </SubscriptionRoute>
-            </ProtectedRoute>
+              </LocalSubscriptionRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/change-password"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <ChangePasswordPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
         <Route
           path="/billing"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <BillingPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
-
         <Route
           path="/delete-my-data"
           element={
-            <ProtectedRoute>
+            <LocalProtectedRoute>
               <DeleteAccountDataPage />
-            </ProtectedRoute>
+            </LocalProtectedRoute>
           }
         />
       </Routes>
-
       <CookieConsentBanner />
     </>
   );
 }
-
 export default App;

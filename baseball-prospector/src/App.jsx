@@ -3,6 +3,8 @@ import "./App.css";
 import AddPlayerForm from "./components/AddPlayerForm";
 import AdminPage from './components/AdminPage'
 
+
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5070";
 
 function formatBattingAverage(value) {
