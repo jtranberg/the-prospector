@@ -2257,8 +2257,8 @@ td small {
   top: clamp(1.5rem, 5vw, 18%);
   left: clamp(1rem, 8vw, 12%);
   max-width: min(560px, 70%);
-  top: 31%;
-  left: 7%;
+  top: 25%;
+  left: 8%;
 
   text-align: left;
   pointer-events: none;
@@ -2321,7 +2321,7 @@ td small {
 
 .family-hero-card .hero-overlay {
   position: absolute;
-  top: 5%;
+  top: 15%;
   left: 4%;
   max-width: min(560px, 70%);
   text-align: left;
@@ -2398,11 +2398,11 @@ td small {
 
 .fan-hero-card .hero-overlay {
    position: absolute;
-  top: 5%;
-  left: 2.5%;
+  top: 12%;
+  left: .5%;
   width: 29%;
   height: 10%;
-  background: #060606;
+  /* background: #060606; */
 
   display: flex;
   justify-content: center;
@@ -2445,11 +2445,11 @@ td small {
 
 .player-hero-card .hero-overlay {
   position: absolute;
-  top: 4%;
-  left: 3%;
+  top: 15%;
+  left: -.20%;
   width: 28%;
   height: 11%;
-  background: #090909;
+  /* background: #090909; */
 
   display: flex;
   align-items: center;
@@ -2542,11 +2542,11 @@ td small {
 
 .media-hero-card .hero-overlay {
   position: absolute;
-  top: 6%;
-  left: 2%;
+  top: 16%;
+  left: 3%;
   width: 29%;
   height: 12%;
-  background: #070707;
+  /* background: #070707; */
 
   display: flex;
   align-items: center;
