@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
+const LOCAL_DEV_ACCESS =
+  import.meta.env.DEV &&
+  ["localhost", "127.0.0.1", "[::1]", "::1"].includes(
+    window.location.hostname,
+  );
+
 export default function PlayerTimelinePage() {
   const { user } = useAuth();
   const playerName = user?.name || "Your player";
@@ -26,7 +32,10 @@ export default function PlayerTimelinePage() {
         </div>
 
         <div className="dashboard-actions">
-          <Link className="button-link secondary" to="/dashboard">
+          <Link
+            className="button-link secondary"
+            to={LOCAL_DEV_ACCESS ? "/dev/player" : "/dashboard"}
+          >
             Back to Player Dashboard
           </Link>
         </div>
