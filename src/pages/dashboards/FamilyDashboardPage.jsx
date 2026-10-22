@@ -26,8 +26,7 @@ export default function FamilyDashboardPage() {
   const { user, token } = useAuth();
 
   const workspaceName = user?.workspaceName || "Family Hub";
-  const storageIdentity =
-    user?._id || user?.id || user?.email || "anonymous";
+  const storageIdentity = user?._id || user?.id || user?.email || "anonymous";
   const lastFamilyPlayerKey = `${LAST_FAMILY_PLAYER_KEY}:${storageIdentity}`;
   const recentFamilySearchesKey = `${RECENT_FAMILY_SEARCHES_KEY}:${storageIdentity}`;
 
@@ -65,10 +64,7 @@ export default function FamilyDashboardPage() {
     ].slice(0, 5);
 
     setRecentSearches(nextSearches);
-    localStorage.setItem(
-      recentFamilySearchesKey,
-      JSON.stringify(nextSearches),
-    );
+    localStorage.setItem(recentFamilySearchesKey, JSON.stringify(nextSearches));
   }
 
   function saveSelectedPlayer(player) {
@@ -126,6 +122,13 @@ export default function FamilyDashboardPage() {
 
   async function handlePlayerSearch(event) {
     event.preventDefault();
+
+    if (playerQuery.trim()) {
+      trackEvent("player_search", {
+        card_mode: "family",
+      });
+    }
+
     await runPlayerSearch(playerQuery);
   }
 
@@ -162,10 +165,10 @@ export default function FamilyDashboardPage() {
       const enrichedPlayer = data.prospect || data.player || data;
       saveSelectedPlayer(enrichedPlayer);
       trackEvent("player_enriched", {
-  card_mode: "family",
-  resulting_score: getProspectScore(enrichedPlayer),
-  enrichment_method: "official_record",
-});
+        card_mode: "family",
+        resulting_score: getProspectScore(enrichedPlayer),
+        enrichment_method: "official_record",
+      });
     } catch (err) {
       setSearchError(err.message || "Could not enrich player.");
     } finally {

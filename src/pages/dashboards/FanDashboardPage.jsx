@@ -29,8 +29,7 @@ export default function FanDashboardPage() {
   const { user, token } = useAuth();
 
   const workspaceName = user?.workspaceName || "Fan Prospector";
-  const storageIdentity =
-    user?._id || user?.id || user?.email || "anonymous";
+  const storageIdentity = user?._id || user?.id || user?.email || "anonymous";
   const lastFanPlayerKey = `${LAST_FAN_PLAYER_KEY}:${storageIdentity}`;
   const recentFanSearchesKey = `${RECENT_FAN_SEARCHES_KEY}:${storageIdentity}`;
   const savedFanCardsKey = `${SAVED_FAN_CARDS_KEY}:${storageIdentity}`;
@@ -90,10 +89,7 @@ export default function FanDashboardPage() {
     ].slice(0, 6);
 
     setRecentSearches(nextSearches);
-    localStorage.setItem(
-      recentFanSearchesKey,
-      JSON.stringify(nextSearches),
-    );
+    localStorage.setItem(recentFanSearchesKey, JSON.stringify(nextSearches));
   }
 
   function saveSelectedPlayer(player) {
@@ -119,6 +115,10 @@ export default function FanDashboardPage() {
       },
       ...savedCards.filter((card) => String(card.eliteId) !== eliteId),
     ].slice(0, 12);
+
+    trackEvent("player_card_saved", {
+      card_mode: "fan",
+    });
 
     setSavedCards(nextCards);
     localStorage.setItem(savedFanCardsKey, JSON.stringify(nextCards));
@@ -182,6 +182,13 @@ export default function FanDashboardPage() {
 
   async function handlePlayerSearch(event) {
     event.preventDefault();
+
+    if (playerQuery.trim()) {
+      trackEvent("player_search", {
+        card_mode: "fan",
+      });
+    }
+
     await runPlayerSearch(playerQuery);
   }
 
@@ -234,47 +241,39 @@ export default function FanDashboardPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card fan-hero-card">
-  <img
-    src="/fanHero.png"
-    alt="Fan Dashboard"
-    className="hero-image"
-  />
+        <img src="/fanHero.png" alt="Fan Dashboard" className="hero-image" />
 
-  <div className="hero-overlay">
-    <h1>{workspaceName}</h1>
-  </div>
-</section>
+        <div className="hero-overlay">
+          <h1>{workspaceName}</h1>
+        </div>
+      </section>
 
-<section className="dashboard-card">
-  <p className="eyebrow">Fan Dashboard</p>
+      <section className="dashboard-card">
+        <p className="eyebrow">Fan Dashboard</p>
 
-  <h1>{workspaceName}</h1>
+        <h1>{workspaceName}</h1>
 
-  <p className="muted">
-    Discover players, follow career journeys, save favorite cards, and
-    explore the global hockey community.
-  </p>
+        <p className="muted">
+          Discover players, follow career journeys, save favorite cards, and
+          explore the global hockey community.
+        </p>
 
-  <form className="family-player-search" onSubmit={handlePlayerSearch}>
-    <input
-      className="scout-input"
-      type="text"
-      value={playerQuery}
-      onChange={(event) => setPlayerQuery(event.target.value)}
-      placeholder="Search by player name or Elite ID"
-    />
+        <form className="family-player-search" onSubmit={handlePlayerSearch}>
+          <input
+            className="scout-input"
+            type="text"
+            value={playerQuery}
+            onChange={(event) => setPlayerQuery(event.target.value)}
+            placeholder="Search by player name or Elite ID"
+          />
 
-    <button
-      className="button-link"
-      type="submit"
-      disabled={searching}
-    >
-      {searching ? "Searching..." : "Find Player"}
-    </button>
-  </form>
+          <button className="button-link" type="submit" disabled={searching}>
+            {searching ? "Searching..." : "Find Player"}
+          </button>
+        </form>
 
-  {searchError && <p className="error-text">{searchError}</p>}
-</section>
+        {searchError && <p className="error-text">{searchError}</p>}
+      </section>
 
       <section className="dashboard-card intelligence-card">
         <div className="section-header">
@@ -398,8 +397,8 @@ export default function FanDashboardPage() {
           <h2>Career Timelines</h2>
 
           <p className="muted">
-            Watch careers unfold through teams, seasons, milestones, awards,
-            and memorable moments.
+            Watch careers unfold through teams, seasons, milestones, awards, and
+            memorable moments.
           </p>
         </article>
 

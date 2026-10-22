@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getPPG } from "../lib/prospectScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
 import { getCountryCode } from "../lib/countryFlags";
@@ -277,6 +277,16 @@ function ProspectCard({
   const [savedManual, setSavedManual] = useState(null);
   const [manualForm, setManualForm] = useState(() => buildManualForm(player));
 
+  const viewedPlayerId = player?.eliteId || player?.id;
+
+useEffect(() => {
+  if (!viewedPlayerId) return;
+
+  trackEvent("player_profile_viewed", {
+    context: String(viewedPlayerId),
+  });
+}, [viewedPlayerId]);
+
   if (!player) return null;
 
   const normalizedCardMode = String(cardMode || "SCOUT").toUpperCase();
@@ -329,6 +339,9 @@ function ProspectCard({
     : null;
 
   const eliteId = activePlayer.eliteId || activePlayer.id;
+
+  
+
   const eliteIdPending = isEliteIdPending(activePlayer);
 
   const score = getProspectScore(activePlayer);

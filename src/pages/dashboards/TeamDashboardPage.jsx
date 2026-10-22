@@ -173,9 +173,16 @@ export default function TeamDashboardPage() {
   }
 
   async function handlePlayerSearch(event) {
-    event.preventDefault();
-    await runPlayerSearch(playerQuery);
+  event.preventDefault();
+
+  if (playerQuery.trim()) {
+    trackEvent("player_search", {
+      card_mode: "team",
+    });
   }
+
+  await runPlayerSearch(playerQuery);
+}
 
   async function handleRecentSearch(player) {
     setPlayerQuery(player.name || player.eliteId);

@@ -248,6 +248,13 @@ export default function PlayerDashboardPage() {
 
   async function handlePlayerSearch(event) {
     event.preventDefault();
+
+    if (playerQuery.trim()) {
+      trackEvent("player_search", {
+        card_mode: "player",
+      });
+    }
+
     await runPlayerSearch(playerQuery);
   }
 

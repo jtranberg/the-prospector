@@ -279,6 +279,12 @@ function DashboardPage({ prospects = [] }) {
     try {
       setSearchLoading(true);
       setSearchError("");
+
+      if (page === 1) {
+        trackEvent("player_search", {
+          card_mode: "scout",
+        });
+      }
       setHasSearched(true);
       setSelectedPlayerId("");
       setSelectedPlayerDetail(null);

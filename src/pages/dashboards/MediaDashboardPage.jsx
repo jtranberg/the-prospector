@@ -62,8 +62,7 @@ export default function MediaDashboardPage() {
   // temporary fallback so previously certified media accounts remain valid.
   const mediaCertId = user?.mediaCertId || user?.prospectorCertId || "";
   const isCertifiedMedia = Boolean(mediaCertId);
-  const storageIdentity =
-    user?._id || user?.id || user?.email || "anonymous";
+  const storageIdentity = user?._id || user?.id || user?.email || "anonymous";
   const lastMediaPlayerKey = `${LAST_MEDIA_PLAYER_KEY}:${storageIdentity}`;
   const recentMediaSearchesKey = `${RECENT_MEDIA_SEARCHES_KEY}:${storageIdentity}`;
   const mediaContributionsKey = `${MEDIA_CONTRIBUTIONS_KEY}:${storageIdentity}`;
@@ -81,8 +80,7 @@ export default function MediaDashboardPage() {
   );
 
   const contributionCount = contributions.length;
-  const trustedContributorTier =
-    getTrustedContributorTier(contributionCount);
+  const trustedContributorTier = getTrustedContributorTier(contributionCount);
 
   const [nationalityStats, setNationalityStats] = useState([]);
 
@@ -104,8 +102,7 @@ export default function MediaDashboardPage() {
   const [certificationStatus, setCertificationStatus] = useState(
     user?.mediaCertificationStatus || "not_requested",
   );
-  const [requestingCertification, setRequestingCertification] =
-    useState(false);
+  const [requestingCertification, setRequestingCertification] = useState(false);
   const [certificationMessage, setCertificationMessage] = useState("");
 
   useEffect(() => {
@@ -160,10 +157,7 @@ export default function MediaDashboardPage() {
     ].slice(0, 6);
 
     setRecentSearches(nextSearches);
-    localStorage.setItem(
-      recentMediaSearchesKey,
-      JSON.stringify(nextSearches),
-    );
+    localStorage.setItem(recentMediaSearchesKey, JSON.stringify(nextSearches));
   }
 
   function saveSelectedPlayer(player) {
@@ -208,48 +202,45 @@ export default function MediaDashboardPage() {
     });
   }
 
-function getCertificationEmailUrl() {
-  const emailSubject = "Prospector Media Certification Request";
+  function getCertificationEmailUrl() {
+    const emailSubject = "Prospector Media Certification Request";
 
-  const emailBody = [
-    "Hello App Intelligence,",
-    "",
-    "I am requesting Prospector Certified Media approval.",
-    "",
-    `Name: ${user?.name || "Media Member"}`,
-    `Account email: ${user?.email || "Not provided"}`,
-    `Workspace: ${workspaceName}`,
-    "Request status: Pending Admin approval",
-    "",
-    "This request has also been recorded in the Prospector Admin dashboard.",
-  ].join("\n");
+    const emailBody = [
+      "Hello App Intelligence,",
+      "",
+      "I am requesting Prospector Certified Media approval.",
+      "",
+      `Name: ${user?.name || "Media Member"}`,
+      `Account email: ${user?.email || "Not provided"}`,
+      `Workspace: ${workspaceName}`,
+      "Request status: Pending Admin approval",
+      "",
+      "This request has also been recorded in the Prospector Admin dashboard.",
+    ].join("\n");
 
-  return (
-    "mailto:appintelligence.ca@gmail.com" +
-    `?subject=${encodeURIComponent(emailSubject)}` +
-    `&body=${encodeURIComponent(emailBody)}`
-  );
-}
+    return (
+      "mailto:appintelligence.ca@gmail.com" +
+      `?subject=${encodeURIComponent(emailSubject)}` +
+      `&body=${encodeURIComponent(emailBody)}`
+    );
+  }
 
   async function handleCertificationRequest() {
     try {
       setRequestingCertification(true);
       setCertificationMessage("");
 
-     
-
       const requestPromise = fetch(
-  `${API_URL}/api/media-certifications/request`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    keepalive: true,
-  },
-);
-      
+        `${API_URL}/api/media-certifications/request`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          keepalive: true,
+        },
+      );
 
       const response = await requestPromise;
 
@@ -269,7 +260,6 @@ function getCertificationEmailUrl() {
       if (refreshUser) {
         await refreshUser();
       }
-
     } catch (error) {
       setCertificationMessage(
         error instanceof TypeError
@@ -330,6 +320,13 @@ function getCertificationEmailUrl() {
 
   async function handlePlayerSearch(event) {
     event.preventDefault();
+
+    if (playerQuery.trim()) {
+      trackEvent("player_search", {
+        card_mode: "media",
+      });
+    }
+
     await runPlayerSearch(playerQuery);
   }
 
@@ -382,113 +379,104 @@ function getCertificationEmailUrl() {
   return (
     <main className="app-shell">
       <section className="dashboard-card media-hero-card">
-  <img
-    src="/mediaHero.png"
-    alt="Media Dashboard"
-    className="hero-image"
-  />
+        <img
+          src="/mediaHero.png"
+          alt="Media Dashboard"
+          className="hero-image"
+        />
 
-  <div className="hero-overlay">
-    <h1>{workspaceName}</h1>
-  </div>
-</section>
+        <div className="hero-overlay">
+          <h1>{workspaceName}</h1>
+        </div>
+      </section>
 
-<section className="dashboard-card">
-  <p className="eyebrow">Media Dashboard</p>
+      <section className="dashboard-card">
+        <p className="eyebrow">Media Dashboard</p>
 
-  <h1>{workspaceName}</h1>
+        <h1>{workspaceName}</h1>
 
-  <p className="muted">
-    Help preserve athletic careers through verified media, professional
-    photography, articles, interviews, and historical documentation.
-  </p>
+        <p className="muted">
+          Help preserve athletic careers through verified media, professional
+          photography, articles, interviews, and historical documentation.
+        </p>
 
-  {isCertifiedMedia && (
-    <div
-      className={`media-certification-badge prospect-card ${trustedContributorTier.className}`}
-      role="status"
-    >
-      <p className="eyebrow">Prospector Certified Media</p>
-      <h2>{trustedContributorTier.name} Trusted Contributor</h2>
-      <span className="status-pill">Certification Approved</span>
-      <p className="muted">
-        Media Cert ID: <strong>{mediaCertId}</strong>
-      </p>
-      <p className="muted">
-        {contributionCount} career-media submission
-        {contributionCount === 1 ? "" : "s"}.{" "}
-        {trustedContributorTier.progressMessage}
-      </p>
-    </div>
-  )}
+        {isCertifiedMedia && (
+          <div
+            className={`media-certification-badge prospect-card ${trustedContributorTier.className}`}
+            role="status"
+          >
+            <p className="eyebrow">Prospector Certified Media</p>
+            <h2>{trustedContributorTier.name} Trusted Contributor</h2>
+            <span className="status-pill">Certification Approved</span>
+            <p className="muted">
+              Media Cert ID: <strong>{mediaCertId}</strong>
+            </p>
+            <p className="muted">
+              {contributionCount} career-media submission
+              {contributionCount === 1 ? "" : "s"}.{" "}
+              {trustedContributorTier.progressMessage}
+            </p>
+          </div>
+        )}
 
-  {!isCertifiedMedia && (
-    <div className="dashboard-card">
-      <p className="eyebrow">Certification Required</p>
+        {!isCertifiedMedia && (
+          <div className="dashboard-card">
+            <p className="eyebrow">Certification Required</p>
 
-      <h2>Prospector Certified Media ID</h2>
+            <h2>Prospector Certified Media ID</h2>
 
-      <p className="muted">
-        Uploading media and publishing enrichments requires a verified
-        Prospector Certification. Every approved contribution becomes part of a
-        trusted permanent player record.
-      </p>
+            <p className="muted">
+              Uploading media and publishing enrichments requires a verified
+              Prospector Certification. Every approved contribution becomes part
+              of a trusted permanent player record.
+            </p>
 
-      {certificationStatus === "pending" ? (
-        <p className="status-pill">Certification Pending</p>
-      ) : (
-      <a
-  className="button-link"
-  href={getCertificationEmailUrl()}
-  onClick={(event) => {
-    if (requestingCertification) {
-      event.preventDefault();
-      return;
-    }
+            {certificationStatus === "pending" ? (
+              <p className="status-pill">Certification Pending</p>
+            ) : (
+              <a
+                className="button-link"
+                href={getCertificationEmailUrl()}
+                onClick={(event) => {
+                  if (requestingCertification) {
+                    event.preventDefault();
+                    return;
+                  }
 
-    void handleCertificationRequest();
-  }}
-  aria-disabled={requestingCertification}
->
-  {requestingCertification
-    ? "Submitting..."
-    : certificationStatus === "rejected"
-      ? "Request Certification Again"
-      : "Request Certification"}
-</a>
-      )}
+                  void handleCertificationRequest();
+                }}
+                aria-disabled={requestingCertification}
+              >
+                {requestingCertification
+                  ? "Submitting..."
+                  : certificationStatus === "rejected"
+                    ? "Request Certification Again"
+                    : "Request Certification"}
+              </a>
+            )}
 
-      {certificationMessage && (
-        <p className="muted">{certificationMessage}</p>
-      )}
-    </div>
-  )}
+            {certificationMessage && (
+              <p className="muted">{certificationMessage}</p>
+            )}
+          </div>
+        )}
 
-  <form
-    className="family-player-search"
-    onSubmit={handlePlayerSearch}
-  >
-    <input
-      className="scout-input"
-      type="text"
-      value={playerQuery}
-      onChange={(event) => setPlayerQuery(event.target.value)}
-      placeholder="Search player name or Elite ID"
-    />
+        <form className="family-player-search" onSubmit={handlePlayerSearch}>
+          <input
+            className="scout-input"
+            type="text"
+            value={playerQuery}
+            onChange={(event) => setPlayerQuery(event.target.value)}
+            placeholder="Search player name or Elite ID"
+          />
 
-    <button
-      className="button-link"
-      type="submit"
-      disabled={searching}
-    >
-      {searching ? "Searching..." : "Find Player"}
-    </button>
-  </form>
+          <button className="button-link" type="submit" disabled={searching}>
+            {searching ? "Searching..." : "Find Player"}
+          </button>
+        </form>
 
-  {searchError && (
-    <p className="error-text">{searchError}</p>
-  )}
-</section>
+        {searchError && <p className="error-text">{searchError}</p>}
+      </section>
 
       <section className="dashboard-card intelligence-card">
         <div className="section-header">
@@ -496,8 +484,8 @@ function getCertificationEmailUrl() {
             <p className="eyebrow">Media Coverage Map</p>
             <h2>Global Hockey Storylines</h2>
             <p>
-              Explore countries, find players, and identify where verified
-              media can help preserve more hockey journeys.
+              Explore countries, find players, and identify where verified media
+              can help preserve more hockey journeys.
             </p>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { getProspectScore, getPPG } from "../lib/prospectScoring";
 import { loadProspectStats, loadProspectPage } from "../lib/liveProspects";
 
 import { useAuth } from "../hooks/useAuth";
+import { trackEvent } from "../lib/analytics";
 
 const PAGE_SIZE = 50;
 
@@ -21,29 +22,29 @@ function loadProspectListState() {
 }
 
 function ProspectsPage() {
-    const initialListState = useMemo(() => loadProspectListState(), []);
+  const initialListState = useMemo(() => loadProspectListState(), []);
 
   const [dbStats, setDbStats] = useState(null);
   const [prospects, setProspects] = useState([]);
   const [page, setPage] = useState(initialListState.page || 1);
-const [sort, setSort] = useState(initialListState.sort || "points");
+  const [sort, setSort] = useState(initialListState.sort || "points");
 
-const [searchTerm, setSearchTerm] = useState(
-  initialListState.searchTerm || "",
-);
+  const [searchTerm, setSearchTerm] = useState(
+    initialListState.searchTerm || "",
+  );
 
-const [activeSearchTerm, setActiveSearchTerm] = useState(
-  initialListState.activeSearchTerm || "",
-);
+  const [activeSearchTerm, setActiveSearchTerm] = useState(
+    initialListState.activeSearchTerm || "",
+  );
   const [searchTotal, setSearchTotal] = useState(0);
 
   const [loadingPage, setLoadingPage] = useState(false);
 
   const { user } = useAuth();
 
-const workspaceName =
-  user?.workspaceName?.trim() ||
-  (user?.name ? `${user.name}'s Prospector` : "Prospect Database");
+  const workspaceName =
+    user?.workspaceName?.trim() ||
+    (user?.name ? `${user.name}'s Prospector` : "Prospect Database");
 
   useEffect(() => {
     async function loadStats() {
@@ -85,16 +86,16 @@ const workspaceName =
   }, [page, sort, activeSearchTerm]);
 
   useEffect(() => {
-  sessionStorage.setItem(
-    PROSPECT_LIST_STATE_KEY,
-    JSON.stringify({
-      page,
-      sort,
-      searchTerm,
-      activeSearchTerm,
-    }),
-  );
-}, [page, sort, searchTerm, activeSearchTerm]);
+    sessionStorage.setItem(
+      PROSPECT_LIST_STATE_KEY,
+      JSON.stringify({
+        page,
+        sort,
+        searchTerm,
+        activeSearchTerm,
+      }),
+    );
+  }, [page, sort, searchTerm, activeSearchTerm]);
 
   const activeTotal = activeSearchTerm ? searchTotal : dbStats?.total || 0;
 
@@ -125,7 +126,14 @@ const workspaceName =
 
   function handleSearch(event) {
     event.preventDefault();
-    setActiveSearchTerm(searchTerm.trim());
+
+    const query = searchTerm.trim();
+
+    if (query) {
+      trackEvent("player_search");
+    }
+
+    setActiveSearchTerm(query);
     setPage(1);
   }
 
@@ -158,13 +166,11 @@ const workspaceName =
       </section>
 
       <section className="dashboard-card">
-        
-
         <h1>Prospect Database</h1>
 
         <p className="muted">
-          Global prospect database with paginated browsing,
-          search, scoring, and selected player enrichment.
+          Global prospect database with paginated browsing, search, scoring, and
+          selected player enrichment.
         </p>
 
         <form className="family-player-search" onSubmit={handleSearch}>
@@ -202,20 +208,14 @@ const workspaceName =
       </section>
 
       <section className="stats-grid">
-        <StatCard
-          label="Prospects"
-          value={dbStats?.total ?? "Loading..."}
-        />
+        <StatCard label="Prospects" value={dbStats?.total ?? "Loading..."} />
 
         <StatCard
           label="Countries"
           value={dbStats?.countries ?? "Loading..."}
         />
 
-        <StatCard
-          label="Preserved"
-          value={dbStats?.enriched ?? "Loading..."}
-        />
+        <StatCard label="Preserved" value={dbStats?.enriched ?? "Loading..."} />
 
         <StatCard label="Loaded Page" value={prospects.length} />
 
