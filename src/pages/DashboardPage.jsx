@@ -89,10 +89,6 @@ function DashboardPage({ prospects = [] }) {
 
   const [pipelineSummary, setPipelineSummary] = useState(null);
 
-  const [showGreeting, setShowGreeting] = useState(() => {
-    return localStorage.getItem("scoutboard-welcome-dismissed") !== "true";
-  });
-
   const selectableProspects = hasSearched ? searchResults : prospects;
   const totalSearchPages = searchTotal ? Math.ceil(searchTotal / 100) : 1;
 
@@ -216,7 +212,7 @@ function DashboardPage({ prospects = [] }) {
   const decisionMessage =
     dbPlayerCount && dbPlayerCount >= 70000
       ? `${dbPlayerCount.toLocaleString()} prospects are now in the global scouting database.`
-      : "ScoutBoard is building the global prospect intelligence layer.";
+      : "The Prospector connects global player discovery with hockey intelligence.";
 
   const missionMessage =
     intelligence.hiddenGems.length > 0
@@ -567,77 +563,6 @@ function DashboardPage({ prospects = [] }) {
 
   return (
     <main className="app-shell">
-      {showGreeting && (
-        <div className="modal-backdrop">
-          <section className="case-modal greeting-modal">
-            <h2>🏒 Welcome to ScoutBoard</h2>
-
-            <p>
-              Welcome to the TheGlobal Hockey Intelligence Platform. The
-              Prospector currently contains over{" "}
-              <strong>204,000+ hockey prospects from 107 countries</strong> and
-              continues to grow.
-            </p>
-
-            <h3>Getting Started</h3>
-
-            <ul>
-              <li>
-                🔍 <strong>Use The Dropdown Quick Search</strong> to select a
-                player.
-              </li>
-              <li>
-                🔍 <strong>Search</strong> by player name, country, team, or
-                position.
-              </li>
-              <li>
-                🆔 <strong>Import by Elite ID</strong> when a known player is
-                missing from the local database.
-              </li>
-              <li>
-                📄 Select a player to load their profile from the local
-                database.
-              </li>
-              <li>
-                ⚡ Click <strong>Enrich Player</strong> to download additional
-                Elite Prospects data into the database.
-              </li>
-              <li>
-                📊 Explore the dashboard charts and scouting analytics to
-                identify prospects and hidden gems.
-              </li>
-            </ul>
-
-            <h3>Demo Notice</h3>
-
-            <p>
-              This demonstration is hosted on a free backend. If the server has
-              been idle it may take 30–60 seconds to wake up before data becomes
-              available.
-            </p>
-
-            <div className="modal-actions">
-              <button
-                className="button-link"
-                onClick={() => setShowGreeting(false)}
-              >
-                Dismiss
-              </button>
-
-              <button
-                className="button-link"
-                onClick={() => {
-                  localStorage.setItem("scoutboard-welcome-dismissed", "true");
-                  setShowGreeting(false);
-                }}
-              >
-                Don't Show Again
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
       <section className="hero">
         <img
           src="/prospectorHero.png"
