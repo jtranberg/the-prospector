@@ -570,6 +570,9 @@ td small {
   .player-detail-grid {
     grid-template-columns: 1fr;
   }
+  .button-link {
+    width: 100%;
+  }
 
   .selected-score {
     text-align: left;
@@ -580,9 +583,9 @@ td small {
   align-items: center;
   justify-content: center;
 
-  padding: 10px 16px;
-  margin-top: 1rem;
-  margin-bottom: 12px;
+  padding: 5px 10px;
+  margin-top: .5rem;
+  margin-bottom: 10px;
 
   border: 1px solid rgba(110, 168, 255, 0.35);
   border-radius: 12px;
@@ -2045,11 +2048,12 @@ td small {
 .cookie-banner {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 12px;
 
   transform: translateX(-50%);
 
-  width: min(94vw, 760px);
+  width: min(50vw, 50vw);
+  height: 20vh;
 
   box-sizing: border-box;
 
@@ -2057,10 +2061,10 @@ td small {
 
   display: flex;
   justify-content: space-between;
-  gap: 18px;
+  gap: 10px;
   align-items: center;
 
-  padding: 18px;
+  padding: 20px;
 
   border-radius: 22px;
 
@@ -2074,20 +2078,29 @@ td small {
 }
 
 .cookie-banner p {
-  margin: 8px 0;
+  margin: 4px 0;
   color: rgba(255, 255, 255, 0.78);
+  font-size: 0.68rem;
 }
 
 .cookie-actions {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
+  margin: 8px;
 }
 
 @media (max-width: 720px) {
   .cookie-banner {
     flex-direction: column;
     align-items: flex-start;
+    width: min(90vw, 90vw);
+    gap: 12px;
+    height: auto;
+  }
+  .cookie-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 9vw;
   }
 }
 

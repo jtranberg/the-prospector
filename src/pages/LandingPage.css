@@ -1190,3 +1190,66 @@
     grid-column: auto;
   }
 }
+
+/* Existing Prospector artwork, shown uncropped in both landing themes. */
+.usp-landing .usp-hero-visual {
+  min-height: 0;
+  min-width: 0;
+}
+
+.usp-prospector-artwork {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(110, 149, 211, 0.3);
+  border-radius: 16px;
+  background: #081426;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+.usp-prospector-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.usp-prospector-artwork figcaption {
+  padding: 0.85rem 1rem;
+  color: #dbe7f7;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+
+/* Five role benefits use the active landing theme. */
+.usp-role-benefits {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usp-role-benefits li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--usp-line, rgba(148, 163, 184, 0.2));
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.usp-role-benefits strong { color: var(--usp-ink, #ffffff); }
+.usp-role-benefits span { color: var(--usp-copy, #aebbd0); }
+
+@media (max-width: 420px) {
+  .usp-role-benefits li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+}

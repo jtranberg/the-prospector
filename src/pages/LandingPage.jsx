@@ -116,7 +116,7 @@ export default function LandingPage() {
 
           <span>
             <strong>United Sports Prospects</strong>
-            {/* <small>Presents -  The Prospector</small> */}
+            <small>Home of The Prospector</small>
           </span>
         </Link>
 
@@ -158,38 +158,40 @@ export default function LandingPage() {
           <h1>Global Hockey Scouting and Player Intelligence</h1>
 
           <p className="usp-hero-copy">
-            Every big-league hockey story begins with an up-and-comer. The
-            Prospector helps emerging hockey players, families, fans, media,
-            scouts, and teams follow development, understand the competition,
-            build player visibility, and preserve the journey.
+            Five roles. Five ways to make your play. Choose the experience
+            built around what you want to do in hockey.
           </p>
 
-          <p className="usp-hero-copy">
-            Your player needs your play. Follow their progress, understand the
-            competition, build their visibility, and capture a defining moment
-            with your name on the card that preserves it.
-          </p>
+          <ul className="usp-role-benefits" aria-label="Five Prospector roles and benefits">
+            <li>
+              <strong>Scout</strong>
+              <span>Find hidden gems, research prospects, and focus your scouting decisions.</span>
+            </li>
+            <li>
+              <strong>Player</strong>
+              <span>Claim your profile, showcase your career, and preserve your milestones.</span>
+            </li>
+            <li>
+              <strong>Family</strong>
+              <span>Find your athlete, explore their player card, and understand their hockey journey.</span>
+            </li>
+            <li>
+              <strong>Media</strong>
+              <span>Discover player stories and submit career photos, articles, and game moments for review.</span>
+            </li>
+            <li>
+              <strong>Fan</strong>
+              <span>Discover emerging talent, explore player stories, and save your favourite player cards.</span>
+            </li>
+          </ul>
 
           <div className="usp-hero-trial">
-            <p className="usp-trial-headline">
-              <strong>Make Your Play to start your 14-Day</strong>
-            </p>
-
             <Link to="/register" className="usp-button usp-trial-button">
-              Free Trial
+              Start Your 14-Day Free Trial
             </Link>
-
             <p className="usp-trial-detail">
-              Choose the experience that fits you—Scout, Player, Family, Media,
-              or Fan.
+              Choose Scout, Player, Family, Media, or Fan when you sign up.
             </p>
-          </div>
-
-          <div className="usp-hero-proof">
-            <span>Take action</span>
-            <span>Be the moment</span>
-            <span>Preserve the journey</span>
-            
           </div>
         </div>
 
@@ -197,51 +199,20 @@ export default function LandingPage() {
           <div className="usp-data-orbit usp-data-orbit-large" />
           <div className="usp-data-orbit usp-data-orbit-small" />
 
-          <div className="usp-platform-preview">
-            <div className="usp-preview-header">
-              <div>
-                <span className="usp-preview-label">
-                  United Sports Prospects
-                </span>
-
-                <strong>Global Player Network</strong>
-              </div>
-
-              <span className="usp-live-badge">Live Platform</span>
-            </div>
-
-            <div className="usp-preview-map">
-              <div className="usp-world-grid" />
-
-              <span className="usp-map-point point-one" />
-              <span className="usp-map-point point-two" />
-              <span className="usp-map-point point-three" />
-              <span className="usp-map-point point-four" />
-              <span className="usp-map-point point-five" />
-
-              <div className="usp-map-copy">
-                <strong>109 Countries</strong>
-                <span>Connected player intelligence</span>
-              </div>
-            </div>
-
-            <div className="usp-preview-stats">
-              <div>
-                <strong>Global</strong>
-                <span>Player Profiles</span>
-              </div>
-
-              <div>
-                <strong>6</strong>
-                <span>Experiences</span>
-              </div>
-
-              <div>
-                <strong>24/7</strong>
-                <span>Platform Access</span>
-              </div>
-            </div>
-          </div>
+          <figure className="usp-prospector-artwork">
+            <img
+              src="/prospectorHero.png"
+              alt="The Prospector hockey scouting artwork showing a scout, a player on the ice, and a global player network."
+              width="1672"
+              height="941"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <figcaption>
+              The Prospector — hockey intelligence for players, families, fans,
+              media, scouts, and teams.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
