@@ -74,6 +74,37 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
+    // Trial and payment history from verified Stripe events.
+    // Missing dates remain unknown rather than being estimated.
+    trialStartedAt: {
+      type: Date,
+      index: true,
+    },
+
+    trialEndsAt: {
+      type: Date,
+    },
+
+    trialLifecycleEventAt: {
+      type: Date,
+    },
+
+    firstPaidAt: {
+      type: Date,
+    },
+
+    trialConvertedAt: {
+      type: Date,
+    },
+
+    cancellationRequestedAt: {
+      type: Date,
+    },
+
+    subscriptionCanceledAt: {
+      type: Date,
+    },
+
     cancelAtPeriodEnd: {
       type: Boolean,
       default: false,

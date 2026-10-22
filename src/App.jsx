@@ -53,16 +53,28 @@ import FanSubscriptionPage from "./pages/subscribe/FanSubscriptionPage";
 import MediaSubscriptionPage from "./pages/subscribe/MediaSubscriptionPage";
 import PlayerTimelinePage from "./pages/PlayerTimelinePage";
 import { hasProductAccess } from "./utils/productAccess";
+import ActivityTracker from "./components/common/ActivityTracker";
+import TrialAnalyticsPage from "./pages/admin/TrialAnalyticsPage";
+
 // Local Vite development only. Production builds always use the real guards.
-const LOCAL_DEV_ACCESS = import.meta.env.DEV &&
+const LOCAL_DEV_ACCESS =
+  import.meta.env.DEV &&
   ["localhost", "127.0.0.1", "[::1]", "::1"].includes(window.location.hostname);
 
 function LocalProtectedRoute({ children }) {
-  return LOCAL_DEV_ACCESS ? children : <ProtectedRoute>{children}</ProtectedRoute>;
+  return LOCAL_DEV_ACCESS ? (
+    children
+  ) : (
+    <ProtectedRoute>{children}</ProtectedRoute>
+  );
 }
 
 function LocalSubscriptionRoute({ children }) {
-  return LOCAL_DEV_ACCESS ? children : <SubscriptionRoute>{children}</SubscriptionRoute>;
+  return LOCAL_DEV_ACCESS ? (
+    children
+  ) : (
+    <SubscriptionRoute>{children}</SubscriptionRoute>
+  );
 }
 
 const DEV_DASHBOARDS = [
@@ -80,13 +92,32 @@ function DevDashboardMenu() {
       <summary style={{ cursor: "pointer", fontWeight: 700 }}>
         Local development: choose a dashboard
       </summary>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "0.75rem",
+          marginTop: "1rem",
+        }}
+      >
         {DEV_DASHBOARDS.map(({ role, label }) => (
-          <Link className="button-link secondary" key={role} to={`/dev/${role}`}>{label}</Link>
+          <Link
+            className="button-link secondary"
+            key={role}
+            to={`/dev/${role}`}
+          >
+            {label}
+          </Link>
         ))}
-        <Link className="button-link secondary" to="/prospects">Prospect Database</Link>
-        <Link className="button-link secondary" to="/map">Map</Link>
-        <Link className="button-link secondary" to="/timeline">Timeline</Link>
+        <Link className="button-link secondary" to="/prospects">
+          Prospect Database
+        </Link>
+        <Link className="button-link secondary" to="/map">
+          Map
+        </Link>
+        <Link className="button-link secondary" to="/timeline">
+          Timeline
+        </Link>
       </div>
     </details>
   );
@@ -167,6 +198,7 @@ function App() {
   ];
   return (
     <>
+      <ActivityTracker />
       {!isLandingPage && (
         <nav className="top-nav">
           <div className="mobile-nav-header">
@@ -309,8 +341,19 @@ function App() {
                         >
                           Subscription Manager
                         </Link>
+                        <Link
+                          to="/admin/trials"
+                          className="nav-link"
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          Trial Activity
+                        </Link>
                       </>
                     )}
+
                     <Link
                       to="/trust"
                       onClick={() => {
@@ -394,17 +437,29 @@ function App() {
       <Routes>
         {LOCAL_DEV_ACCESS && (
           <>
-            <Route path="/dev" element={
-              <main className="app-shell">
-                <section className="dashboard-card">
-                  <h1>Local Dashboard Development</h1>
-                  <p>Open the dashboard selector above to view Player, Family, Fan, Media, Team, or Scout.</p>
-                  <p>API actions still require valid backend credentials.</p>
-                </section>
-              </main>
-            } />
+            <Route
+              path="/dev"
+              element={
+                <main className="app-shell">
+                  <section className="dashboard-card">
+                    <h1>Local Dashboard Development</h1>
+                    <p>
+                      Open the dashboard selector above to view Player, Family,
+                      Fan, Media, Team, or Scout.
+                    </p>
+                    <p>API actions still require valid backend credentials.</p>
+                  </section>
+                </main>
+              }
+            />
             {DEV_DASHBOARDS.map(({ role, Component }) => (
-              <Route key={role} path={`/dev/${role}`} element={<Component key={`dev:${role}`} prospects={rankedProspects} />} />
+              <Route
+                key={role}
+                path={`/dev/${role}`}
+                element={
+                  <Component key={`dev:${role}`} prospects={rankedProspects} />
+                }
+              />
             ))}
             <Route path="/preview/player" element={<PlayerDashboardPage />} />
           </>
@@ -481,6 +536,14 @@ function App() {
           }
         />
         <Route
+          path="/admin/trials"
+          element={
+            <ProtectedRoute>
+              <TrialAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin/subscriptions"
           element={
             <LocalProtectedRoute>
@@ -505,21 +568,21 @@ function App() {
           }
         />
         <Route
-  path="/subscribe/fan"
-  element={
-    <LocalProtectedRoute>
-      <FanSubscriptionPage />
-    </LocalProtectedRoute>
-  }
-/>
-<Route
-  path="/subscribe/media"
-  element={
-    <LocalProtectedRoute>
-      <MediaSubscriptionPage />
-    </LocalProtectedRoute>
-  }
-/>
+          path="/subscribe/fan"
+          element={
+            <LocalProtectedRoute>
+              <FanSubscriptionPage />
+            </LocalProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscribe/media"
+          element={
+            <LocalProtectedRoute>
+              <MediaSubscriptionPage />
+            </LocalProtectedRoute>
+          }
+        />
         <Route
           path="/subscribe/player"
           element={

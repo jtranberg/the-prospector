@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
- const from = location.state?.from?.pathname || "/dashboard";
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const [form, setForm] = useState({
     email: "",
@@ -17,6 +18,7 @@ export default function LoginPage() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -27,33 +29,33 @@ export default function LoginPage() {
     }));
   }
 
-async function handleSubmit(event) {
-  event.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  try {
-    setLoading(true);
-    setError("");
+    try {
+      setLoading(true);
+      setError("");
 
-    const loggedInUser = await login(form);
+      const loggedInUser = await login(form);
 
-    if (loggedInUser?.mustChangePassword) {
-      navigate("/change-password", { replace: true });
-      return;
+      if (loggedInUser?.mustChangePassword) {
+        navigate("/change-password", { replace: true });
+        return;
+      }
+
+      navigate(from, { replace: true });
+    } catch (err) {
+      if (err.status === 401) {
+        setError("Incorrect email or password.");
+      } else if (err.status === 500) {
+        setError("The server is temporarily unavailable. Please try again.");
+      } else {
+        setError(err.message || "Unable to log in. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
-
-    navigate(from, { replace: true });
-  } catch (err) {
-    if (err.status === 401) {
-      setError("Incorrect email or password.");
-    } else if (err.status === 500) {
-      setError("The server is temporarily unavailable. Please try again.");
-    } else {
-      setError(err.message || "Unable to log in. Please try again.");
-    }
-  } finally {
-    setLoading(false);
   }
-}
 
   return (
     <main className="app-shell">
@@ -81,18 +83,44 @@ async function handleSubmit(event) {
             />
           </label>
 
-          <label>
-            Password
-            <input
-              className="scout-input"
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={updateField}
-              autoComplete="current-password"
-              required
-            />
-          </label>
+          <div>
+            <label htmlFor="login-password">Password</label>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+              }}
+            >
+              <input
+                id="login-password"
+                className="scout-input"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={updateField}
+                autoComplete="current-password"
+                style={{ flex: 1, minWidth: 0 }}
+                required
+              />
+
+              <button
+                className="button-link secondary"
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-controls="login-password"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((current) => !current)}
+              >
+                {showPassword ? (
+                  <EyeOff size={20} aria-hidden="true" />
+                ) : (
+                  <Eye size={20} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
 
           {error && <p className="error-text">{error}</p>}
 
@@ -101,15 +129,13 @@ async function handleSubmit(event) {
           </button>
         </form>
 
-          <p className="muted">
+        <p className="muted">
           <Link to="/forgot-password">Forgot your password?</Link>
         </p>
 
         <p className="muted">
           Need an account? <Link to="/register">Register here</Link>
         </p>
-
-       
       </section>
     </main>
   );

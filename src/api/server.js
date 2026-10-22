@@ -20,6 +20,8 @@ import adminUsersRoutes from "./routes/adminUsers.js";
 import adminFounderRoutes from "./routes/admin/founders.js";
 import mediaCertificationRoutes from "./routes/mediaCertificationRoutes.js";
 import scoutNotesRoutes from "./routes/scoutNotesRoutes.js";
+import activityRoutes from "./routes/activity.js";
+import trialAnalyticsRoutes from "./routes/trialAnalytics.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,9 +62,7 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(
-        new Error(`CORS blocked origin: ${normalizedOrigin}`),
-      );
+      return callback(new Error(`CORS blocked origin: ${normalizedOrigin}`));
     },
     credentials: true,
   }),
@@ -70,8 +70,12 @@ app.use(
 
 // Stripe needs the original request body to verify webhook signatures.
 // Register this route before express.json() transforms the body.
+
 app.use("/api/billing/webhook", billingWebhookRoutes);
 app.use(express.json());
+
+app.use("/api/activity", activityRoutes);
+app.use("/api/admin/trial-analytics", trialAnalyticsRoutes);
 
 // Report whether the main Prospector database is connected.
 app.get("/api/health", (req, res) => {
@@ -116,9 +120,7 @@ async function startServer() {
 
     // Start accepting requests only after both databases are ready.
     app.listen(PORT, () => {
-      console.log(
-        `🚀 The Prospector API running on http://localhost:${PORT}`,
-      );
+      console.log(`🚀 The Prospector API running on http://localhost:${PORT}`);
     });
   } catch (error) {
     console.error("❌ MongoDB connection failed");

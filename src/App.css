@@ -2049,11 +2049,12 @@ td small {
   position: fixed;
   left: 50%;
   bottom: 12px;
+  
 
   transform: translateX(-50%);
 
   width: min(50vw, 50vw);
-  height: 20vh;
+  height: 23vh;
 
   box-sizing: border-box;
 

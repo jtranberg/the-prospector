@@ -7,6 +7,7 @@ import {
 } from "../config/stripeConfig.js";
 import { getAuthConnection } from "../db/authDb.js";
 import getUserModel from "../models/User.js";
+import { recordTrialLifecycle } from "../lib/trialLifecycle.js";
 
 const router = express.Router();
 
@@ -96,6 +97,7 @@ router.post(
           user.subscriptionUpdatedAt = new Date();
 
           await user.save();
+          await recordTrialLifecycle(User, subscription, event);
 
           console.log("Stripe subscription connected:", {
             email: user.email,
@@ -114,6 +116,7 @@ router.post(
 
           const authConnection = getAuthConnection();
           const User = getUserModel(authConnection);
+          await recordTrialLifecycle(User, subscription, event);
 
           const update = {
             subscriptionStatus: subscription.status,
@@ -169,6 +172,7 @@ router.post(
 
           const authConnection = getAuthConnection();
           const User = getUserModel(authConnection);
+          await recordTrialLifecycle(User, subscription, event);
 
           const user = await User.findOneAndUpdate(
             {
@@ -198,6 +202,62 @@ router.post(
             email: user.email,
             plan: user.plan,
             id: subscription.id,
+          });
+
+          break;
+        }
+
+        case "invoice.paid": {
+          const invoice = event.data.object;
+
+          // A zero-value trial invoice is not a paid conversion.
+          if (!(invoice.amount_paid > 0)) {
+            break;
+          }
+
+          // Support both newer and older Stripe invoice structures.
+          const reference =
+            invoice.parent?.subscription_details?.subscription ||
+            invoice.subscription;
+
+          const subscriptionId =
+            typeof reference === "string" ? reference : reference?.id;
+
+          if (!subscriptionId) {
+            break;
+          }
+
+          const subscription =
+            await getStripe().subscriptions.retrieve(subscriptionId);
+
+          const User = getUserModel(getAuthConnection());
+
+          const userId = subscription.metadata?.userId;
+
+          const filter = /^[0-9a-f]{24}$/i.test(userId || "")
+            ? { _id: userId }
+            : { stripeSubscriptionId: subscriptionId };
+
+          await recordTrialLifecycle(User, subscription, event);
+
+          const paidAtSeconds =
+            invoice.status_transitions?.paid_at || event.created;
+
+          const paymentDates = {
+            firstPaidAt: new Date(paidAtSeconds * 1000),
+          };
+
+          // Count conversion only when payment occurs at or after trial end.
+          if (
+            subscription.trial_start &&
+            subscription.trial_end &&
+            paidAtSeconds >= subscription.trial_end
+          ) {
+            paymentDates.trialConvertedAt = new Date(paidAtSeconds * 1000);
+          }
+
+          await User.updateOne(filter, {
+            $min: paymentDates,
           });
 
           break;

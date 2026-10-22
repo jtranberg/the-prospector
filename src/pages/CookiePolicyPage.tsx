@@ -23,6 +23,37 @@ export default function CookiePolicyPage() {
           <li>Session and navigation information</li>
           <li>Performance and analytics information</li>
         </ul>
+        <h2>Optional Analytics</h2>
+
+        <p>
+          With your consent, we record signed-in feature activity
+          such as searches, player-card views, and saved intelligence.
+          This helps us understand trial use and improve the product.
+        </p>
+
+        <p>
+          Detailed activity is retained for up to 180 days and is
+          available only to platform administrators. Account and
+          billing records are maintained separately to operate
+          your subscription.
+        </p>
+
+        <p>
+          Choosing Essential Only stops optional activity recording
+          and Google Analytics.
+        </p>
+
+        <button
+          className="button-link"
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(
+              new Event("prospector-open-cookie-settings"),
+            );
+          }}
+        >
+          Change Cookie Preferences
+        </button>
 
         <h2>Third-Party Services</h2>
 

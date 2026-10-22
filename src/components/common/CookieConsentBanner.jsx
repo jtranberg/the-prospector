@@ -1,50 +1,67 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-const COOKIE_CONSENT_KEY = "prospector-cookie-consent";
-const COOKIE_POLICY_VERSION = "2026.06";
+import {
+  readConsent,
+  saveConsent,
+} from "../../lib/analytics";
 
 export default function CookieConsentBanner() {
-  const [choice, setChoice] = useState(() => {
-    const saved = localStorage.getItem(COOKIE_CONSENT_KEY);
-
-    if (!saved) return null;
-
-    try {
-      const consent = JSON.parse(saved);
-
-      // Re-prompt users if the cookie policy version changes.
-      if (consent.version !== COOKIE_POLICY_VERSION) {
-        localStorage.removeItem(COOKIE_CONSENT_KEY);
-        return null;
-      }
-
-      return consent;
-    } catch {
-      localStorage.removeItem(COOKIE_CONSENT_KEY);
-      return null;
-    }
-  });
+  const [choice, setChoice] = useState(readConsent);
 
   useEffect(() => {
-    if (!choice) return;
+    function refreshChoice() {
+      setChoice(readConsent());
+    }
 
-    localStorage.setItem(
-      COOKIE_CONSENT_KEY,
-      JSON.stringify(choice),
+    function openSettings() {
+      setChoice(null);
+    }
+
+    window.addEventListener(
+      "prospector-consent-changed",
+      refreshChoice,
     );
-  }, [choice]);
+
+    window.addEventListener(
+      "storage",
+      refreshChoice,
+    );
+
+    window.addEventListener(
+      "prospector-open-cookie-settings",
+      openSettings,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "prospector-consent-changed",
+        refreshChoice,
+      );
+
+      window.removeEventListener(
+        "storage",
+        refreshChoice,
+      );
+
+      window.removeEventListener(
+        "prospector-open-cookie-settings",
+        openSettings,
+      );
+    };
+  }, []);
 
   function handleConsent(selection) {
+    saveConsent(selection);
+
     setChoice({
       choice: selection,
-      version: COOKIE_POLICY_VERSION,
-      timestamp: new Date().toISOString(),
     });
   }
 
-  // User has already made a decision.
-  if (choice?.choice) return null;
+  if (choice?.choice) {
+    return null;
+  }
 
   return (
     <aside
@@ -53,12 +70,15 @@ export default function CookieConsentBanner() {
       aria-label="Cookie Notice"
     >
       <div className="cookie-content">
-        <strong>🍪 Cookie Notice</strong>
+        <strong>Cookie Notice</strong>
 
         <p>
-          TheProspector uses essential cookies and local storage for
-          authentication, security, and user preferences. Optional analytics
-          will only be enabled with your consent.
+          The Prospector uses essential storage for sign-in
+          and preferences. With your consent, we also use
+          Google Analytics and record signed-in feature
+          activity to understand trial usage and improve
+          the product. You can change this choice on the
+          Cookie Policy page.
         </p>
 
         <Link to="/cookies">

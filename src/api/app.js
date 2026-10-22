@@ -14,6 +14,9 @@ import founderAdminRoutes from "./routes/admin/founders.js";
 import authRoutes from "./routes/auth.js";
 import billingRoutes from "./routes/billing.js";
 import prospectsRoutes from "./routes/prospects.js";
+import activityRoutes from "./routes/activity.js";
+import billingWebhookRoutes from "./routes/billingWebhook.js";
+import trialAnalyticsRoutes from "./routes/trialAnalytics.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,18 +51,26 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(
-        new Error(`CORS blocked origin: ${origin}`),
-      );
+      return callback(new Error(`CORS blocked origin: ${origin}`));
     },
 
     credentials: true,
   }),
 );
 
-app.use(express.json({
-  limit: "1mb",
-}));
+app.use("/api/billing/webhook", billingWebhookRoutes);
+
+app.use(
+  express.json({
+    limit: "1mb",
+  }),
+);
+
+app.use(
+  express.json({
+    limit: "1mb",
+  }),
+);
 
 /*
  * Register request logging before application routes so every
@@ -68,26 +79,18 @@ app.use(express.json({
 app.use(requestLogger);
 
 app.get("/api/health", (req, res) => {
-  const databaseConnected =
-    mongoose.connection.readyState === 1;
+  const databaseConnected = mongoose.connection.readyState === 1;
 
   res.status(databaseConnected ? 200 : 503).json({
     ok: databaseConnected,
 
     service: "The Prospector API",
 
-    environment:
-      process.env.NODE_ENV || "development",
+    environment: process.env.NODE_ENV || "development",
 
-    status:
-      databaseConnected
-        ? "healthy"
-        : "degraded",
+    status: databaseConnected ? "healthy" : "degraded",
 
-    database:
-      databaseConnected
-        ? "Connected"
-        : "Disconnected",
+    database: databaseConnected ? "Connected" : "Disconnected",
 
     uptimeSeconds: Math.floor(process.uptime()),
 
@@ -95,6 +98,8 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use("/api/activity", activityRoutes);
+app.use("/api/admin/trial-analytics", trialAnalyticsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/prospects", prospectsRoutes);

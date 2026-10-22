@@ -9,6 +9,7 @@ import getWorkspaceModel from "../models/Workspace.js";
 import { createAuthToken } from "../lib/authTokens.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { getAuthConnection } from "../db/authDb.js";
+import getUserActivityModel from "../models/UserActivity.js";
 
 const router = express.Router();
 
@@ -40,8 +41,6 @@ function hasDuplicatedEmailSuffix(email) {
     domain.endsWith(`.${suffix}${suffix}`),
   );
 }
-
-
 
 async function sendPasswordResetEmail({ to, resetUrl }) {
   // Tests validate the reset-token flow without sending a real email.
@@ -199,10 +198,7 @@ function getSafeUser(user, workspace = null) {
 
   if (workspace && Array.isArray(workspace.members)) {
     const membership = workspace.members.find((member) => {
-      return (
-        member.userId &&
-        member.userId.toString() === user._id.toString()
-      );
+      return member.userId && member.userId.toString() === user._id.toString();
     });
 
     workspaceRole = membership ? membership.role : "MEMBER";
@@ -214,9 +210,7 @@ function getSafeUser(user, workspace = null) {
     email: user.email,
     avatarUrl: user.avatarUrl || "",
 
-    workspaceId: user.workspaceId
-      ? user.workspaceId.toString()
-      : "",
+    workspaceId: user.workspaceId ? user.workspaceId.toString() : "",
 
     workspaceName: workspace ? workspace.name : "",
     workspaceType: workspace ? workspace.workspaceType : "",
@@ -229,14 +223,10 @@ function getSafeUser(user, workspace = null) {
     mustChangePassword: user.mustChangePassword,
 
     mediaCertId: user.mediaCertId || "",
-    mediaCertificationStatus:
-      user.mediaCertificationStatus || "not_requested",
-    mediaCertificationRequestedAt:
-      user.mediaCertificationRequestedAt || null,
-    mediaCertificationApprovedAt:
-      user.mediaCertificationApprovedAt || null,
-    mediaCertificationRejectedAt:
-      user.mediaCertificationRejectedAt || null,
+    mediaCertificationStatus: user.mediaCertificationStatus || "not_requested",
+    mediaCertificationRequestedAt: user.mediaCertificationRequestedAt || null,
+    mediaCertificationApprovedAt: user.mediaCertificationApprovedAt || null,
+    mediaCertificationRejectedAt: user.mediaCertificationRejectedAt || null,
 
     workspace: getSafeWorkspace(workspace),
   };
@@ -281,15 +271,15 @@ router.post("/register", async (req, res) => {
     }
 
     if (
-  cleanEmail.length > MAXIMUM_EMAIL_LENGTH ||
-  !EMAIL_PATTERN.test(cleanEmail) ||
-  hasDuplicatedEmailSuffix(cleanEmail)
-) {
-  return res.status(400).json({
-    error:
-      "Please check your email address. The domain ending may have been entered twice.",
-  });
-}
+      cleanEmail.length > MAXIMUM_EMAIL_LENGTH ||
+      !EMAIL_PATTERN.test(cleanEmail) ||
+      hasDuplicatedEmailSuffix(cleanEmail)
+    ) {
+      return res.status(400).json({
+        error:
+          "Please check your email address. The domain ending may have been entered twice.",
+      });
+    }
 
     if (typeof password !== "string" || !password) {
       return res.status(400).json({
@@ -335,7 +325,8 @@ router.post("/register", async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const baseSlug = createSlug(resolvedWorkspaceName) || "prospector-workspace";
+    const baseSlug =
+      createSlug(resolvedWorkspaceName) || "prospector-workspace";
     let slug = baseSlug;
     let suffix = 2;
 
@@ -557,9 +548,9 @@ router.patch("/workspace", requireAuth, async (req, res) => {
       req.user.workspaceId,
       update,
       {
-  returnDocument: "after",
-  runValidators: true,
-},
+        returnDocument: "after",
+        runValidators: true,
+      },
     );
 
     if (!workspace) {
@@ -670,26 +661,24 @@ router.post("/forgot-password", async (req, res) => {
 
     await user.save();
 
-    const clientUrl =
-      process.env.CLIENT_URL || "http://localhost:5173";
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
-    const resetUrl =
-      `${clientUrl}/reset-password?token=${resetToken}`;
+    const resetUrl = `${clientUrl}/reset-password?token=${resetToken}`;
 
     // Keep the reset link available during local development,
     // but prevent sensitive tokens from appearing in test output.
-   try {
-  await sendPasswordResetEmail({
-    to: user.email,
-    resetUrl,
-  });
-} catch (error) {
-  user.resetPasswordToken = null;
-  user.resetPasswordExpires = null;
-  await user.save();
+    try {
+      await sendPasswordResetEmail({
+        to: user.email,
+        resetUrl,
+      });
+    } catch (error) {
+      user.resetPasswordToken = null;
+      user.resetPasswordExpires = null;
+      await user.save();
 
-  console.error("Password-reset email delivery failed:", error);
-}
+      console.error("Password-reset email delivery failed:", error);
+    }
 
     return res.json({
       ok: true,
@@ -763,6 +752,9 @@ router.delete("/delete-my-data", requireAuth, async (req, res) => {
 
     const userId = req.user.id || req.user._id;
 
+    const Activity = getUserActivityModel(getAuthConnection());
+
+    await Activity.deleteMany({ userId });
     await User.findByIdAndDelete(userId);
 
     res.clearCookie("token");
