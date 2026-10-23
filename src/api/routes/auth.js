@@ -612,6 +612,9 @@ router.post("/change-password", requireAuth, async (req, res) => {
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     user.passwordChangedAt = new Date();
     user.mustChangePassword = false;
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    user.$inc("tokenVersion", 1);
 
     await user.save();
 
@@ -730,6 +733,7 @@ router.post("/reset-password", async (req, res) => {
     user.mustChangePassword = false;
     user.resetPasswordToken = null;
     user.resetPasswordExpires = null;
+    user.$inc("tokenVersion", 1);
 
     await user.save();
 

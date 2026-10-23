@@ -3,7 +3,6 @@ import jwt from "jsonwebtoken";
 
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
-
 import { getAuthConnection } from "../db/authDb.js";
 
 function getModels() {
@@ -27,7 +26,7 @@ export async function requireAuth(req, res, next) {
       });
     }
 
-    const token = authHeader.replace("Bearer ", "").trim();
+    const token = authHeader.slice("Bearer ".length).trim();
 
     if (!token) {
       return res.status(401).json({
@@ -36,18 +35,42 @@ export async function requireAuth(req, res, next) {
     }
 
     if (!process.env.JWT_AUTH_SECRET) {
-      throw new Error("JWT_AUTH_SECRET is missing from environment variables");
+      throw new Error(
+        "JWT_AUTH_SECRET is missing from environment variables",
+      );
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_AUTH_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_AUTH_SECRET, {
+      algorithms: ["HS256"],
+    });
+
+    if (
+      typeof decoded !== "object" ||
+      decoded === null ||
+      typeof decoded.userId !== "string" ||
+      !/^[a-fA-F0-9]{24}$/.test(decoded.userId) ||
+      !Number.isFinite(decoded.exp) ||
+      !Number.isSafeInteger(decoded.tokenVersion) ||
+      decoded.tokenVersion < 0
+    ) {
+      return res.status(401).json({
+        error: "Invalid authentication token. Please sign in again.",
+      });
+    }
 
     const user = await User.findById(decoded.userId).select(
-      "_id name email avatarUrl workspaceId platformRole isActive",
+      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion",
     );
 
     if (!user || !user.isActive) {
       return res.status(401).json({
         error: "Invalid or inactive user",
+      });
+    }
+
+    if (decoded.tokenVersion !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({
+        error: "Your login has expired. Please sign in again.",
       });
     }
 

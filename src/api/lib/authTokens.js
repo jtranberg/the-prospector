@@ -13,11 +13,12 @@ export function createAuthToken(user) {
       userId: user._id.toString(),
       email: user.email,
       platformRole: user.platformRole,
+      tokenVersion: user.tokenVersion ?? 0,
     },
     process.env.JWT_AUTH_SECRET,
     {
-      
-      expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+      algorithm: "HS256",
+      expiresIn: process.env.JWT_EXPIRES_IN || "1h",
     },
   );
 }
