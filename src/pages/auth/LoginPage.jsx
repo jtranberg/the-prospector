@@ -106,19 +106,27 @@ export default function LoginPage() {
               />
 
               <button
-                className="button-link secondary"
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-controls="login-password"
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((current) => !current)}
-              >
-                {showPassword ? (
-                  <EyeOff size={20} aria-hidden="true" />
-                ) : (
-                  <Eye size={20} aria-hidden="true" />
-                )}
-              </button>
+  className="button-link secondary"
+  type="button"
+  style={{
+    flex: "0 0 44px",
+    width: 44,
+    minWidth: 44,
+    height: 44,
+    margin: 0,
+    padding: 0,
+  }}
+  aria-label={showPassword ? "Hide password" : "Show password"}
+  aria-controls="login-password"
+  aria-pressed={showPassword}
+  onClick={() => setShowPassword((current) => !current)}
+>
+  {showPassword ? (
+    <EyeOff size={20} aria-hidden="true" />
+  ) : (
+    <Eye size={20} aria-hidden="true" />
+  )}
+</button>
             </div>
           </div>
 
