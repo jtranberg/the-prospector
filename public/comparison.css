@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+  background: #f4f9ff;
+  color: #102b4e;
+  font: 100% / 1.6 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+nav,
+main {
+  box-sizing: border-box;
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+a {
+  color: #0d54a3;
+  text-underline-offset: 0.2em;
+}
+
+section {
+  margin-block: 2rem;
+}
+
+p {
+  max-width: 68ch;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 0.8rem;
+  border: 1px solid #cfdeed;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: #e1edf9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.trial-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #0d54a3;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}

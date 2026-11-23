@@ -1,44 +1,37 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import ProductTestimonials from "../components/common/ProductTestimonials";
 import { useSubscriptionOffers } from "../lib/useSubscriptionOffers";
 
 import "./LandingPage.css";
-import "./LandingPage.testimonials.css";
+import "./LandingPage.conversion.css";
+import "./LandingPage.trust-proof.css";
 import sportsCss from "./LandingPage.sports.css?inline";
+import "./LandingPage.workflow.css";
 
-const testimonials = [
-  {
-    name: "Eric",
-    role: "Scout",
-    quote: "The information at my fingertips is essential for my workflow.",
-  },
-  {
-    name: "Jessica",
-    role: "Family",
-    quote:
-      "I have a way to support, track, and remember how well my son is playing, and I can update the stats after each game. I get my name on the hockey card for life.",
-  },
-  {
-    name: "James",
-    role: "Player",
-    quote:
-      "Now I have real stats that the scouts can see, and my family and fans can participate in preserving those memories.",
-  },
+const prospectCount = "261,556+";
+
+const representedCountries = [
+  ["🇨🇦", "Canada"],
+  ["🇺🇸", "United States"],
+  ["🇸🇪", "Sweden"],
+  ["🇫🇮", "Finland"],
+  ["🇨🇿", "Czechia"],
 ];
 
 const platformStats = [
   {
-    value: "Hundreds of Thousands",
-    label: "Player Profiles",
+    value: prospectCount,
+    label: "Hockey Prospect Records",
   },
   {
     value: "109",
     label: "Countries Represented",
   },
   {
-    value: "6",
-    label: "Connected Experiences",
+    value: "5",
+    label: "Account roles",
   },
   {
     value: "24/7",
@@ -79,7 +72,7 @@ const audiences = [
   "Fans",
   "Media and Broadcasters",
   "Professional Scouts",
-  "Teams and Organizations",
+  "Scouts at hockey teams",
   "Recruiters and Agencies",
   "Player Development Staff",
 ];
@@ -181,14 +174,34 @@ export default function LandingPage() {
         <div className="usp-hero-glow usp-hero-glow-two" />
 
         <div className="usp-hero-content">
-          <p className="usp-eyebrow">Your Player = Your Play</p>
+          <p className="usp-eyebrow">For hockey scouts</p>
 
           <h1>Global Hockey Scouting and Player Intelligence</h1>
 
           <p className="usp-hero-copy">
-            Search a global hockey prospect database, compare players, and build
-            your watch list before you head to the rink.
+            The prospect database and watch-list tool for hockey scouts, with
+            shareable player cards for families, fans, and media.
           </p>
+
+          <div className="usp-hero-trial">
+            <Link to="/register" className="usp-button usp-trial-button">
+              Start Your 14-Day Free Trial
+            </Link>
+            <Link to="/pricing" className="usp-button usp-button-secondary">
+              See Pricing
+            </Link>
+            <p className="usp-trial-detail">
+              Choose Scout, Player, Family, Media, or Fan when you sign up.
+            </p>
+            <p className="usp-trial-detail">
+              Cancel before your 14-day trial ends and you won’t be charged. Payments are handled by Stripe.
+            </p>
+            <p className="usp-trial-detail">
+              Cancel in Billing at any time. If you’ve paid, you keep access
+              until that billing period ends.{" "}
+              <Link to="/refund-policy">Refund policy</Link>
+            </p>
+          </div>
 
           <ul className="usp-role-benefits" aria-label="Five Prospector roles and benefits">
             <li>
@@ -212,18 +225,6 @@ export default function LandingPage() {
               <span>Discover emerging talent, explore player stories, and save your favourite player cards.</span>
             </li>
           </ul>
-
-          <div className="usp-hero-trial">
-            <Link to="/register" className="usp-button usp-trial-button">
-              Start Your 14-Day Free Trial
-            </Link>
-            <p className="usp-trial-detail">
-              Choose Scout, Player, Family, Media, or Fan when you sign up.
-            </p>
-            <p className="usp-trial-detail">
-              Cancel before your 14-day trial ends and you won’t be charged. Payments are handled by Stripe.
-            </p>
-          </div>
         </div>
 
         <div className="usp-hero-visual">
@@ -240,8 +241,7 @@ export default function LandingPage() {
               decoding="async"
             />
             <figcaption>
-              The Prospector — hockey intelligence for players, families, fans,
-              media, scouts, and teams.
+              The Prospector for hockey scouting and shareable player cards.
             </figcaption>
           </figure>
         </div>
@@ -256,44 +256,40 @@ export default function LandingPage() {
         ))}
       </section>
 
+      <ul className="usp-coverage-sample" aria-label="Examples of countries in the prospect database">
+        {representedCountries.map(([flag, country]) => (
+          <li key={country}>
+            <span aria-hidden="true">{flag}</span> {country}
+          </li>
+        ))}
+      </ul>
+
       <section className="usp-section usp-intro-section">
         <div className="usp-section-heading">
-          <p className="usp-eyebrow">Your Player. Your Play.</p>
-
-          <h2>
-            They create the moments. You make sure those moments are remembered.
-          </h2>
+          <h2>Know who to watch before you head to the rink</h2>
         </div>
 
         <div className="usp-intro-copy">
           <p>
-            Every season brings new competition, new milestones, and new
-            stories. The Prospector gives you the player intelligence to
-            recognize when a moment matters—and the tools to capture it while it
-            is happening.
+            Search across leagues to find prospects you might have missed.
+            Compare player stats and build a watch list for the games you plan
+            to attend.
           </p>
 
           <p>
-            Families, fans, media professionals, and scouts each see something
-            different in a player. Find your player, bring your perspective, and
-            put your name on a card that preserves this snapshot in their
-            journey.
+            Keep stats, career history, and your scouting notes together so
+            you can explain why a player is worth a closer look to your hockey staff.
           </p>
         </div>
       </section>
 
       <section id="products" className="usp-section">
         <div className="usp-section-heading centered">
-          <p className="usp-eyebrow">Two Halves. One Player Journey.</p>
-
-          <h2>
-            Understand where the player stands. Preserve what the moment means.
-          </h2>
+          <h2>Scouting tools and player cards</h2>
 
           <p>
-            Competitive intelligence establishes the moment. The people around
-            the player bring the photographs, stories, recognition, and support
-            that make it worth preserving.
+            Scouts can research and compare prospects. Players, families, fans,
+            and media can follow players and share their milestones.
           </p>
         </div>
 
@@ -309,20 +305,19 @@ export default function LandingPage() {
             <h3>Global Hockey Prospects</h3>
 
             <p>
-              Discover, research, compare, and evaluate players within the real
-              competitive landscape. See the performance, development, career
-              information, and scouting context behind this moment in time.
+              Search player profiles, compare performance and career history,
+              and keep scouting notes as you narrow your watch list.
             </p>
 
             <ul>
-              <li>Hundreds of thousands of player profiles</li>
+              <li>{prospectCount} hockey prospect records</li>
               <li>Players represented across 109 countries</li>
               <li>Global search, research, and profile enrichment</li>
               <li>Analytics, competitive context, and scouting workflows</li>
             </ul>
 
             <Link to="/dashboard" className="usp-card-link">
-              Let's Preserve A Moment
+              Explore prospect scouting
               <span aria-hidden="true">→</span>
             </Link>
           </article>
@@ -336,24 +331,12 @@ export default function LandingPage() {
               <span className="usp-product-status">Connected</span>
             </div>
 
-            <p className="usp-eyebrow">Make Your Play</p>
-
-            <h3>Be the one who captures the moment.</h3>
+            <h3>Share a hockey player card</h3>
 
             <p>
-              Spot the milestone. Add the photograph, media, story, or personal
-              perspective. Create a shareable player card with your name on it
-              and preserve the moment as part of the player’s journey.
+              Follow a player's progress and add a photo or write about a game
+              or milestone. Share the card with your name on it.
             </p>
-
-            <div className="usp-future-sports">
-              <span>Follow Your Player</span>
-              <span>Spot the Moment</span>
-              <span>Add the Photograph</span>
-              <span>Tell the Story</span>
-              <span>Put Your Name on the Card</span>
-              <span>Preserve the Journey</span>
-            </div>
           </article>
         </div>
       </section>
@@ -379,38 +362,31 @@ export default function LandingPage() {
 
       <section id="platform" className="usp-section usp-platform-section">
         <div className="usp-platform-copy">
-          <p className="usp-eyebrow">The Technology</p>
-
-          <h2>Modern infrastructure supporting a growing player ecosystem.</h2>
+          <h2>Know where the player information comes from</h2>
 
           <p>
-            United Sports Prospects combines a responsive React experience with
-            secure Node APIs, MongoDB data architecture, cloud deployment,
-            authentication, role-based workspaces, subscription management,
-            analytics, and scalable database aggregation.
+            Player profiles bring together information from across leagues.{" "}
+            <Link to="/data-sources">Read about our data sources</Link> and
+            confirm important stats with the league or team before relying on
+            them in a report.
           </p>
-
-          <div className="usp-platform-tags">
-            <span>Global Player Search</span>
-            <span>MongoDB Analytics</span>
-            <span>Secure Authentication</span>
-            <span>Role-Based Workspaces</span>
-            <span>Player Career Profiles</span>
-            <span>Family Hubs</span>
-            <span>Fan Experiences</span>
-            <span>Media Research</span>
-            <span>Scouting Workflows</span>
-            <span>Subscription Management</span>
-            <span>Cloud APIs</span>
-            <span>Responsive Experience</span>
+          <div className="usp-ai-workflow">
+            <h3>AI-assisted player research</h3>
+            <p>
+              Open a player in the Scout workspace and choose <strong>Enrich Player</strong>{" "}
+              to refresh the profile. AI can help organize player information.
+              Check important stats with the league or team, then record your
+              own evaluation in <strong>Scout Notes</strong>.
+            </p>
+            <Link to="/responsible-ai">How we use AI in scouting</Link>
           </div>
         </div>
 
         <div className="usp-platform-panel">
           <div className="usp-platform-metric">
-            <span>Database Scale</span>
+            <span>Published database count</span>
             <strong>Global</strong>
-            <small>Hundreds of thousands of player records and growing</small>
+            <small>{prospectCount} hockey prospect records</small>
           </div>
 
           <div className="usp-platform-meter">
@@ -426,8 +402,8 @@ export default function LandingPage() {
 
           <div className="usp-platform-meter">
             <div>
-              <span>Connected Experiences</span>
-              <strong>Players to organizations</strong>
+              <span>Account roles</span>
+              <strong>Scout, Player, Family, Media, and Fan</strong>
             </div>
 
             <div className="usp-meter-track">
@@ -450,11 +426,11 @@ export default function LandingPage() {
 
       <section className="usp-section usp-audience-section">
         <div className="usp-section-heading centered">
-          <p className="usp-eyebrow">Everyone Has a Play</p>
-
-          <h2>
-            Different perspectives. One player. One journey worth preserving.
-          </h2>
+          <h2>Who uses The Prospector</h2>
+          <p>
+            Scouts can sign up for individual accounts today. More detailed
+            permissions for teams with multiple scouts are on the roadmap.
+          </p>
         </div>
 
         <div className="usp-audience-grid">
@@ -467,24 +443,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="usp-section" aria-labelledby="usp-testimonials">
-        <div className="usp-section-heading centered">
-          <h2 id="usp-testimonials">What members say</h2>
-        </div>
-
-        <div className="usp-testimonial-grid">
-          {testimonials.map(({ name, role, quote }) => (
-            <figure className="usp-feature-card usp-testimonial" key={name}>
-              <blockquote>
-                <p>“{quote}”</p>
-              </blockquote>
-              <figcaption>
-                <strong>{name}</strong> · {role}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      <ProductTestimonials className="usp-section" />
 
       <section id="trust" className="usp-section usp-trust-section">
         <div className="usp-trust-copy">
@@ -498,6 +457,15 @@ export default function LandingPage() {
             experiences, and transparent platform policies.
           </p>
           <p>Sign in to access your scouting workspace.</p>
+          <p>
+            Adding a photo of a young player? Only share photos you have
+            permission to use.{" "}
+            <Link to="/privacy">Read how we handle player information</Link>{" "}
+            or <Link to="/contact">contact us about a photo</Link>.
+          </p>
+          <p>
+            <Link to="/about">Meet Jay Tranberg, the founder</Link>
+          </p>
         </div>
 
         <div className="usp-trust-links">
@@ -525,8 +493,8 @@ export default function LandingPage() {
             Start your 14-day free trial
           </Link>
 
-          <Link to="/login" className="usp-button usp-button-secondary">
-            Continue Your Journey
+          <Link to="/pricing" className="usp-button usp-button-secondary">
+            See Pricing
           </Link>
         </div>
       </section>
@@ -543,8 +511,8 @@ export default function LandingPage() {
           </Link>
 
           <p>
-            Global player intelligence, career preservation, scouting, media
-            research, fan discovery, and connected player experiences.
+            Hockey prospect research, scouting notes, watch lists, and
+            shareable player cards.
           </p>
         </div>
 
@@ -552,6 +520,8 @@ export default function LandingPage() {
           <strong>Platform</strong>
           <Link to="/dashboard">The Prospector</Link>
           <Link to="/pricing">Pricing</Link>
+          <a href="/vs/elite-prospects">The Prospector vs Elite Prospects</a>
+          <a href="/vs/rinknet">The Prospector vs RinkNet</a>
           <Link to="/register">Create Account</Link>
           <Link to="/login">Sign In</Link>
         </div>

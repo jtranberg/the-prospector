@@ -10,7 +10,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "postbuild": "node scripts/build-public-pages.mjs"
   },
   "dependencies": {
     "@heycatch/sdk": "^0.8.5",

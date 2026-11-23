@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import ProductTestimonials from "../../components/common/ProductTestimonials";
 import { useAuth } from "../../hooks/useAuth";
 import { subscriptionOptions } from "../../lib/subscriptionOptions";
 import { useSubscriptionOffers } from "../../lib/useSubscriptionOffers";
@@ -98,7 +99,10 @@ export default function PricingPage() {
             ? "Manage your subscription"
             : "Start your 14-day free trial"}
         </Link>
-        <Link to="/refund-policy">Refund policy</Link>
+        <p className="usp-pricing-cancellation">
+          Cancel in Billing at any time. If you’ve paid, you keep access until
+          that billing period ends. <Link to="/refund-policy">Refund policy</Link>
+        </p>
       </div>
       <section className="usp-pricing-faq" aria-labelledby="pricing-faq">
         <h2 id="pricing-faq">Pricing questions</h2>
@@ -109,6 +113,7 @@ export default function PricingPage() {
           </div>
         ))}
       </section>
+      <ProductTestimonials />
       <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
     </main>
   );

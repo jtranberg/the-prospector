@@ -108,3 +108,7 @@
 .usp-pricing-faq h3 {
   margin: 1rem 0 0.25rem;
 }
+
+.usp-pricing-actions .usp-pricing-cancellation {
+  flex-basis: 100%;
+}

@@ -1,0 +1,19 @@
+.usp-landing .usp-ai-workflow {
+  margin-top: 1.5rem;
+}
+
+.usp-landing .usp-ai-workflow h3 {
+  margin: 0 0 0.5rem;
+  color: var(--usp-ink, inherit);
+}
+
+.usp-landing .usp-ai-workflow p {
+  margin: 0 0 0.5rem;
+  color: var(--usp-copy, inherit);
+  line-height: 1.6;
+}
+
+.usp-landing .usp-ai-workflow a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

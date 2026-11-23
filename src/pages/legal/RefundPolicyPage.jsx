@@ -17,7 +17,7 @@ export default function RefundPolicyPage() {
         </p>
 
         <section>
-          <h2>No Refunds</h2>
+          <h2>Refunds for a paid billing period</h2>
 
           <p>
             All subscription purchases are final. United Sports Prospects does

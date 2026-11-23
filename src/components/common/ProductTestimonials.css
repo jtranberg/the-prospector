@@ -1,4 +1,4 @@
-.usp-landing .usp-testimonial-grid {
+.usp-testimonials .usp-testimonial-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.8rem;
@@ -24,7 +24,27 @@
 }
 
 @media (max-width: 760px) {
-  .usp-landing .usp-testimonial-grid {
+  .usp-testimonials .usp-testimonial-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.usp-pricing .usp-testimonials {
+  margin-top: 2rem;
+}
+
+.usp-pricing .usp-testimonial {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #cfdeed;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.usp-pricing .usp-testimonial blockquote {
+  margin: 0;
 }

@@ -1,4 +1,4 @@
-const siteOrigin = "https://unitedsportsprospects.com";
+export const siteOrigin = "https://unitedsportsprospects.com";
 const siteName = "United Sports Prospects";
 const home = {
   title: `${siteName} | Global Hockey Scouting and Player Intelligence`,
@@ -6,7 +6,7 @@ const home = {
     "Discover emerging hockey players worldwide with scouting context, player intelligence, career information, stories, photographs, and shareable player cards.",
 };
 
-const publicPages = {
+export const publicPages = {
   "/about": {
     title: "About The Prospector",
     description:
@@ -93,18 +93,38 @@ const publicPages = {
   },
 };
 
-export function updatePublicPageMetadata(pathname) {
+export function getPublicPageMetadata(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
   const page = publicPages[path];
-  const description = document.querySelector('meta[name="description"]');
-  const canonical = document.querySelector('link[rel="canonical"]');
 
-  description?.setAttribute("content", page?.description ?? home.description);
-  canonical?.setAttribute("href", `${siteOrigin}${page ? path : "/"}`);
-
-  if (path === "/") {
-    return home.title;
+  if (page) {
+    return {
+      title: `${page.title} | ${siteName}`,
+      description: page.description,
+      url: `${siteOrigin}${path}`,
+    };
   }
 
-  return page ? `${page.title} | ${siteName}` : null;
+  return path === "/" ? { ...home, url: `${siteOrigin}/` } : null;
+}
+
+export function updatePublicPageMetadata(pathname) {
+  const page = getPublicPageMetadata(pathname);
+  const metadata = page ?? getPublicPageMetadata("/");
+
+  const tags = [
+    ['meta[name="description"]', "content", metadata.description],
+    ['link[rel="canonical"]', "href", metadata.url],
+    ['meta[property="og:title"]', "content", metadata.title],
+    ['meta[property="og:description"]', "content", metadata.description],
+    ['meta[property="og:url"]', "content", metadata.url],
+    ['meta[name="twitter:title"]', "content", metadata.title],
+    ['meta[name="twitter:description"]', "content", metadata.description],
+  ];
+
+  for (const [selector, attribute, value] of tags) {
+    document.querySelector(selector)?.setAttribute(attribute, value);
+  }
+
+  return page?.title ?? null;
 }

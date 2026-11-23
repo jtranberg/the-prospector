@@ -1,0 +1,24 @@
+.usp-coverage-sample {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  width: min(100% - 28px, 75rem);
+  margin: 0.85rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usp-coverage-sample li {
+  padding: 0.3rem 0.65rem;
+  color: var(--usp-copy, inherit);
+  border: 1px solid var(--usp-line, #94a3b840);
+  border-radius: 1rem;
+  font-size: 0.8rem;
+}
+
+.usp-hero-trial .usp-trial-detail a,
+.usp-trust-copy p a {
+  color: inherit;
+  text-decoration: underline;
+}
