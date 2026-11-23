@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import "./App.css";
+import { updatePublicPageMetadata } from "./lib/publicPageMetadata";
 import LandingPage from "./pages/LandingPage";
 import PricingPage from "./pages/pricing/PricingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
@@ -156,16 +157,16 @@ function App() {
     };
   }, [accountMenuOpen]);
   useEffect(() => {
-    if (isLandingPage) {
-      document.title =
-        "United Sports Prospects | Hockey and Football Scouting Platform";
+    const publicTitle = updatePublicPageMetadata(location.pathname);
+    if (publicTitle) {
+      document.title = publicTitle;
       return;
     }
     const workspaceName =
       user?.workspaceName?.trim() ||
       (user?.name ? `${user.name}'s Prospector` : "The Prospector");
     document.title = workspaceName;
-  }, [isLandingPage, user?.workspaceName, user?.name]);
+  }, [location.pathname, user?.workspaceName, user?.name]);
   useEffect(() => {
     async function loadMongoProspects() {
       try {

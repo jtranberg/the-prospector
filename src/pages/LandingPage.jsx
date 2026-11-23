@@ -195,6 +195,9 @@ export default function LandingPage() {
             <p className="usp-trial-detail">
               Choose Scout, Player, Family, Media, or Fan when you sign up.
             </p>
+            <p className="usp-trial-detail">
+              Cancel before your 14-day trial ends and you won’t be charged. Payments are handled by Stripe.
+            </p>
           </div>
         </div>
 

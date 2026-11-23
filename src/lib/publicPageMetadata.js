@@ -1,0 +1,110 @@
+const siteOrigin = "https://unitedsportsprospects.com";
+const siteName = "United Sports Prospects";
+const home = {
+  title: `${siteName} | Global Hockey Scouting and Player Intelligence`,
+  description:
+    "Discover emerging hockey players worldwide with scouting context, player intelligence, career information, stories, photographs, and shareable player cards.",
+};
+
+const publicPages = {
+  "/about": {
+    title: "About The Prospector",
+    description:
+      "Learn how The Prospector helps hockey scouts research emerging players, organize their findings, and evaluate prospects.",
+  },
+  "/pricing": {
+    title: "The Prospector Pricing",
+    description:
+      "Compare monthly CAD prices for Scout, Player, Family, Media, and Fan plans. See what happens after the 14-day free trial.",
+  },
+  "/trust": {
+    title: "Trust Center",
+    description:
+      "Find out how United Sports Prospects handles player data, security, privacy, and subscription policies.",
+  },
+  "/contact": {
+    title: "Contact",
+    description:
+      "Contact United Sports Prospects for questions about The Prospector, your account, or a hockey scouting workflow.",
+  },
+  "/data-sources": {
+    title: "Hockey Data Sources",
+    description:
+      "Learn where The Prospector gets its hockey player information and how to use those sources in scouting research.",
+  },
+  "/security": {
+    title: "Platform Security",
+    description:
+      "Read how The Prospector protects accounts, scouting notes, and player data.",
+  },
+  "/privacy": {
+    title: "Privacy Policy",
+    description:
+      "Read how United Sports Prospects handles account information, player data, and your privacy choices.",
+  },
+  "/terms": {
+    title: "Terms of Service",
+    description:
+      "Read the terms for using The Prospector, including account responsibilities and acceptable use.",
+  },
+  "/cookies": {
+    title: "Cookie Policy",
+    description:
+      "See how United Sports Prospects uses cookies and how to change your preferences.",
+  },
+  "/responsible-ai": {
+    title: "Responsible AI",
+    description:
+      "Learn how The Prospector uses AI to support player research and where scouts apply their own judgment.",
+  },
+  "/compliance": {
+    title: "Compliance",
+    description:
+      "Read about United Sports Prospects’ approach to data handling and responsible platform use.",
+  },
+  "/release-notes": {
+    title: "The Prospector Release Notes",
+    description:
+      "Browse updates to The Prospector’s scouting tools, player research, and platform features.",
+  },
+  "/accessibility": {
+    title: "Accessibility",
+    description:
+      "Read how United Sports Prospects approaches accessibility for scouts, analysts, and hockey operations staff.",
+  },
+  "/system-architecture": {
+    title: "System Architecture",
+    description:
+      "See how The Prospector’s website, API, and database support hockey prospect research and scouting tools.",
+  },
+  "/refund-policy": {
+    title: "Refund Policy",
+    description:
+      "Learn how to cancel a Prospector trial or subscription and how long you keep access after cancelling.",
+  },
+  "/login": {
+    title: "Sign In to The Prospector",
+    description: "Sign in to your United Sports Prospects account.",
+  },
+  "/register": {
+    title: "Start Your Prospector Free Trial",
+    description:
+      "Create a United Sports Prospects account and choose a role for your 14-day free trial.",
+  },
+};
+
+export function updatePublicPageMetadata(pathname) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const page = publicPages[path];
+  const description = document.querySelector('meta[name="description"]');
+  const canonical = document.querySelector('link[rel="canonical"]');
+
+  description?.setAttribute("content", page?.description ?? home.description);
+  canonical?.setAttribute("href", `${siteOrigin}${page ? path : "/"}`);
+
+  if (path === "/") {
+    return home.title;
+  }
+
+  return page ? `${page.title} | ${siteName}` : null;
+}

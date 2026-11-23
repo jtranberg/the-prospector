@@ -10,9 +10,10 @@ export default function RefundPolicyPage() {
         </p>
 
         <p>
-          United Sports Prospects provides subscription-based access to its
-          athlete intelligence platform. Please read this Refund Policy
-          carefully before purchasing a subscription.
+          Cancel before your 14-day free trial ends to avoid the first charge.
+        </p>
+        <p>
+          If you cancel a paid subscription, it won’t renew. You keep access until the end of the billing period you’ve already paid for.
         </p>
 
         <section>

@@ -50,7 +50,7 @@ const trustItems = [
   {
     title: "Refund Policy",
     description:
-      "Subscription cancellation, continued access through the paid term, and our no-refund policy.",
+      "How to cancel your trial or subscription, and how long you keep access after cancelling.",
     to: "/refund-policy",
   },
   {
