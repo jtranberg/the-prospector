@@ -1,11 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { analytics as heyCatch } from "@heycatch/sdk";
 
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { analyticsAllowed, initializeAnalytics } from "./lib/analytics";
-import { analytics as heyCatch } from "@heycatch/sdk";
 
 import "./index.css";
 
@@ -15,6 +15,7 @@ heyCatch.init({
     framework: "vite-react",
     agent: "codex",
   },
+  site: "landing",
   optOutCapturingByDefault: true,
   maskAllText: true,
   maskAllElementAttributes: true,
@@ -30,7 +31,6 @@ heyCatch.init({
     return event;
   },
 });
-
 
 initializeAnalytics();
 
