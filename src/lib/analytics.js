@@ -3,6 +3,8 @@ import {
   CONSENT_VERSION,
 } from "./activityEvents";
 
+import { analytics as heyCatch } from "@heycatch/sdk";
+
 export const CONSENT_KEY = "prospector-cookie-consent";
 
 const GA_ID = "G-0SH1F8KHRR";
@@ -15,6 +17,7 @@ const recent = new Map();
 
 let initialized = false;
 let configured = false;
+let heyCatchConsent;
 
 export function readConsent() {
   try {
@@ -58,6 +61,15 @@ export function saveConsent(choice) {
 
 function syncAnalyticsConsent() {
   const allowed = analyticsAllowed();
+   if (heyCatchConsent !== allowed) {
+    heyCatchConsent = allowed;
+
+    if (allowed) {
+      heyCatch.optInCapturing();
+    } else {
+      heyCatch.optOutCapturing();
+    }
+  }
 
   window[`ga-disable-${GA_ID}`] = !allowed;
 
