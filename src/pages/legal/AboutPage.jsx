@@ -7,6 +7,30 @@ export default function AboutPage() {
       title="A secret weapon for modern hockey scouting."
       intro="TheProspector began as a focused scouting tool and grew into a global hockey intelligence platform for player discovery, research, enrichment, and evaluation."
     >
+      <section id="founder" aria-labelledby="founder-heading">
+        <h2 id="founder-heading">Who builds The Prospector</h2>
+        <img
+          src="/jay-tranberg-headshot.png"
+          alt="Jay Tranberg"
+          width={160}
+          height={160}
+          loading="lazy"
+          decoding="async"
+          style={{ maxWidth: "100%", height: "auto", borderRadius: "0.75rem" }}
+        />
+        <p><strong>Jay Tranberg</strong>, founder of United Sports Prospects</p>
+        <blockquote>
+          I built The Prospector to give hockey scouts one place to research
+          players, compare what they find, and build a watch list before heading
+          to the rink.
+        </blockquote>
+        <p>
+          <a href="https://www.linkedin.com/in/appintelligence.ca">
+            Jay Tranberg on LinkedIn
+          </a>
+        </p>
+      </section>
+
       <h2>Why It Was Built</h2>
       <p>
         The Prospector was created to give hockey staff a faster, smarter way to

@@ -2,26 +2,29 @@ export const subscriptionOptions = [
   {
     plan: "player",
     label: "Player",
-    price: "$5.00 CAD / month",
+    monthlyPriceCad: 5,
   },
   {
     plan: "family",
     label: "Family",
-    price: "$10.00 CAD / month",
+    monthlyPriceCad: 10,
   },
   {
     plan: "fan",
     label: "Fan",
-    price: "$10.00 CAD / month",
+    monthlyPriceCad: 10,
   },
   {
     plan: "media",
     label: "Media",
-    price: "$25.00 CAD / month",
+    monthlyPriceCad: 25,
   },
   {
     plan: "scout",
     label: "Scout",
-    price: "$39.95 CAD / month",
+    monthlyPriceCad: 39.95,
   },
-];
+].map((option) => ({
+  ...option,
+  price: `$${option.monthlyPriceCad.toFixed(2)} CAD / month`,
+}));

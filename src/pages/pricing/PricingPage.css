@@ -99,3 +99,12 @@
     justify-content: flex-end;
   }
 }
+
+.usp-pricing-faq {
+  max-width: 40rem;
+  margin-top: 2rem;
+}
+
+.usp-pricing-faq h3 {
+  margin: 1rem 0 0.25rem;
+}

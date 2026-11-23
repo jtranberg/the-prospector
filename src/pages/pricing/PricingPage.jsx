@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 import { subscriptionOptions } from "../../lib/subscriptionOptions";
+import { useSubscriptionOffers } from "../../lib/useSubscriptionOffers";
 import "./PricingPage.css";
 
 const groups = [
@@ -22,7 +23,35 @@ const groups = [
   },
 ];
 
+const questions = [
+  {
+    question: "Which plans can I choose?",
+    answer: `Choose from ${subscriptionOptions.map(({ label }) => label).join(", ")}. You choose your role when you sign up.`,
+  },
+  {
+    question: "What happens after the 14-day free trial?",
+    answer:
+      "Your selected plan renews monthly at the price shown above. Stripe processes your first payment when the trial ends unless you cancel before then.",
+  },
+  {
+    question: "How do I cancel?",
+    answer:
+      "Sign in and open Billing to cancel. If you cancel before your trial ends, you won’t be charged. If you cancel a paid plan, you keep access until the end of your current billing period.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: questions.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
+
 export default function PricingPage() {
+  useSubscriptionOffers();
   const { isAuthenticated } = useAuth();
 
   return (
@@ -46,7 +75,11 @@ export default function PricingPage() {
               {subscriptionOptions
                 .filter(({ plan }) => roles.includes(plan))
                 .map(({ plan, label, price }) => (
-                  <div className="usp-pricing-price" key={plan}>
+                  <div
+                    className="usp-pricing-price"
+                    id={`plan-${plan}`}
+                    key={plan}
+                  >
                     <dt>{label}</dt>
                     <dd>{price}</dd>
                   </div>
@@ -67,6 +100,16 @@ export default function PricingPage() {
         </Link>
         <Link to="/refund-policy">Refund policy</Link>
       </div>
+      <section className="usp-pricing-faq" aria-labelledby="pricing-faq">
+        <h2 id="pricing-faq">Pricing questions</h2>
+        {questions.map(({ question, answer }) => (
+          <div key={question}>
+            <h3>{question}</h3>
+            <p>{answer}</p>
+          </div>
+        ))}
+      </section>
+      <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
     </main>
   );
 }

@@ -1,0 +1,16 @@
+# United Sports Prospects
+
+> United Sports Prospects builds The Prospector, a global hockey scouting and player intelligence platform.
+
+The Prospector helps hockey staff search and compare emerging prospects, review player information, take scouting notes, and build watch lists. Players, families, fans, and media can use role-specific tools to follow players and create or share player cards.
+
+## Product
+
+- [Home](https://unitedsportsprospects.com/): Hockey prospect research, player cards, and the 14-day free trial.
+- [Pricing](https://unitedsportsprospects.com/pricing): Monthly CAD prices by role, trial terms, and billing questions.
+- [About](https://unitedsportsprospects.com/about): Why The Prospector was built and who builds it.
+
+## Data and policies
+
+- [Data Sources](https://unitedsportsprospects.com/data-sources): Where hockey player information comes from.
+- [Trust Center](https://unitedsportsprospects.com/trust): Security, privacy, and platform policies.

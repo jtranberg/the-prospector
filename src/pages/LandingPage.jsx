@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { useSubscriptionOffers } from "../lib/useSubscriptionOffers";
+
 import "./LandingPage.css";
 import sportsCss from "./LandingPage.sports.css?inline";
 
@@ -26,27 +28,27 @@ const platformStats = [
 const intelligenceFeatures = [
   {
     number: "01",
-    title: "Find Your Player",
+    title: "Find hockey prospects",
     description:
-      "Search a global player network and choose the player whose progress, potential, and story matter to you.",
+      "Search the global prospect database and add players to your watch list.",
   },
   {
     number: "02",
-    title: "Know the Moment",
+    title: "Compare player performance",
     description:
-      "Use career information, performance data, research, and scouting context to understand where the player stands right now.",
+      "Review stats, career history, and scouting context side by side.",
   },
   {
     number: "03",
-    title: "Make Your Play",
+    title: "Create a player card",
     description:
-      "Recognize the moment with your perspective, photograph, media, or story and add your name to the player card you helped create.",
+      "Add a photo or write about a game or milestone on a player card.",
   },
   {
     number: "04",
-    title: "Preserve the Journey",
+    title: "Save and share player cards",
     description:
-      "Turn a moment in the player’s competitive journey into a lasting, shareable snapshot that can be revisited over time.",
+      "Save cards you want to revisit and share them with others.",
   },
 ];
 
@@ -89,6 +91,8 @@ const trustLinks = [
 ];
 
 export default function LandingPage() {
+  useSubscriptionOffers();
+
   const [sportsTheme, setSportsTheme] = useState(() => {
     try {
       return localStorage.getItem("uspLandingTheme") !== "classic";
@@ -161,8 +165,8 @@ export default function LandingPage() {
           <h1>Global Hockey Scouting and Player Intelligence</h1>
 
           <p className="usp-hero-copy">
-            Five roles. Five ways to make your play. Choose the experience
-            built around what you want to do in hockey.
+            Search a global hockey prospect database, compare players, and build
+            your watch list before you head to the rink.
           </p>
 
           <ul className="usp-role-benefits" aria-label="Five Prospector roles and benefits">
@@ -338,9 +342,7 @@ export default function LandingPage() {
         className="usp-section usp-intelligence-section"
       >
         <div className="usp-section-heading">
-          <p className="usp-eyebrow">How You Make Your Play</p>
-
-          <h2>Friendly competition starts with being the one who notices.</h2>
+          <h2>From prospect search to shareable player cards</h2>
         </div>
 
         <div className="usp-feature-grid">
@@ -455,6 +457,7 @@ export default function LandingPage() {
             accounts, role-based access, responsible technology use, accessible
             experiences, and transparent platform policies.
           </p>
+          <p>Sign in to access your scouting workspace.</p>
         </div>
 
         <div className="usp-trust-links">
@@ -469,20 +472,17 @@ export default function LandingPage() {
 
       <section className="usp-cta-section">
         <div>
-          <p className="usp-eyebrow">Your Player = Your Play</p>
-
-          <h2>Take action. Be the moment. Preserve the journey.</h2>
+          <h2>Get ready for your next scouting trip</h2>
 
           <p>
-            Find the player who matters to you, understand where they stand, and
-            preserve the moments shaping their journey. Explore the complete
-            platform free for 14 days.
+            Review player profiles and build a watch list for the games you
+            plan to attend.
           </p>
         </div>
 
         <div className="usp-cta-actions">
           <Link to="/register" className="usp-button">
-            Make Your Play & Start Your 14-Day ...free trial
+            Start your 14-day free trial
           </Link>
 
           <Link to="/login" className="usp-button usp-button-secondary">
@@ -540,7 +540,7 @@ export default function LandingPage() {
 
         <div className="usp-footer-bottom">
           <span>© 2026 United Sports Prospects. All rights reserved.</span>
-          <span>Powered by App Intelligence</span>
+          <Link to="/about">Built by Jay Tranberg, App Intelligence</Link>
         </div>
       </footer>
     </main>
