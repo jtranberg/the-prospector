@@ -9,26 +9,60 @@ import { analyticsAllowed, initializeAnalytics } from "./lib/analytics";
 
 import "./index.css";
 
+const heyCatchAppPaths = new Set([
+  "/login",
+  "/register",
+  "/dashboard",
+  "/prospects",
+  "/map",
+  "/billing",
+]);
+
 heyCatch.init({
   projectKey: "hck_pk_or3M1qzoWwL1nZNgqP400OKi7DP_1CNb",
   install: {
     framework: "vite-react",
     agent: "codex",
   },
-  site: "landing",
   optOutCapturingByDefault: true,
   maskAllText: true,
   maskAllElementAttributes: true,
   beforeSend(event) {
+    const { pathname, origin, search, hash } = window.location;
+
+    if (!analyticsAllowed() || event.properties?.$pathname !== pathname) {
+      return null;
+    }
+
+    if (pathname === "/") {
+      return event;
+    }
+
     if (
-      !analyticsAllowed() ||
-      window.location.pathname !== "/" ||
-      event.properties?.$pathname !== "/"
+      !heyCatchAppPaths.has(pathname) ||
+      search ||
+      hash ||
+      !["$pageview", "$identify"].includes(event.event)
     ) {
       return null;
     }
 
-    return event;
+    const properties = { ...event.properties };
+
+    for (const key of Object.keys(properties)) {
+      if (/url|referrer|referring_domain|title|pathname/i.test(key)) {
+        delete properties[key];
+      }
+    }
+
+    return {
+      ...event,
+      properties: {
+        ...properties,
+        $pathname: pathname,
+        $current_url: `${origin}${pathname}`,
+      },
+    };
   },
 });
 

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { analytics as heyCatch } from "@heycatch/sdk";
+
 import { AuthContext } from "./authContextObject";
+import { analyticsAllowed, CONSENT_KEY } from "../lib/analytics";
 
 import {
   changePassword as changePasswordRequest,
@@ -22,6 +25,38 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(Boolean(token));
   const [authError, setAuthError] = useState("");
+
+  const heyCatchUserId = user?.id ?? user?._id;
+
+  useEffect(() => {
+    if (!token || typeof heyCatchUserId !== "string" || !heyCatchUserId) {
+      return;
+    }
+
+    function syncHeyCatchIdentity() {
+      if (analyticsAllowed()) {
+        heyCatch.setIdentity(heyCatchUserId);
+      }
+    }
+
+    function handleConsentStorageChange(event) {
+      if (event.key === CONSENT_KEY || event.key === null) {
+        syncHeyCatchIdentity();
+      }
+    }
+
+    syncHeyCatchIdentity();
+    window.addEventListener("prospector-consent-changed", syncHeyCatchIdentity);
+    window.addEventListener("storage", handleConsentStorageChange);
+
+    return () => {
+      window.removeEventListener(
+        "prospector-consent-changed",
+        syncHeyCatchIdentity,
+      );
+      window.removeEventListener("storage", handleConsentStorageChange);
+    };
+  }, [token, heyCatchUserId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +93,7 @@ export function AuthProvider({ children }) {
             setToken(null);
             setUser(null);
             setAuthError("");
+            heyCatch.resetIdentity();
           } else {
             setUser(null);
             setAuthError(
@@ -106,6 +142,7 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
     setAuthError("");
+    heyCatch.resetIdentity();
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -141,24 +178,24 @@ export function AuthProvider({ children }) {
   );
 
   const updateWorkspace = useCallback(
-  async (workspaceUpdates) => {
-    const activeToken = token || localStorage.getItem(TOKEN_KEY);
+    async (workspaceUpdates) => {
+      const activeToken = token || localStorage.getItem(TOKEN_KEY);
 
-    if (!activeToken) {
-      throw new Error("You must be logged in to update your workspace");
-    }
+      if (!activeToken) {
+        throw new Error("You must be logged in to update your workspace");
+      }
 
-    await updateWorkspaceRequest(activeToken, workspaceUpdates);
+      await updateWorkspaceRequest(activeToken, workspaceUpdates);
 
-    const currentUser = await getCurrentUser(activeToken);
+      const currentUser = await getCurrentUser(activeToken);
 
-    setUser(currentUser);
-    setAuthError("");
+      setUser(currentUser);
+      setAuthError("");
 
-    return currentUser;
-  },
-  [token],
-);
+      return currentUser;
+    },
+    [token],
+  );
 
   const forgotPassword = useCallback(async (email) => {
     return forgotPasswordRequest(email);
