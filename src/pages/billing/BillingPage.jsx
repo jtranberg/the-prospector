@@ -2,36 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { subscriptionOptions } from "../../lib/subscriptionOptions";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
-
-const SUBSCRIPTION_OPTIONS = [
-  {
-    plan: "player",
-    label: "Player",
-    price: "$5.00 CAD / month",
-  },
-  {
-    plan: "family",
-    label: "Family",
-    price: "$10.00 CAD / month",
-  },
-  {
-    plan: "fan",
-    label: "Fan",
-    price: "$10.00 CAD / month",
-  },
-  {
-    plan: "media",
-    label: "Media",
-    price: "$25.00 CAD / month",
-  },
-  {
-    plan: "scout",
-    label: "Scout",
-    price: "$39.95 CAD / month",
-  },
-];
 
 const PLAN_LEVELS = {
   player: 1,
@@ -153,7 +126,7 @@ export default function BillingPage() {
   }
 
   async function upgradeSubscription(plan) {
-    const selectedPlan = SUBSCRIPTION_OPTIONS.find(
+    const selectedPlan = subscriptionOptions.find(
       (option) => option.plan === plan,
     );
 
@@ -264,7 +237,7 @@ export default function BillingPage() {
 
   const currentPlanLevel = PLAN_LEVELS[billing?.plan] || 0;
 
-  const upgradeOptions = SUBSCRIPTION_OPTIONS.filter(
+  const upgradeOptions = subscriptionOptions.filter(
     (option) => PLAN_LEVELS[option.plan] > currentPlanLevel,
   );
 
@@ -366,7 +339,7 @@ export default function BillingPage() {
                 <p className="eyebrow">Choose Your Membership</p>
 
                 <div className="dashboard-actions">
-                  {SUBSCRIPTION_OPTIONS.map((option) => (
+                  {subscriptionOptions.map((option) => (
                     <Link
                       key={option.plan}
                       className="button-link"

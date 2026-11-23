@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import "./App.css";
 import LandingPage from "./pages/LandingPage";
+import PricingPage from "./pages/pricing/PricingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
 import DashboardPage from "./pages/DashboardPage";
 import PlayerDashboardPage from "./pages/dashboards/PlayerDashboardPage";
@@ -465,6 +466,7 @@ function App() {
           </>
         )}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
         <Route
           path="/dashboard"
           element={

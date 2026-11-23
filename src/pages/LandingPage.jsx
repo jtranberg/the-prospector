@@ -129,7 +129,10 @@ export default function LandingPage() {
           <Link to="/contact">Contact</Link>
         </div>
 
-        <div className="usp-nav-actions">
+        <div className="usp-nav-actions usp-nav-actions-with-pricing">
+          <Link to="/pricing" className="usp-text-link">
+            Pricing
+          </Link>
           <Link to="/login" className="usp-text-link">
             Sign In
           </Link>
@@ -505,6 +508,7 @@ export default function LandingPage() {
         <div className="usp-footer-column">
           <strong>Platform</strong>
           <Link to="/dashboard">The Prospector</Link>
+          <Link to="/pricing">Pricing</Link>
           <Link to="/register">Create Account</Link>
           <Link to="/login">Sign In</Link>
         </div>

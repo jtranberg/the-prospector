@@ -1,0 +1,72 @@
+import { Link } from "react-router-dom";
+
+import { useAuth } from "../../hooks/useAuth";
+import { subscriptionOptions } from "../../lib/subscriptionOptions";
+import "./PricingPage.css";
+
+const groups = [
+  {
+    name: "Players, families and fans",
+    description: "Follow a player's progress and create or share player cards.",
+    roles: ["player", "family", "fan"],
+  },
+  {
+    name: "Media",
+    description: "Research players and find context for stories and coverage.",
+    roles: ["media"],
+  },
+  {
+    name: "Scouting",
+    description: "Search hockey prospects, compare players, and build watch lists.",
+    roles: ["scout"],
+  },
+];
+
+export default function PricingPage() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <main className="usp-pricing">
+      <header className="usp-pricing-header">
+        <Link to="/">United Sports Prospects home</Link>
+        <h1>The Prospector pricing</h1>
+        <p>
+          Try The Prospector free for 14 days. After the trial, you pay the
+          monthly price for the role you choose, unless you cancel before the
+          trial ends.
+        </p>
+      </header>
+
+      <div className="usp-pricing-grid">
+        {groups.map(({ name, description, roles }) => (
+          <section className="usp-pricing-card" key={name}>
+            <h2>{name}</h2>
+            <p>{description}</p>
+            <dl>
+              {subscriptionOptions
+                .filter(({ plan }) => roles.includes(plan))
+                .map(({ plan, label, price }) => (
+                  <div className="usp-pricing-price" key={plan}>
+                    <dt>{label}</dt>
+                    <dd>{price}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      <div className="usp-pricing-actions">
+        <Link
+          className="usp-pricing-button"
+          to={isAuthenticated ? "/billing" : "/register"}
+        >
+          {isAuthenticated
+            ? "Manage your subscription"
+            : "Start your 14-day free trial"}
+        </Link>
+        <Link to="/refund-policy">Refund policy</Link>
+      </div>
+    </main>
+  );
+}

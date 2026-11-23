@@ -1,0 +1,101 @@
+.usp-pricing {
+  width: min(70rem, 100%);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #102b4e;
+  background: #f4f9ff;
+  border: 1px solid #cfdeed;
+  border-radius: 1rem;
+}
+
+.usp-pricing-header {
+  max-width: 40rem;
+  margin-bottom: 2rem;
+}
+
+.usp-pricing a {
+  color: #0d5cc2;
+  text-underline-offset: 0.2em;
+}
+
+.usp-pricing h1 {
+  margin: 1rem 0 0.5rem;
+  line-height: 1.15;
+}
+
+.usp-pricing p {
+  margin: 0;
+  color: #435d7b;
+  line-height: 1.55;
+}
+
+.usp-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.usp-pricing-card {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #cfdeed;
+  border-radius: 0.75rem;
+}
+
+.usp-pricing-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.usp-pricing-card dl {
+  margin: 1rem 0 0;
+}
+
+.usp-pricing-price {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid #cfdeed;
+}
+
+.usp-pricing-price dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.usp-pricing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.usp-pricing a.usp-pricing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #0d5cc2;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.usp-pricing a:focus-visible {
+  outline: 2px solid #102b4e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .usp-nav-actions.usp-nav-actions-with-pricing {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
