@@ -1,0 +1,30 @@
+.usp-landing .usp-testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.usp-landing .usp-feature-card.usp-testimonial {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 0;
+  margin: 0;
+}
+
+.usp-landing .usp-testimonial blockquote,
+.usp-landing .usp-testimonial blockquote p {
+  margin: 0;
+}
+
+.usp-landing .usp-testimonial figcaption {
+  color: var(--usp-ink, inherit);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .usp-landing .usp-testimonial-grid {
+    grid-template-columns: 1fr;
+  }
+}
