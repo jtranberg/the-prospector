@@ -241,7 +241,7 @@ export default function FanDashboardPage() {
   return (
     <main className="app-shell">
       <section className="dashboard-card fan-hero-card">
-        <img src="/fanHero.png" alt="Fan Dashboard" className="hero-image" />
+        <img src="/fanHero.png" width="1536" height="1024" alt="Fan Dashboard" className="hero-image" />
 
         <div className="hero-overlay">
           <h1>{workspaceName}</h1>
@@ -250,8 +250,6 @@ export default function FanDashboardPage() {
 
       <section className="dashboard-card">
         <p className="eyebrow">Fan Dashboard</p>
-
-        <h1>{workspaceName}</h1>
 
         <p className="muted">
           Discover players, follow career journeys, save favorite cards, and

@@ -180,7 +180,7 @@ export default function FamilyDashboardPage() {
     <main className="app-shell">
       <section className="dashboard-card family-hero-card">
         <img
-          src="/familyHero.png"
+          src="/familyHero.png" width="1536" height="1024"
           alt="Family Dashboard"
           className="hero-image"
         />
@@ -192,7 +192,6 @@ export default function FamilyDashboardPage() {
 
       <section className="dashboard-card">
         <p className="eyebrow">Family Dashboard</p>
-        <h1>{workspaceName}</h1>
 
         <p className="muted">
           Preserve your athlete&apos;s journey, follow milestones, and build a

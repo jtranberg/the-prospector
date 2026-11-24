@@ -234,7 +234,7 @@ export default function TeamDashboardPage() {
     <main className="app-shell">
       <section className="dashboard-card team-hero-card">
   <img
-    src="/teamHero.png"
+    src="/teamHero.png" width="1535" height="1024"
     alt="Team Dashboard"
     className="hero-image"
   />
@@ -246,8 +246,6 @@ export default function TeamDashboardPage() {
 
 <section className="dashboard-card">
   <p className="eyebrow">Team Dashboard</p>
-
-  <h1>{workspaceName}</h1>
 
   <p className="muted">
     Build organizational intelligence through scouting, evaluations,

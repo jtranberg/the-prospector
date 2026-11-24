@@ -483,7 +483,7 @@ export default function PlayerDashboardPage() {
     <main className="app-shell">
       <section className="dashboard-card player-hero-card">
         <img
-          src="/playerHero.png"
+          src="/playerHero.png" width="1536" height="1024"
           alt="Player Dashboard"
           className="hero-image"
         />
@@ -495,8 +495,6 @@ export default function PlayerDashboardPage() {
 
       <section className="dashboard-card">
         <p className="eyebrow">Player Dashboard</p>
-
-        <h1>{workspaceName}</h1>
 
         <p className="muted">
           Claim your profile, build your career timeline, preserve milestones,

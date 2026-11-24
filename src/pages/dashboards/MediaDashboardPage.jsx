@@ -380,7 +380,7 @@ export default function MediaDashboardPage() {
     <main className="app-shell">
       <section className="dashboard-card media-hero-card">
         <img
-          src="/mediaHero.png"
+          src="/mediaHero.png" width="1536" height="1024"
           alt="Media Dashboard"
           className="hero-image"
         />
@@ -392,8 +392,6 @@ export default function MediaDashboardPage() {
 
       <section className="dashboard-card">
         <p className="eyebrow">Media Dashboard</p>
-
-        <h1>{workspaceName}</h1>
 
         <p className="muted">
           Help preserve athletic careers through verified media, professional
