@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
 export default function DataSourcesPage() {
@@ -5,7 +6,7 @@ export default function DataSourcesPage() {
     <LegalLayout
       eyebrow="Data Sources"
       title="Built on trusted hockey intelligence."
-      intro="The Prospector combines publicly available hockey information, licensed data, user-generated scouting intelligence, and AI-assisted enrichment to create a comprehensive scouting platform."
+      intro={publicSeoPages["/data-sources"].definition + " " + publicSeoPages["/data-sources"].detail}
     >
       <h2>Public Hockey Information</h2>
 

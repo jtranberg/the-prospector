@@ -1,7 +1,7 @@
 export const siteOrigin = "https://unitedsportsprospects.com";
 const siteName = "United Sports Prospects";
 const home = {
-  title: `${siteName} | Global Hockey Scouting and Player Intelligence`,
+  title: `Hockey Scouting and Player Data | ${siteName}`,
   description:
     "Discover emerging hockey players worldwide with scouting context, player intelligence, career information, stories, photographs, and shareable player cards.",
 };

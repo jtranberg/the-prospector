@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
 export default function AccessibilityPage() {
@@ -5,7 +6,7 @@ export default function AccessibilityPage() {
     <LegalLayout
       eyebrow="Accessibility"
       title="Usable, readable, and approachable."
-      intro="The Prospector is designed to be practical and accessible for scouts, analysts, administrators, and hockey operations staff across devices."
+      intro={publicSeoPages["/accessibility"].definition + " " + publicSeoPages["/accessibility"].detail}
     >
       <h2>Readable Interface</h2>
       <p>

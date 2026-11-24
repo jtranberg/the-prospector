@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
-    "postbuild": "node scripts/build-public-pages.mjs"
+    "postbuild": "node scripts/build-public-pages.mjs && node scripts/build-seo-coverage.mjs",
+    "seo:indexnow": "node scripts/notify-indexnow.mjs"
   },
   "dependencies": {
     "@heycatch/sdk": "^0.8.5",

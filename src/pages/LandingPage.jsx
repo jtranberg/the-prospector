@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../lib/publicSeo.mjs";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -142,7 +143,7 @@ export default function LandingPage() {
           <a href="#products">Platform</a>
           <a href="#intelligence">Intelligence</a>
           <a href="#experiences">Experiences</a>
-          <a href="#trust">Trust</a>
+          <Link to="/trust">Trust</Link>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
         </div>
@@ -178,10 +179,7 @@ export default function LandingPage() {
 
           <h1>Global Hockey Scouting and Player Intelligence</h1>
 
-          <p className="usp-hero-copy">
-            The prospect database and watch-list tool for hockey scouts, with
-            shareable player cards for families, fans, and media.
-          </p>
+          <p className="usp-hero-copy">{publicSeoPages["/"].definition}</p>
 
           <div className="usp-hero-trial">
             <Link to="/register" className="usp-button usp-trial-button">

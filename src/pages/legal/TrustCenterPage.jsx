@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import "../../styles/trust.css";
 
 import TrustCard from "../../components/trust/TrustCard";
@@ -74,6 +75,7 @@ export default function TrustCenterPage() {
         <p className="eyebrow">Trust Center</p>
 
         <h1>Built for responsible hockey intelligence.</h1>
+        <p>{publicSeoPages["/trust"].definition}</p>
 
         <p className="trust-hero-text">
           United Sports Prospects and The Prospector are designed to support

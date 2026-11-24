@@ -1,3 +1,4 @@
+import PublicSeoLinks from "./components/common/PublicSeoLinks.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -655,6 +656,7 @@ function App() {
           }
         />
       </Routes>
+      <PublicSeoLinks path={location.pathname.replace(/\/+$/, "") || "/"} />
       <CookieConsentBanner />
     </>
   );

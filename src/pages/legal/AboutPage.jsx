@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
 export default function AboutPage() {
@@ -5,7 +6,7 @@ export default function AboutPage() {
     <LegalLayout
       eyebrow="About The Prospector"
       title="A secret weapon for modern hockey scouting."
-      intro="TheProspector began as a focused scouting tool and grew into a global hockey intelligence platform for player discovery, research, enrichment, and evaluation."
+      intro={publicSeoPages["/about"].definition + " " + publicSeoPages["/about"].detail}
     >
       <section id="founder" aria-labelledby="founder-heading">
         <h2 id="founder-heading">Who builds The Prospector</h2>

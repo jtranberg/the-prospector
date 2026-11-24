@@ -1,0 +1,40 @@
+.public-seo-initial,
+.public-seo-links {
+  box-sizing: border-box;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 1.25rem clamp(1rem, 4vw, 2.75rem);
+  text-align: left;
+}
+
+.public-seo-initial {
+  background: #f4f9ff;
+  color: #102b4e;
+}
+
+.public-seo-initial h1,
+.public-seo-links h2 {
+  color: inherit;
+}
+
+.public-seo-links {
+  color: #eaf3ff;
+  background: #102b4e;
+}
+
+.public-seo-links nav + nav {
+  margin-top: 1rem;
+}
+
+.public-seo-links a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.public-seo-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}

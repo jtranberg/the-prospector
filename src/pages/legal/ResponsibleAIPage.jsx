@@ -1,3 +1,4 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
 export default function ResponsibleAIPage() {
@@ -5,7 +6,7 @@ export default function ResponsibleAIPage() {
     <LegalLayout
       eyebrow="Responsible AI"
       title="AI assists. Scouts decide."
-      intro="The Prospector uses AI-assisted workflows to support discovery, organization, enrichment, and analysis while keeping human scouting judgment at the center."
+      intro={publicSeoPages["/responsible-ai"].definition + " " + publicSeoPages["/responsible-ai"].detail}
     >
       <h2>Human-First Scouting</h2>
       <p>

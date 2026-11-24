@@ -1,9 +1,11 @@
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 export default function RefundPolicyPage() {
   return (
     <main className="legal-page">
       <div className="legal-container">
 
         <h1>Refund Policy</h1>
+        <p>{publicSeoPages["/refund-policy"].definition}</p>
 
         <p className="legal-updated">
           Last Updated: July 13, 2026
