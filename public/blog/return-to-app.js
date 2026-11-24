@@ -1,6 +1,6 @@
 (() => {
-  const link = document.querySelector("[data-blog-return]");
-  if (!link) return;
+  const links = document.querySelectorAll("[data-blog-return]");
+  if (!links.length) return;
 
   const key = "prospector.blog.returnTo";
 
@@ -45,7 +45,9 @@
   }
 
   if (destination) {
-    link.href = destination.href;
-    link.textContent = "Back to the app";
+    for (const link of links) {
+      link.href = destination.href;
+      if (!link.classList.contains("brand")) link.textContent = "Back to the app";
+    }
   }
 })();
