@@ -241,7 +241,7 @@ function App() {
             </Link>
             {isAuthenticated && (
               <a
-                href={import.meta.env.DEV ? "/blog/index.html" : "/blog/"}
+                href={import.meta.env.DEV ? "/blog/index.html?from=app" : "/blog/?from=app"}
                 className="nav-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
