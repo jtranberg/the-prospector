@@ -527,6 +527,7 @@ export default function LandingPage() {
         <div className="usp-footer-column">
           <strong>Company</strong>
           <Link to="/about">About</Link>
+          <a href="/blog/">Blog</a>
           <Link to="/contact">Contact</Link>
           <a href="mailto:build@appintelligence.ca">build@appintelligence.ca</a>
           <Link to="/release-notes">Release Notes</Link>
