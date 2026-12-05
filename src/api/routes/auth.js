@@ -236,11 +236,51 @@ function hashResetToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+const SIGNUP_HOSTNAMES = new Set([
+  "unitedsportsprospects.com",
+  "www.unitedsportsprospects.com",
+]);
+
+async function verifySignupChallenge(token) {
+  if (typeof token !== "string" || !token.trim() || token.length > 2048) {
+    return false;
+  }
+
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) throw new Error("TURNSTILE_SECRET_KEY is missing");
+
+  const response = await fetch(
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: token }),
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+
+  if (!response.ok) throw new Error("Turnstile verification failed");
+
+  const result = await response.json();
+  const errors = result["error-codes"] || [];
+  if (
+    errors.includes("internal-error") ||
+    errors.includes("invalid-input-secret") ||
+    errors.includes("missing-input-secret")
+  ) {
+    throw new Error("Turnstile verification unavailable");
+  }
+
+  return (
+    result.success === true &&
+    SIGNUP_HOSTNAMES.has(result.hostname) &&
+    result.action === "register"
+  );
+}
+
 router.post("/register", async (req, res) => {
   try {
-    const { User, Workspace } = getModels();
-
-    const { name, email, password, workspaceName, workspaceType } =
+    const { name, email, password, workspaceName, workspaceType, turnstileToken } =
       req.body || {};
 
     const cleanEmail = String(email || "")
@@ -311,6 +351,22 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    let verified;
+    try {
+      verified = await verifySignupChallenge(turnstileToken);
+    } catch {
+      return res.status(503).json({
+        error: "Signup verification is temporarily unavailable. Please try again.",
+      });
+    }
+
+    if (!verified) {
+      return res.status(400).json({
+        error: "Complete the signup verification and try again.",
+      });
+    }
+
+    const { User, Workspace } = getModels();
     const resolvedWorkspaceName =
       cleanWorkspaceName ||
       getDefaultWorkspaceName(cleanName, cleanWorkspaceType);

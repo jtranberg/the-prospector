@@ -19,6 +19,7 @@ export async function register({
   workspaceType,
   email,
   password,
+  turnstileToken,
 }) {
   const response = await fetch(`${API_URL}/api/auth/register`, {
     method: "POST",
@@ -29,6 +30,7 @@ export async function register({
       workspaceType,
       email,
       password,
+      turnstileToken,
     }),
   });
 

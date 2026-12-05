@@ -1,7 +1,31 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
+let turnstileScriptPromise;
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+
+  turnstileScriptPromise ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = () => {
+      if (window.turnstile) {
+        resolve(window.turnstile);
+      } else {
+        reject(new Error("Turnstile did not initialize"));
+      }
+    };
+    script.onerror = () => reject(new Error("Could not load Turnstile"));
+    document.head.appendChild(script);
+  });
+
+  return turnstileScriptPromise;
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COMMON_EMAIL_SUFFIXES = ["com", "net", "org", "ca", "co", "io"];
@@ -121,6 +145,60 @@ export default function RegisterPage() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileError, setTurnstileError] = useState("");
+  const turnstileContainer = useRef(null);
+  const turnstileWidget = useRef(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+
+    let disposed = false;
+    let widget;
+
+    loadTurnstile()
+      .then((turnstile) => {
+        if (disposed || !turnstileContainer.current) return;
+
+        function clearToken() {
+          if (!disposed) setTurnstileToken("");
+        }
+
+        const id = turnstile.render(turnstileContainer.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: "register",
+          "response-field": false,
+          callback: (token) => {
+            if (disposed) return;
+            setTurnstileToken(token);
+            setTurnstileError("");
+          },
+          "expired-callback": clearToken,
+          "timeout-callback": clearToken,
+          "error-callback": () => {
+            if (disposed) return;
+            clearToken();
+            setTurnstileError("Signup verification was interrupted. Try again or reload this page.");
+          },
+        });
+
+        widget = { turnstile, id };
+        turnstileWidget.current = widget;
+      })
+      .catch(() => {
+        if (!disposed) {
+          setTurnstileError("Could not load signup verification. Reload this page to try again.");
+        }
+      });
+
+    return () => {
+      disposed = true;
+      if (widget) {
+        widget.turnstile.remove(widget.id);
+        turnstileWidget.current = null;
+      }
+    };
+  }, []);
 
   const labels = getWorkspaceLabels(form.workspaceType);
   const passwordIsLongEnough = form.password.length >= MINIMUM_PASSWORD_LENGTH;
@@ -189,6 +267,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!turnstileToken) {
+      setError("Complete the signup verification and try again.");
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -198,6 +281,7 @@ export default function RegisterPage() {
         workspaceType: form.workspaceType,
         email: cleanEmail,
         password: form.password,
+        turnstileToken,
       });
 
       if (typeof window.gtag === "function") {
@@ -241,6 +325,9 @@ export default function RegisterPage() {
       }
     } finally {
       setLoading(false);
+      setTurnstileToken("");
+      const widget = turnstileWidget.current;
+      if (widget) widget.turnstile.reset(widget.id);
     }
   }
 
@@ -388,6 +475,13 @@ export default function RegisterPage() {
               disabled={loading}
             />
           </label>
+
+          <div ref={turnstileContainer} />
+          {(!TURNSTILE_SITE_KEY || turnstileError) && (
+            <p className="error-text" role="alert">
+              {turnstileError || "Signup verification is temporarily unavailable."}
+            </p>
+          )}
 
           {error && (
             <p className="error-text" role="alert">
