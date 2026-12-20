@@ -1,3 +1,4 @@
+import ReadingPath from "../../components/common/ReadingPath";
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
@@ -44,6 +45,7 @@ export default function AccessibilityPage() {
         Users who experience accessibility issues are encouraged to report them
         through the Contact page so improvements can be reviewed.
       </p>
+      <ReadingPath path="/accessibility" />
     </LegalLayout>
   );
 }

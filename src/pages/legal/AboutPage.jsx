@@ -1,3 +1,4 @@
+import ReadingPath from "../../components/common/ReadingPath";
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
@@ -74,6 +75,7 @@ export default function AboutPage() {
         talent more efficiently without replacing the people who understand the
         game.
       </p>
+      <ReadingPath path="/about" />
     </LegalLayout>
   );
 }

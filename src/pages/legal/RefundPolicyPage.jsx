@@ -1,3 +1,4 @@
+import ReadingPath from "../../components/common/ReadingPath";
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 export default function RefundPolicyPage() {
   return (
@@ -7,6 +8,7 @@ export default function RefundPolicyPage() {
         <h1>Refund Policy</h1>
         <p>{publicSeoPages["/refund-policy"].definition}</p>
 
+        <ReadingPath path="/refund-policy" />
         <p className="legal-updated">
           Last Updated: July 13, 2026
         </p>

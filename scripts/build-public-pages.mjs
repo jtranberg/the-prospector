@@ -109,6 +109,7 @@ function renderComparison(template, metadata, { competitor, intro, rows, faq, so
   <a href="/pricing">Pricing</a>
 </nav>
 <main>
+  <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/pricing">Scouting plans</a> / <span aria-current="page">The Prospector vs ${name}</span></nav>
   <h1>The Prospector vs ${name}</h1>
   <p>${escapeHtml(intro)}</p>
   <section aria-labelledby="comparison-heading">
@@ -127,6 +128,15 @@ function renderComparison(template, metadata, { competitor, intro, rows, faq, so
   <section aria-labelledby="sources">
     <h2 id="sources">Sources</h2>
     <ul>${sourceLinks}</ul>
+  </section>
+  <section aria-labelledby="compare-next">
+    <h2 id="compare-next">Before you choose a scouting tool</h2>
+    <p>Check <a href="/data-sources">where player records come from</a>,
+      <a href="/trust">how player information is handled</a> and
+      <a href="/refund-policy">when to cancel a trial</a>.</p>
+    <p>Also compare The Prospector with ${name === "RinkNet"
+      ? '<a href="/vs/elite-prospects">Elite Prospects</a>'
+      : '<a href="/vs/rinknet">RinkNet</a>'}.</p>
   </section>
   <p class="actions">
     <a class="trial-link" href="/register">Start your 14-day free trial</a>

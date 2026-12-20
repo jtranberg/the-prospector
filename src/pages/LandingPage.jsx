@@ -1,3 +1,4 @@
+import ReadingPath from "../components/common/ReadingPath";
 import { publicSeoPages } from "../lib/publicSeo.mjs";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -455,6 +456,7 @@ export default function LandingPage() {
             accounts, role-based access, responsible technology use, accessible
             experiences, and transparent platform policies.
           </p>
+          <ReadingPath path="/" />
           <p>Sign in to access your scouting workspace.</p>
           <p>
             Adding a photo of a young player? Only share photos you have

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import { linkLabels, organizationProfiles, parentPath, publicSeoPages, siteOrigin } from "../src/lib/publicSeo.mjs";
+import { readingPaths, linkLabels, organizationProfiles, parentPath, publicSeoPages, siteOrigin } from "../src/lib/publicSeo.mjs";
 
 const output = resolve(process.argv[2] || "dist");
 const filename = (name) => join(output, name);
@@ -26,9 +26,12 @@ function renderInitialContent(html, path, page) {
   const parent = parentPath(path);
   const breadcrumb = path === "/" ? "" : `<nav aria-label="Breadcrumb">${links("/", "Home")}${parent === "/" ? "" : ` / ${links(parent, "Trust Center")}`} / <span aria-current="page">${escape(page.label)}</span></nav>`;
   const footer = `<footer class="public-seo-links">${breadcrumb}<nav aria-label="Related pages"><h2>Related pages</h2><ul>${page.related.map((url) => `<li>${links(url)}</li>`).join("")}</ul></nav><nav aria-label="About and contact">${links("/about", "About The Prospector")} · ${links("/contact", "Contact App Intelligence")}</nav></footer>`;
+  const reading = readingPaths[path];
+  const nextStep = reading ? `<p class="reading-path">${reading.map(part =>
+    typeof part === "string" ? escape(part) : links(...part)).join("")}</p>` : "";
   const context = path === "/trust" ? '<p>Before you compare players, <a href="/data-sources">check where their statistics come from</a> and <a href="/responsible-ai">see which details scouts should verify</a>.</p>' : "";
   const contact = path === "/contact" ? '<p><a href="mailto:build@appintelligence.ca">Email build@appintelligence.ca</a></p>' : "";
-  const initial = `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")} · ${links("/blog/")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${context}${contact}</main>${footer}`;
+  const initial = `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")} · ${links("/blog/")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${context}${nextStep}${contact}</main>${footer}`;
   const root = /<div\s+id=["']root["']\s*>[\s\S]*?<\/div>/i;
   if (!root.test(html)) {
     throw new Error(`Missing React root in the HTML for ${path}.`);

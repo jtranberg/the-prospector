@@ -1,14 +1,15 @@
 export const siteOrigin = "https://unitedsportsprospects.com";
 export const indexNowKey = "1e639fd8e6c527ab77de203d23a0a150";
 
-// Add confirmed, first-party United Sports Prospects profile URLs here.
+// Only United Sports Prospects profiles belong here. App Intelligence has its own identity.
+// Append additional verified profile URLs as they become available.
 export const organizationProfiles = ["https://www.youtube.com/@UnitedSportsProspects"];
 
 export const publicSeoPages = {
   "/pricing": {
     heading: "The Prospector pricing",
     label: "Monthly plan prices and trial terms",
-    definition: "Compare monthly plans for players, families, fans, media and scouts. Each starts with a 14-day free trial.",
+    definition: "The Prospector is a monthly hockey research subscription. Your role sets the price in Canadian dollars after a 14-day free trial.",
     detail: "Cancel before the trial ends to avoid the first charge.",
     source: "src/pages/pricing/PricingPage.jsx",
     related: ["/refund-policy", "/vs/elite-prospects", "/vs/rinknet", "/contact"],
@@ -81,6 +82,17 @@ export const publicSeoPages = {
     related: ["/pricing", "/contact", "/trust", "/about"],
     source: "src/pages/legal/RefundPolicyPage.jsx",
   },
+};
+
+// Short reading paths shared by the built HTML and the interactive pages.
+export const readingPaths = {
+  "/": ["Meet ", ["/about", "the founder of The Prospector"], ", ", ["/pricing", "compare monthly plans"], " and ", ["/trust", "see how we protect player information"], "."],
+  "/about": ["To see how we build a player profile, ", ["/data-sources", "check our hockey data sources"], " and ", ["/responsible-ai", "read how scouts use AI"], ". For help using a screen reader, see ", ["/accessibility", "accessibility options"], "."],
+  "/pricing": ["Compare The Prospector with ", ["/vs/elite-prospects", "Elite Prospects"], " or ", ["/vs/rinknet", "RinkNet"], " and ", ["/refund-policy", "check the cancellation terms"], "."],
+  "/data-sources": ["When two totals disagree, ", ["/blog/olympic-hockey-player-stats/", "trace an Olympic assist to the game sheet"], " or ", ["/blog/norcal-youth-hockey-player-stats/", "check which youth games were recorded"], "."],
+  "/responsible-ai": ["Before you rely on a player summary, ", ["/data-sources", "check the original records"], " and ", ["/blog/how-to-compare-nhl-draft-prospects-across-leagues/", "compare the player’s role across leagues"], "."],
+  "/accessibility": ["If you run into a barrier, ", ["/contact", "contact us about accessibility"], " and include the page and device. You can also ", ["/trust", "review our platform policies"], "."],
+  "/refund-policy": ["Check the ", ["/pricing", "monthly price for your role"], " and ", ["/contact", "report a billing error"], " if the charge looks wrong."],
 };
 
 export const linkLabels = {

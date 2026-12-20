@@ -47,6 +47,22 @@ for (const path of routes) {
     assert.ok(
       nodes.some((n) => n["@type"] === "Organization" && n.sameAs?.length),
     );
+  const reading = html.match(/<p class="reading-path">(.+?)<\/p>/)?.[1];
+  if (["/", "/pricing", "/data-sources", "/responsible-ai", "/about", "/accessibility", "/refund-policy"].includes(path)) {
+    const targets = [...(reading || "").matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(targets.length >= 2 && targets.length <= 5, path);
+    for (const target of targets) assert.ok(routes.includes(target), target);
+  }
+  if (["/blog/", "/pricing", "/author/heycatch/"].includes(path)) {
+    assert.match(html, /<h1>[^<]+<\/h1>\s*<p>[^<]+ is /, path);
+  }
+  if (path === "/author/heycatch/") {
+    assert.ok(nodes.some(n => n.name === "HeyCatch" && n.logo && n.url));
+  }
+  if (path.startsWith("/vs/")) {
+    assert.match(html, /aria-label="Breadcrumb"/);
+    assert.ok(!html.includes('href="' + path + '"'), path);
+  }
   if (!path.startsWith("/blog/")) continue;
   assert.ok(title.length >= 30 && title.length <= 60, title);
   for (const name of ["og:title", "og:description", "og:image", "twitter:card"])
@@ -57,6 +73,11 @@ for (const path of routes) {
     continue;
   }
   const article = nodes.find((n) => n["@type"] === "BlogPosting");
+  const lead = html.match(/<h1>[^<]+<\/h1>\s*<p>([^<]+)<\/p>/)?.[1];
+  const count = lead?.trim().split(/\s+/).length ?? 0;
+  assert.ok(count >= 40 && count <= 60, path);
+  assert.ok(article.publisher.logo && article.publisher.sameAs.length && article.image);
+  if (article.author["@type"] === "Organization") assert.ok(article.author.logo);
   assert.equal(article.url, siteOrigin + path);
   assert.ok(article.author.name && html.includes(article.author.name));
   assert.ok(html.includes('datetime="' + article.dateModified + '"'));

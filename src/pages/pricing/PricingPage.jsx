@@ -1,3 +1,5 @@
+import ReadingPath from "../../components/common/ReadingPath";
+import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import { Link } from "react-router-dom";
 
 import ProductTestimonials from "../../components/common/ProductTestimonials";
@@ -60,11 +62,8 @@ export default function PricingPage() {
       <header className="usp-pricing-header">
         <Link to="/">United Sports Prospects home</Link>
         <h1>The Prospector pricing</h1>
-        <p>
-          Try The Prospector free for 14 days. After the trial, you pay the
-          monthly price for the role you choose, unless you cancel before the
-          trial ends.
-        </p>
+        <p>{publicSeoPages["/pricing"].definition} Cancel before the trial ends to avoid the first charge.</p>
+        <ReadingPath path="/pricing" />
       </header>
 
       <div className="usp-pricing-grid">

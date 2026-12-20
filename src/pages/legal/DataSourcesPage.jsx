@@ -1,3 +1,4 @@
+import ReadingPath from "../../components/common/ReadingPath";
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
@@ -65,6 +66,7 @@ export default function DataSourcesPage() {
         validation, user feedback, and ongoing platform development to provide
         more complete and reliable hockey intelligence.
       </p>
+      <ReadingPath path="/data-sources" />
     </LegalLayout>
   );
 }

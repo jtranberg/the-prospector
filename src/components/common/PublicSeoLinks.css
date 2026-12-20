@@ -38,3 +38,9 @@
   margin: 0 0 1rem;
   padding-left: 1.25rem;
 }
+
+.reading-path a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

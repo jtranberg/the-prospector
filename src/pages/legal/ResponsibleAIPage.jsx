@@ -1,3 +1,4 @@
+import ReadingPath from "../../components/common/ReadingPath";
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import LegalLayout from "../../components/trust/LegalLayout";
 
@@ -47,6 +48,7 @@ export default function ResponsibleAIPage() {
         better explanations, feedback loops, correction tools, and review
         workflows.
       </p>
+      <ReadingPath path="/responsible-ai" />
     </LegalLayout>
   );
 }

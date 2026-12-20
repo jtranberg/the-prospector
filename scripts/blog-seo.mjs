@@ -13,6 +13,7 @@ const credit = {
   url: "https://heycatch.ai/",
   slug: "heycatch",
   type: "Organization",
+  logo: "https://heycatch.ai/icon-512.png",
 };
 // Source dates come from commits 39bf179, 6bdab7d, b40bce3 and 5e3a376.
 // Set published only from a confirmed publication record.
@@ -92,15 +93,21 @@ const publisher = {
   "@id": siteOrigin + "/#organization",
   name: "United Sports Prospects",
   url: siteOrigin + "/",
+  logo: siteOrigin + "/icon.png",
   sameAs: organizationProfiles,
 };
 const profile = (writer) => "/author/" + writer.slug + "/";
 const authorPath = profile(credit);
 function authorSchema(writer) {
+  // Only use Person for a confirmed writer with a real on-site profile.
+  if (writer.type === "Person" && (!writer.name || !writer.slug || !writer.url)) {
+    throw Error("A named writer needs a profile and a verified external URL");
+  }
   return {
     "@type": writer.type,
     name: writer.name,
     url: siteOrigin + profile(writer),
+    ...(writer.logo && { logo: writer.logo }),
     ...(writer.url && { sameAs: [writer.url] }),
   };
 }
@@ -187,20 +194,26 @@ export async function buildBlog(root) {
     if (slug) {
       const g = guides[slug];
       const headline = decode(html.match(/<h1>(.*?)<\/h1>/)[1]);
+      const lead = html.match(/<h1>[^<]+<\/h1>\s*<p>([^<]+)<\/p>/)?.[1];
+      const words = lead?.trim().split(/\s+/).length ?? 0;
+      if (words < 40 || words > 60) throw Error("Expected a 40–60 word answer in " + file);
       const published = g.published
         ? "Published " + date(g.published)
         : "Added to the repository " + date(g.added);
       const review = g.reviewer ? " Reviewed by " + esc(g.reviewer) + "." : "";
       const byline = `<p>Written by <a rel="author" href="${profile(g.author)}">${esc(g.author.name)}</a> · ${published} · Updated ${date(g.modified)}</p>
       <p>${esc(g.disclosure)}${review}</p>`;
-      const crumbs = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Scouting guides</a> / <span aria-current="page">${esc(title)}</span></nav>`;
+      const topic = [alberta, norcal].includes(slug)
+        ? ["junior", "Junior and youth hockey"]
+        : ["evaluation", "Player evaluation"];
+      const crumbs = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Scouting guides</a> / <a href="/blog/#${topic[0]}">${topic[1]}</a> / <span aria-current="page">${esc(title)}</span></nav>`;
       const figure = `<img src="${pathFor(slug)}guide.svg" width="680" height="246" alt="${esc(g.steps.join(". "))}.">`;
       await writeFile(join(blog, slug, "guide.svg"), diagram(g.steps));
       if (!html.includes("</ul>"))
         html = html.replace("</h1>", "</h1>" + figure);
       html = html
         .replace("<h1>", crumbs + "<h1>")
-        .replace("</h1>", "</h1>" + byline)
+        .replace("</p>", () => "</p>" + byline)
         .replace("</ul>", "</ul>" + figure)
         .replace(
           "</article>",
@@ -253,7 +266,7 @@ export async function buildBlog(root) {
   <meta name="description" content="Find the hockey research guides HeyCatch wrote for United Sports Prospects and learn how to check the figures against league records.">
   <link rel="canonical" href="${siteOrigin + authorPath}"><link rel="stylesheet" href="/blog/blog.css">${schema(authorSchema(credit))}</head>
   <body><main class="container article-body"><nav><a href="/">Home</a> / <a href="/blog/">Scouting guides</a></nav>
-  <h1>HeyCatch hockey guides</h1><p>HeyCatch used AI to write these guides for United Sports Prospects. They cover player statistics, scouting and roster decisions. Check player numbers against the official game sheet or league record before using them in an evaluation.</p>
+  <h1>HeyCatch hockey guides</h1><p>HeyCatch is the AI writing tool United Sports Prospects used to produce these hockey guides. They cover player statistics, scouting and roster decisions. Check player numbers against the official game sheet or league record before using them in an evaluation.</p>
   <h2>Guides by HeyCatch</h2>${list(slugs.filter((s) => guides[s].author === credit))}</main></body></html>`,
   );
   return dates;
