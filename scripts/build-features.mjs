@@ -22,7 +22,7 @@ const social = organizationProfiles.map((url,i)=>
 const credit = `<a href="${profile}" rel="author">Jay Tranberg</a>`;
 const dateline = new Intl.DateTimeFormat("en-CA",{dateStyle:"long",timeZone:"UTC"}).format(new Date(edition));
 const cards = items => `<div class="features">${items.map(f=>`<a class="story" href="${path(f)}">
-  <img src="${poster(f)}" alt="" width="1280" height="720" loading="lazy">
+  <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" loading="lazy"></picture>
   <span class="series">${esc(f.series)} · ${f.runtime}</span><strong>${esc(f.title)}</strong></a>`).join("")}</div>`;
 function page({url,title,description,image,content,node}) {
   return `<!doctype html>
@@ -38,7 +38,7 @@ function page({url,title,description,image,content,node}) {
 ${node.video ? '<script src="/features/watch.js" defer></script>':""}</head>
 <body><header class="site-header"><div class="container header-inner">
 <a class="brand" href="/"><img src="/icon.png" width="38" height="38" alt=""> United Sports Prospects</a>
-<a href="/blog/">Features &amp; scouting guides</a></div></header>
+<a href="/blog/">Hockey features</a></div></header>
 <main class="container">${content}</main>
 <footer class="site-footer"><nav class="container" aria-label="Follow United Sports Prospects">${social} · <a href="/about">About</a> · <a href="/contact">Contact</a></nav></footer></body></html>`;
 }
@@ -68,7 +68,7 @@ export async function buildFeatures(root,dates) {
     <p>${esc(f.lead)}</p>
     <div class="byline">By ${credit} · Published <time datetime="${edition}">${dateline}</time> · Video ${f.runtime}</div>
     <a class="player" href="${watch}" data-embed="${embedUrl}" aria-label="Play video: ${esc(f.title)}">
-      <img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" fetchpriority="high">
+      <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" fetchpriority="high"></picture>
       <span>▶ Play ${f.runtime}</span></a>
     <a class="direct-video" href="${watch}">Watch on YouTube</a>
     ${f.body}

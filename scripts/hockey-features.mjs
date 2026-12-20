@@ -39,14 +39,26 @@ export const features = [
     alt: "Connor McDavid in Erie Otters and Edmonton Oilers colours",
     description: "Compare Connor McDavid’s 2015 Erie goal with his 2026 Edmonton finish. Watch the gap between the defender and the puck on each rush.",
     lead: "Connor McDavid scored these two goals eleven years apart, first with the Erie Otters in 2015 and then with the Edmonton Oilers in 2026. When you watch them together, try taking your eyes off McDavid. The defender will tell you how much trouble he’s in.",
-    body: `<h2>Watch the gap</h2>
-<p>When I put the two goals together, I kept coming back to the same question. How close can a defenceman get to McDavid and still have time to turn?</p>
+    body: `<h2>How do you spot a defender in trouble against McDavid?</h2>
+<p>Watch for the defender turning his hips while McDavid still has room to cut either way.</p>
 <p>Run the Erie goal once at full speed. On the replay, pause as the defender starts to turn his hips. Is his stick still between McDavid and the net? If he reaches for the puck now, which way can McDavid go?</p>
 <p>Try it again with Edmonton. Use the faceoff dots as your reference. You can compare the space each defender gives him even when the camera angle changes. That’s the part I’d want to see again from a seat high above the glass.</p>
 <h2>The other 76 points</h2>
 <p>In his final season with Erie, McDavid had <a href="https://www.nhl.com/news/connor-mcdavid-jack-eichel-edmonton-oilers-vegas-golden-knights-set-to-344101478">44 goals and 76 assists in 47 games</a>. Edmonton selected him first overall in 2015. His 120 points work out to 2.55 a game, but the split is what makes those two clips interesting.</p>
 <p>Both of our plays end with McDavid scoring. Most of his points that year came from somebody else finishing. Give him room and he can shoot. Step across to close the gap and you have to know who’s coming down the other side.</p>
-<p>If I were cutting a third clip into this comparison, I’d pick a pass. I’d want to see the moment a second defender leaves his man to help.</p>`,
+<p>If I were cutting a third clip into this comparison, I’d pick a pass. I’d want to see the moment a second defender leaves his man to help.</p>
+<h2>How much room is too much?</h2>
+<p>McDavid has too much room the moment he can carry the puck into shooting range without having to change his route. That can happen with a defender right in front of him. Look at the business end of the stick. If the blade is a foot outside the lane McDavid wants, all that ice between the two players can be deceiving.</p>
+<p>Here’s a way to draw it on a paused screen. Put a finger on the puck and another on the middle of the net. Slide the first finger towards the second. Whose stick do you run into? Now draw the same line from the puck to a teammate on the far side. When one defender has to cover both lines, you can see why a small change of direction can buy so much.</p>
+<p>There’s a trap in doing this on a phone. At the near boards, the players look bigger and the gaps look wider. A camera following the puck can make a defender skating backwards look almost stationary. Watch him cross a painted line. If he’s already well inside the blue line by the time McDavid gets there, you have a much better idea of the room he’s conceded.</p>
+<h2>What would a good defensive shift look like?</h2>
+<p>I’d give the defender credit for forcing McDavid to spend time going sideways while the rest of the defending team gets back. Imagine a rush with a winger coming down the left. The defenceman backs in just far enough to protect the middle. McDavid has to take the puck outside. By the time he can send it across, a backchecking centre has caught the winger.</p>
+<p>Watch that play from the winger’s point of view. A second ago he had his stick on the ice and a clear path to the far post. Now there’s a body between him and the pass. The defenceman who bought that second might finish the shift without ever touching the puck.</p>
+<p>That’s the missing comparison in a reel of goals. Find a rush where McDavid starts in much the same spot, with the same number of players back, and ends up taking the puck behind the net. Rewind to the blue line. Where did the routes first start to differ?</p>
+<h2>How would you compare Erie and Edmonton fairly?</h2>
+<p>Start by matching the situations. A clear breakaway in junior and a two-on-one in the NHL give the player very different jobs. I’d keep the even-strength rushes together and set aside the power plays. Then I’d mark which side McDavid entered on and whether he already had the puck or had to collect it in stride.</p>
+<p>For a quick comparison, give each goal its own line on a sheet of paper. Mark the spot where the defender committed, the first opening you could see and the option you expected McDavid to take. Cover the finish with your hand if you have to. Getting the prediction wrong is half the fun.</p>
+<p>My favourite version of this exercise involves two people and one pause button. One person gets to be the defenceman. The other gets the puck. Pick your routes before you press play. If you both end up chasing the same patch of ice, take one more look at the winger.</p>`,
     question: "Which goal gave the defender less time to react, Erie or Edmonton?",
     related: [ovi, junior, signal],
   },
@@ -56,14 +68,26 @@ export const features = [
     alt: "A young Alex Ovechkin in a cage beside Ovechkin wearing Washington’s number eight",
     description: "Watch Alex Ovechkin score in 2003 and 2026, then rewind both goals to see how much time he needs to get a shot away.",
     lead: "Alex Ovechkin was 17 in the first clip. The second goal came in 2026, twenty-three years later. Put the two finishes side by side and there’s a better question than which shot was harder. How early could you tell he was going to shoot?",
-    body: `<h2>Give the goalie a head start</h2>
-<p>Stop the first clip just before the puck gets to Ovechkin. Pick a corner. Then ask yourself what gave it away. Was it his blade, the way he set his feet, or where the goalie had left room?</p>
+    body: `<h2>How early can you read Ovechkin’s shot?</h2>
+<p>His feet can give you a clue before the puck even arrives. Stop the first clip just before the puck gets to Ovechkin. Pick a corner. Then ask yourself what gave it away. Was it his blade, the way he set his feet, or where the goalie had left room?</p>
 <p>Now do the same with the Washington goal. There’s a catch. By the time you get to the second clip, you’ve seen that number eight on the ice for years. You’re bringing a whole career’s worth of information to a decision the goalie has to make in a fraction of a second.</p>
 <h2>What a scout knew in 2003</h2>
 <p>That first clip predates Washington taking Ovechkin first overall in June 2004. In October 2005 he scored twice against Columbus in his NHL debut. On April 6, 2025, he scored regular-season goal number 895 against the Islanders. The <a href="https://www.nhl.com/news/alex-ovechkin-historic-moments-on-road-to-breaking-gretzky-nhl-goals-record">NHL’s career timeline</a> puts those three nights in order.</p>
 <p>It’s easy to watch the teenager now and say you saw it coming. Try writing a scouting note using only the first goal. How much preparation did the shot take? Where was the nearest stick? Would the same opening be there against a quicker defender?</p>
 <p>That’s the note I’d keep beside the 2026 clip. You get to see which part of your first impression survived.</p>
-<p>Watching on your phone? Here’s the <a href="https://www.youtube.com/shorts/AfTQ1mRJPO4">vertical cut of both goals</a>.</p>`,
+<p>Watching on your phone? Here’s the <a href="https://www.youtube.com/shorts/AfTQ1mRJPO4">vertical cut of both goals</a>.</p>
+<h2>What can the goalie actually see?</h2>
+<p>The goalie sees the puck through whatever traffic stands between the crease and Ovechkin. We get to look down over everybody’s shoulders. That difference is easy to forget when the replay makes an open corner look big enough to park a truck in.</p>
+<p>Pick the frame where you think the shot is coming. Trace a line along the ice from the puck to the goalie. A pair of skates might interrupt that line while the shooter’s shoulders stay in plain sight. Move ahead until you can see daylight again. How far has the puck travelled in the meantime?</p>
+<p>There’s a second problem with picking corners from the stands. A camera on the shooter’s side of the rink looks straight into part of the net the puck might never reach. I’d look for a replay from behind the shooter before writing that a goalie left the short side open. If all I had was the broadcast angle, I’d write down where the puck went in and leave the size of the opening out of it.</p>
+<h2>When does the shot really start?</h2>
+<p>For this comparison I’d start the clock with the last adjustment Ovechkin makes before he lets the puck go. On a pass, look for the moment he gets his feet where he wants them. On a carry, look for the last time he moves the puck across his body. Either can tell you more about his preparation than the backswing.</p>
+<p>Try a little experiment with the two goals. Watch the teenager from the waist down. As soon as you think his feet are set for a shot, pause. Now uncover his hands. Is the puck already in reach? Does he have to wait for it? Can he still make a pass from there?</p>
+<p>Repeat it with the older Ovechkin. This time pay particular attention to the player delivering the puck if there’s a pass. A puck a few inches behind a shooter can force him to turn his shoulders or shift his weight. That extra movement gives the goalie a chance to move across. A pass that lands in exactly the right spot can make the whole finish look effortless.</p>
+<h2>Which part of the finish would you keep?</h2>
+<p>I’d keep the few frames on either side of the release. They’re the easiest ones to lose when a highlight starts with the puck already on its way to the net. They’re also the frames that settle some wonderful arguments about who deserves credit for a goal.</p>
+<p>Say two teammates watch the same finish. One gives the shooter full marks for finding the top corner. The other swears the pass made the goal. Let the first person start the replay at the release. Let the second start it when the passer first looks up. You might end up agreeing with both of them.</p>
+<p>Twenty-three years is a long stretch to cover with two shots. These clips can show us a habit worth looking for in the years between. To see whether it lasted, I’d go looking for a third piece of footage from the middle of his career. I’d take a save, especially one where the goalie got across early. What did that goalie see?</p>`,
     question: "Which of the two releases was harder to read?",
     related: [mcdavid, hit, signal],
   },
@@ -74,12 +98,26 @@ export const features = [
     description: "Replay a four-second Alex Ovechkin body check along the boards. Follow the puck, then decide what made the hit worth a second look.",
     lead: "Four seconds is enough to see Alex Ovechkin deliver a heavy check along the boards. It’s a short window for judging the biggest hit of his career. I’d give this one two viewings. Watch Ovechkin the first time and follow the puck the second.",
     body: `<h2>Where does the puck go?</h2>
-<p>The collision gets your attention. On the replay, start with the other player’s stick. Where is the puck when Ovechkin arrives? Does the player have time to move it to a teammate? If the puck comes loose, which sweater gets there first?</p>
+<p>Follow the puck up the boards until you see which team can play it next. On the replay, start with the other player’s stick. Where is the puck when Ovechkin arrives? Does the player have time to move it to a teammate? If the puck comes loose, which sweater gets there first?</p>
 <p>Those questions matter because a player can take a tremendous hit and still make the play he came to make. A defenceman who gets the puck up the wall to a winger before contact might be perfectly happy with the exchange.</p>
 <p>Four seconds also puts a limit on what I’d write in a scouting report. If the clip cuts before the next touch, I’d leave possession open until I could watch the rest of the shift.</p>
 <h2>A scorer who kept finishing checks</h2>
 <p>The day after Ovechkin broke the NHL goals record, <a href="https://www.nhl.com/news/alex-ovechkin-has-case-for-best-fantasy-hockey-player-of-all-time">NHL.com counted 3,735 career hits</a> for him. That was the tally on April 7, 2025. The league began tracking hits in 2005–06, his rookie season.</p>
-<p>That gives us a count, but there’s no column on the game sheet for how hard this one felt. For that debate I’d take the replay and a room full of hockey fans.</p>`,
+<p>That gives us a count, but there’s no column on the game sheet for how hard this one felt. For that debate I’d take the replay and a room full of hockey fans.</p>
+<h2>What makes a hit look so big on video?</h2>
+<p>The angle of the camera and the way the player comes off the boards can dominate what we remember. Watch this clip with the sound down. Pick a fixed spot on the boards, perhaps the edge of an ad. Follow each player past that spot. It’s easier to see who was moving where once the noise drops out.</p>
+<p>Now turn the sound back up. How much did the weight of the hit change in your head? A rink microphone can pick up the boards rattling and a crowd reacting in the same instant. Both are great reasons to watch hockey with the volume up. Neither gives us a measurement of the force of a check.</p>
+<p>Slow motion has its own quirks. It gives you time to see a stick come free or a skate lift. It also stretches a split-second approach into what feels like a long time to make a decision. I’d always finish the replay at game speed, particularly before saying a player had plenty of time to do something else.</p>
+<h2>Who won the exchange?</h2>
+<p>Give it to the team that comes away able to make the next play. There’s a difference between being first to touch a loose puck and having enough control to do something useful with it. A hurried swipe back into traffic can put the same player right back under pressure.</p>
+<p>Consider two ways a check along the wall can end. In the first, the player taking the hit chips the puck past a pinching defenceman. A winger collects it in stride with open ice ahead. Roll the tape back a second and the frame everyone wants to share is the collision. Roll it forward and the team that took the hit is on a rush.</p>
+<p>In the second, the puck stops along the kick plate. A supporting forward gets there first, pulls it off the wall and finds a teammate in the slot. That’s the check I’d want in a reel about how a forecheck creates chances. I’d leave the pass in, even if it doubled the length of the clip.</p>
+<p>Those are two possible endings to look for when you have the whole shift. If the camera stays tight on Ovechkin after contact, the puck might be halfway up the boards before we find it again. That’s where I’d want a wider angle.</p>
+<h2>How would you pick a career favourite?</h2>
+<p>I’d give fans two votes. One goes to the collision they remember best. The other goes to the hit they’d want their team to make in the last minute of a tie game. Put the clips in separate piles and see how many make both lists.</p>
+<p>For the second vote, keep the score and time on screen. A player who leaves the middle of the ice to finish a check might be handing the opposition a clear lane. A teammate covering that lane changes the calculation completely. Look for the sweater that slides into the space Ovechkin just left.</p>
+<p>One last test for a favourite hit is to watch the shift of the player who took it. Does he get back into the play in time to help? If he gets the puck again, watch where he sends it. A second effort can undo the advantage a big check bought.</p>
+<p>For a different view of the same argument, watch the <a href="/blog/junior-hockey-takes-the-hit-and-scores/">junior player who takes a hit and scores</a>. Try stopping that video at contact. Then play the rest. It’s a pretty good reminder of how much influence the person holding the scissors has over a hockey debate.</p>`,
     question: "Which Ovechkin check would you put beside this one?",
     related: [junior, signal, ovi],
   },
@@ -95,7 +133,21 @@ export const features = [
 <p><strong>Finally, watch the shot.</strong> Count the touches between the check and the release. A player who needs an extra touch to settle the puck gives the goalie time to get set. That’s why I like watching this one from the hit forward instead of starting at the shot.</p>
 <h2>What goes in the notebook?</h2>
 <p>Here’s what I’d write beside this shift. Took contact in possession, stayed up, kept control and finished. Then I’d circle one thing to look for next game. Can he make a pass through the same contact when a teammate has the better angle?</p>
-<p>That’s a useful question to take back to the rink. One goal gives you a reason to watch the next shift.</p>`,
+<p>That’s a useful question to take back to the rink. One goal gives you a reason to watch the next shift.</p>
+<h2>When does the puck carrier get the upper hand?</h2>
+<p>Look for the first moment after contact when the puck carrier can choose where to go and the checker is still recovering. That’s the opening I’d show a young player. You can have it for an instant and lose it again while you’re looking down for the puck.</p>
+<p>Try watching the clip with your thumb over the net. Without the finish pulling your eyes ahead, it’s easier to follow the puck through the check. Does it stay within reach the whole time? Does the player have to stretch to bring it back? Watch the top hand on the stick. How far can he move it away from his body as he comes out of contact?</p>
+<p>Then give the defender a turn. Follow the tip of his stick through the same few seconds. If you could freeze the play and put that blade anywhere on the ice, where would you put it? I’d want it on the route the puck has to take to get back in front of the shooter.</p>
+<h2>What happens if the puck gets a little farther away?</h2>
+<p>One extra reach can change the whole finish. Imagine the puck sliding half a stick length farther ahead. The forward can still catch up to it, but he might have to spend his next stride reaching instead of setting up the shot. Now the goalie gets a longer look at his hands.</p>
+<p>There’s another possibility. The puck slips towards the boards and the forward turns his back to protect it. He’s still in possession. A teammate coming through the middle might be wide open. In that version of the play, I’d want the camera to stay wide enough to see the pass.</p>
+<p>That’s why I like this clip for a conversation between a player and a parent on the drive home. Ask what else was open. A player looking across the ice might have seen a stick at the far post that never made it into the frame. You could spend the whole ride talking about a pass he decided against.</p>
+<h2>Which part belongs on a player card?</h2>
+<p>Keep the hit and the recovery in the clip. A highlight starting at the release leaves out the hardest part of the play. I’d use a short caption that gives somebody watching for the first time a reason to look closely.</p>
+<blockquote>Watch the first touch after the check. He has the puck close enough to shoot while the defender is still trying to get back in the play.</blockquote>
+<p>If you’re saving a moment from your own season, start with the date, the opponent and the period. Check the game sheet for the official scoring and ask the player what he remembers. A family member behind the glass can tell you what the bench sounded like. The player can tell you whether he saw the opening before the hit.</p>
+<p>Those details are worth getting while everyone still remembers the game. Years from now the score might be the easiest thing to look up. Good luck finding the story about what a teammate yelled as the puck went in.</p>
+<p>This clip comes from a junior game. I don’t have a confirmed name, team or league to attach to it. For now, the way to find this goal again is the same way you’d describe it to a friend at the rink. He takes the hit and scores.</p>`,
     question: "What impressed you more, staying on his feet or keeping control of the puck?",
     related: [hit, mcdavid, ovi],
   },
@@ -108,12 +160,24 @@ export const features = [
     body: `<h2>From a body check to a player card</h2>
 <p>I went looking for Ovechkin after watching him finish a check along the boards. At <a href="https://www.youtube.com/watch?v=SAb2kJuHM5w&amp;t=23s">0:23 in the video</a>, the search covers 216,536 player records. That’s the size of the list at the time of recording. At 0:43, the number on one card stops me.</p>
 <p>The first thing I’d check is the stat line behind the score. Which season does it cover? How many games and points are on the record? The <a href="https://www.nhl.com/news/alex-ovechkin-historic-moments-on-road-to-breaking-gretzky-nhl-goals-record">NHL’s record of Ovechkin’s career</a> answers a different question from the one the Draft Signal asks.</p>
-<h2>What goes into the number</h2>
+<h2>How does The Prospector calculate Draft Signal?</h2>
 <p>The Prospector starts with points per game. The production part of the score carries less weight for a short run of games. The calculation also uses age, position, an upside category and penalty minutes. There’s no input for career goal records or Stanley Cup wins.</p>
 <p>Take two hypothetical players with a point a game. Give one five games and the other twenty. In this version of the calculation, the five-game sample contributes 18 points to the signal. The twenty-game sample contributes 40. That’s a 22-point difference before any of the other inputs change.</p>
 <p>Those examples explain the arithmetic. To reproduce Ovechkin’s exact 29, I’d need the values saved at the time of the recording. The number alone can’t tell us which field made the difference.</p>
 <h2>What I’d keep</h2>
-<p>At <a href="https://www.youtube.com/watch?v=SAb2kJuHM5w&amp;t=82s">1:22</a> I open the Podcast Brief. At 1:47 I create the digital card. For a story about this player I’d keep the clip, the date and the question that sent me looking. That’s the part I’d want to remember when I opened the card again.</p>`,
+<p>At <a href="https://www.youtube.com/watch?v=SAb2kJuHM5w&amp;t=82s">1:22</a> I open the Podcast Brief. At 1:47 I create the digital card. For a story about this player I’d keep the clip, the date and the question that sent me looking. That’s the part I’d want to remember when I opened the card again.</p>
+<h2>Why can one more game move the score so much?</h2>
+<p>The calculation changes the weight it gives production at five, ten and twenty games. That creates a jump at each of those marks. You can see it even when a player keeps scoring at exactly the same pace.</p>
+<p>Start with a made-up 17-year-old centre with a High upside rating and six penalty minutes. Give him nine points in nine games. The age adjustment adds 12, his position adds eight and the upside rating adds 15. Together that gives him 35 before we count a single point from his scoring line.</p>
+<p>At nine games, the calculation gives him 45 per cent of the 40 available for that one-point-per-game pace. That adds 18, bringing him to 53. He picks up an assist in game ten. Ten points in ten games still works out to a point a game. The weight rises to 65 per cent, though, so now the production part is 26. His total goes to 61.</p>
+<p>What if he goes scoreless in game ten? Nine points divided by ten games gives him 0.9. Multiply that by 40 and then by 0.65 and you get 23.4. Add the original 35 and the rounded score comes to 58. He went up five on a night he was kept off the scoresheet.</p>
+<p>That’s the example I’d want beside me if a parent asked what their kid did to earn the increase. In this case we simply have another game on file. To talk about how he played that night, I’d want to see the shift that earned him another turn on the ice late in the third.</p>
+<h2>What should you check before comparing two cards?</h2>
+<p>Check that both scoring lines cover the stretch of hockey you intended to compare. A player who changed teams might have a short line for his new club and a longer one for the season. Open the league record and match the team, competition and games played before you start comparing rates.</p>
+<p>Next, look at position. In this version a centre gets eight points for position and a defenceman gets six. Two otherwise identical records will be two points apart. If you’re trying to decide which defenceman to watch on the penalty kill, you’ll learn more by watching how each handles a loose puck under pressure.</p>
+<p>Finally, look at the penalty minutes. The calculation takes eight points off once a player goes over 35 minutes. A player at 35 and another at 37 can look quite different on the card. Pull up the penalties on the game sheet before you draw a conclusion about discipline.</p>
+<h2>Can you check the same number next month?</h2>
+<p>You can repeat the calculation if you save the inputs and use the same scoring rules. Keep the date, games, points, age, position, upside category and penalty minutes together. I’d also save the league page I used to check the totals. A link to a player’s live profile can show a different set of numbers by the time you open it again.</p>`,
     question: "Which detail would you check first if a player’s score surprised you?",
     related: [hit, ovi, mcdavid],
   },

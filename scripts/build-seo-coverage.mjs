@@ -100,8 +100,9 @@ if (missing.length) {
   headers = [headers.trimEnd(), "/*", ...missing.map(([name, value]) => `  ${name}: ${value}`), ""].filter((line, i) => line || i !== 0).join("\n");
 }
 
-const guideDates = await buildBlog(output);
-await buildFeatures(output, guideDates);
+await buildBlog(output);
+const featureDates = new Map();
+await buildFeatures(output, featureDates);
 const sourceByUrl = {
   "/blog/": ["public/blog/index.html"],
   ...Object.fromEntries(seoFiles.map(([path, page]) => [path, [page.source, "src/lib/publicSeo.mjs"]])),
@@ -116,16 +117,15 @@ const git = (...args) => {
   return result.status === 0 ? result.stdout.trim() : null;
 };
 const completeHistory = git("rev-parse", "--is-shallow-repository") === "false";
-// Rebuild the guide entries from the pages actually rendered. Keep non-blog routes.
+// Rebuild the feature entries from the pages actually rendered. Keep non-blog routes.
 const paths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(m => new URL(m[1]).pathname).filter(path => !path.startsWith("/blog/")));
 paths.add("/blog/");
-for (const path of guideDates.keys()) paths.add(path);
-paths.add("/author/heycatch/");
+for (const path of featureDates.keys()) paths.add(path);
 const nextSitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   [...paths].map(path => {
     const sources = sourceByUrl[path];
-    let date = guideDates.get(path);
+    let date = featureDates.get(path);
     if (completeHistory && sources && git("status","--porcelain","--",...sources) === "") {
       date = git("log","-1","--format=%cs","--",...sources);
     }

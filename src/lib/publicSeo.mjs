@@ -56,7 +56,7 @@ export const publicSeoPages = {
     label: "How The Prospector sources player data",
     definition: "A player profile in The Prospector is a record of hockey information drawn from public and licensed sources, where available.",
     detail: "Scouts can add their own notes. Verify important stats with the league or team before using them in an evaluation.",
-    related: ["/trust", "/responsible-ai", "/about", "/contact", "/blog/olympic-hockey-player-stats/"],
+    related: ["/trust", "/responsible-ai", "/about", "/contact", "/blog/connor-mcdavid-then-and-now/"],
     source: "src/pages/legal/DataSourcesPage.jsx",
     replaceIntro: true,
   },
@@ -74,7 +74,7 @@ export const publicSeoPages = {
     label: "How The Prospector uses AI",
     definition: "AI-assisted scouting is using AI to organize player research while leaving the evaluation and decisions to hockey staff.",
     detail: "Check important stats with the league or team before relying on AI-assisted information in a player report.",
-    related: ["/data-sources", "/trust", "/about", "/contact", "/blog/how-to-compare-nhl-draft-prospects-across-leagues/"],
+    related: ["/data-sources", "/trust", "/about", "/contact", "/blog/alex-ovechkin-draft-signal/"],
     source: "src/pages/legal/ResponsibleAIPage.jsx",
     replaceIntro: true,
   },
@@ -93,19 +93,19 @@ export const readingPaths = {
   "/": ["Meet ", ["/about", "the founder of The Prospector"], ", ", ["/pricing", "compare monthly plans"], " and ", ["/trust", "see how we protect player information"], "."],
   "/about": ["To see how we build a player profile, ", ["/data-sources", "check our hockey data sources"], " and ", ["/responsible-ai", "read how scouts use AI"], ". For help using a screen reader, see ", ["/accessibility", "accessibility options"], "."],
   "/pricing": ["Compare The Prospector with ", ["/vs/elite-prospects", "Elite Prospects"], " or ", ["/vs/rinknet", "RinkNet"], " and ", ["/refund-policy", "check the cancellation terms"], "."],
-  "/data-sources": ["When two totals disagree, ", ["/blog/olympic-hockey-player-stats/", "trace an Olympic assist to the game sheet"], " or ", ["/blog/norcal-youth-hockey-player-stats/", "check which youth games were recorded"], "."],
-  "/responsible-ai": ["Before you rely on a player summary, ", ["/data-sources", "check the original records"], " and ", ["/blog/how-to-compare-nhl-draft-prospects-across-leagues/", "compare the player’s role across leagues"], "."],
+  "/data-sources": ["To check a player’s numbers, ", ["/blog/alex-ovechkin-draft-signal/", "follow the calculation behind Ovechkin’s 29"], " or ", ["/blog/connor-mcdavid-then-and-now/", "break down McDavid’s 120 points in Erie"], "."],
+  "/responsible-ai": ["Before you rely on a player summary, ", ["/data-sources", "check the original records"], " and ", ["/blog/alex-ovechkin-draft-signal/", "check how sample size affects the Draft Signal"], "."],
   "/accessibility": ["If you run into a barrier, ", ["/contact", "contact us about accessibility"], " and include the page and device. You can also ", ["/trust", "review our platform policies"], "."],
   "/refund-policy": ["Check the ", ["/pricing", "monthly price for your role"], " and ", ["/contact", "report a billing error"], " if the charge looks wrong."],
 };
 
 export const linkLabels = {
   ...Object.fromEntries(Object.entries(publicSeoPages).map(([path, page]) => [path, page.label])),
-  "/blog/": "Hockey scouting guides",
+  "/blog/": "Hockey features",
   "/vs/elite-prospects": "Compare The Prospector with Elite Prospects",
   "/vs/rinknet": "Compare The Prospector with RinkNet",
-  "/blog/how-to-compare-nhl-draft-prospects-across-leagues/": "Compare NHL draft prospects across leagues",
-  "/blog/olympic-hockey-player-stats/": "Verify Olympic hockey statistics",
+  "/blog/alex-ovechkin-draft-signal/": "Ovechkin’s Draft Signal",
+  "/blog/connor-mcdavid-then-and-now/": "McDavid’s scoring in Erie",
 };
 
 export function parentPath(path) {

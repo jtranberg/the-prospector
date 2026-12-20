@@ -244,7 +244,7 @@ function App() {
               className="nav-link"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Scouting guides
+              Hockey features
             </a>
           </div>
           <div className="nav-auth">
