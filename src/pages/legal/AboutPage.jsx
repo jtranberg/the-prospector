@@ -21,13 +21,14 @@ export default function AboutPage() {
           style={{ maxWidth: "100%", height: "auto", borderRadius: "0.75rem" }}
         />
         <p><strong>Jay Tranberg</strong>, founder of United Sports Prospects</p>
+        <p><a href="/author/jay-tranberg/">Read Jay’s hockey features</a></p>
         <blockquote>
           I built The Prospector to give hockey scouts one place to research
           players, compare what they find, and build a watch list before heading
           to the rink.
         </blockquote>
         <p>
-          <a href="https://www.linkedin.com/in/appintelligence.ca">
+          <a href="https://www.linkedin.com/in/jaytranberg">
             Jay Tranberg on LinkedIn
           </a>
         </p>

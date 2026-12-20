@@ -1,3 +1,4 @@
+import { buildFeatures } from "./build-features.mjs";
 import { buildBlog } from "./blog-seo.mjs";
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -100,6 +101,7 @@ if (missing.length) {
 }
 
 const guideDates = await buildBlog(output);
+await buildFeatures(output, guideDates);
 const sourceByUrl = {
   "/blog/": ["public/blog/index.html"],
   ...Object.fromEntries(seoFiles.map(([path, page]) => [path, [page.source, "src/lib/publicSeo.mjs"]])),

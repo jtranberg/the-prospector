@@ -3,7 +3,11 @@ export const indexNowKey = "1e639fd8e6c527ab77de203d23a0a150";
 
 // Only United Sports Prospects profiles belong here. App Intelligence has its own identity.
 // Append additional verified profile URLs as they become available.
-export const organizationProfiles = ["https://www.youtube.com/@UnitedSportsProspects"];
+export const organizationProfiles = [
+  "https://www.youtube.com/@UnitedSportsProspects",
+  "https://www.facebook.com/profile.php?id=61594628612963",
+  "https://www.instagram.com/united_sports_prospects/",
+];
 
 export const publicSeoPages = {
   "/pricing": {

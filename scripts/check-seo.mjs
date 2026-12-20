@@ -11,10 +11,12 @@ assert.equal(new Set(routes).size, routes.length);
 const titles = new Set();
 const preview = PNG.sync.read(readFileSync("dist/blog/scouting.png"));
 assert.deepEqual([preview.width, preview.height], [1200, 630]);
-const guides = routes.filter(
+const posts = routes.filter(
   (path) => path.startsWith("/blog/") && path !== "/blog/",
 );
-assert.ok(guides.length >= 5);
+const guides = posts.filter(path => !read(path.slice(1)+"index.html").includes("data-embed="));
+const stories = posts.filter(path => !guides.includes(path));
+assert.ok(guides.length >= 5 && stories.length >= 5);
 for (const path of routes) {
   const html = read(
     path.endsWith("/")
@@ -63,12 +65,17 @@ for (const path of routes) {
     assert.match(html, /aria-label="Breadcrumb"/);
     assert.ok(!html.includes('href="' + path + '"'), path);
   }
+  if (path === "/author/jay-tranberg/") {
+    const person = nodes.find(n => n["@type"] === "ProfilePage").mainEntity;
+    assert.equal(person.name, "Jay Tranberg");
+    assert.ok(stories.every(s => html.includes('href="'+s+'"')));
+  }
   if (!path.startsWith("/blog/")) continue;
   assert.ok(title.length >= 30 && title.length <= 60, title);
   for (const name of ["og:title", "og:description", "og:image", "twitter:card"])
     assert.ok(html.includes('"' + name + '"'), path + " " + name);
   if (path === "/blog/") {
-    for (const guide of guides)
+    for (const guide of posts)
       assert.ok(html.includes('href="' + guide + '"'), guide);
     continue;
   }
@@ -81,6 +88,20 @@ for (const path of routes) {
   assert.equal(article.url, siteOrigin + path);
   assert.ok(article.author.name && html.includes(article.author.name));
   assert.ok(html.includes('datetime="' + article.dateModified + '"'));
+  if (stories.includes(path)) {
+    assert.equal(article.author["@type"], "Person");
+    assert.equal(article.author.name, "Jay Tranberg");
+    assert.equal(article.author.url, siteOrigin+"/author/jay-tranberg/");
+    assert.equal(new Set(article.publisher.sameAs).size, 3);
+    assert.ok(article.video["@type"] === "VideoObject" && article.video.duration);
+    assert.ok(Date.parse(article.video.uploadDate) <= Date.parse(article.datePublished));
+    assert.ok(html.includes('data-embed="' + article.video.embedUrl + '"'));
+    assert.equal(article.video.thumbnailUrl, article.image);
+    assert.ok(readFileSync("dist"+new URL(article.image).pathname).length > 1000);
+    const more = html.split('aria-label="Related features"')[1].split("</section>")[0];
+    assert.equal(stories.filter(s => s !== path && more.includes('href="'+s+'"')).length, 3);
+    continue;
+  }
   assert.match(html, /guide\.svg"[^>]+alt="[^"]+"/);
   assert.ok(read(path.slice(1) + "guide.svg").includes("<svg"));
   assert.match(html, /aria-label="Breadcrumb"/);
@@ -90,5 +111,5 @@ for (const path of routes) {
   for (const href of related) assert.ok(href !== path && guides.includes(href));
 }
 console.log(
-  "Verified " + routes.length + " routes and " + guides.length + " guides.",
+  "Verified " + routes.length + " routes and " + guides.length + " guides and " + stories.length + " video features.",
 );
