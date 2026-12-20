@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PNG } from "pngjs";
+import { siteOrigin } from "../src/lib/publicSeo.mjs";
+
+const read = (path) => readFileSync("dist/" + path, "utf8");
+const routes = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (m) => new URL(m[1]).pathname,
+);
+assert.equal(new Set(routes).size, routes.length);
+const titles = new Set();
+const preview = PNG.sync.read(readFileSync("dist/blog/scouting.png"));
+assert.deepEqual([preview.width, preview.height], [1200, 630]);
+const guides = routes.filter(
+  (path) => path.startsWith("/blog/") && path !== "/blog/",
+);
+assert.ok(guides.length >= 5);
+for (const path of routes) {
+  const html = read(
+    path.endsWith("/")
+      ? path.slice(1) + "index.html"
+      : "seo-pages/" + path.slice(1).replaceAll("/", "-") + ".html",
+  );
+  const nodes = [
+    ...html.matchAll(
+      /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+    ),
+  ].map((m) => JSON.parse(m[1]));
+  const title = html.match(/<title>(.*?)<\/title>/)[1];
+  assert.ok(!titles.has(title), title);
+  titles.add(title);
+  if (["/about", "/trust", "/accessibility", "/responsible-ai"].includes(path))
+    assert.ok(title.includes(html.match(/<h1>(.*?)<\/h1>/)[1]), path);
+  if (
+    [
+      "/blog/",
+      "/trust",
+      "/refund-policy",
+      "/accessibility",
+      "/responsible-ai",
+    ].includes(path)
+  ) {
+    const description = html.match(/name="description"\s+content="([^"]+)"/)[1];
+    assert.ok(description.length >= 110 && description.length <= 160, path);
+  }
+  if (path === "/")
+    assert.ok(
+      nodes.some((n) => n["@type"] === "Organization" && n.sameAs?.length),
+    );
+  if (!path.startsWith("/blog/")) continue;
+  assert.ok(title.length >= 30 && title.length <= 60, title);
+  for (const name of ["og:title", "og:description", "og:image", "twitter:card"])
+    assert.ok(html.includes('"' + name + '"'), path + " " + name);
+  if (path === "/blog/") {
+    for (const guide of guides)
+      assert.ok(html.includes('href="' + guide + '"'), guide);
+    continue;
+  }
+  const article = nodes.find((n) => n["@type"] === "BlogPosting");
+  assert.equal(article.url, siteOrigin + path);
+  assert.ok(article.author.name && html.includes(article.author.name));
+  assert.ok(html.includes('datetime="' + article.dateModified + '"'));
+  assert.match(html, /guide\.svg"[^>]+alt="[^"]+"/);
+  assert.ok(read(path.slice(1) + "guide.svg").includes("<svg"));
+  assert.match(html, /aria-label="Breadcrumb"/);
+  const links = html.match(/aria-label="Related guides"([\s\S]*?)<\/nav>/)[1];
+  const related = [...links.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(new Set(related).size >= 3 && related.length <= 5);
+  for (const href of related) assert.ok(href !== path && guides.includes(href));
+}
+console.log(
+  "Verified " + routes.length + " routes and " + guides.length + " guides.",
+);

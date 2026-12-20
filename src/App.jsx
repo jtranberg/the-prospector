@@ -239,15 +239,13 @@ function App() {
             >
               Contact
             </Link>
-            {isAuthenticated && (
-              <a
-                href={import.meta.env.DEV ? "/blog/index.html?from=app" : "/blog/?from=app"}
-                className="nav-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Blog
-              </a>
-            )}
+            <a
+              href={(import.meta.env.DEV ? "/blog/index.html" : "/blog/") + (isAuthenticated ? "?from=app" : "")}
+              className="nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Scouting guides
+            </a>
           </div>
           <div className="nav-auth">
             {isAuthenticated ? (

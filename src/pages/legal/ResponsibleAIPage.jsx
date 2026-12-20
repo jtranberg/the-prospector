@@ -5,7 +5,7 @@ export default function ResponsibleAIPage() {
   return (
     <LegalLayout
       eyebrow="Responsible AI"
-      title="AI assists. Scouts decide."
+      title="Responsible AI"
       intro={publicSeoPages["/responsible-ai"].definition + " " + publicSeoPages["/responsible-ai"].detail}
     >
       <h2>Human-First Scouting</h2>

@@ -20,7 +20,7 @@ export const publicPages = {
   "/trust": {
     title: "Trust Center",
     description:
-      "Find out how United Sports Prospects handles player data, security, privacy, and subscription policies.",
+      "Find out how The Prospector handles player records, account security, AI-assisted research, trial billing and cancellations.",
   },
   "/contact": {
     title: "Contact",
@@ -55,7 +55,7 @@ export const publicPages = {
   "/responsible-ai": {
     title: "Responsible AI",
     description:
-      "Learn how The Prospector uses AI to support player research and where scouts apply their own judgment.",
+      "See how AI helps scouts organize hockey player research, which details to check with a league and where human judgement matters.",
   },
   "/compliance": {
     title: "Compliance",
@@ -70,7 +70,7 @@ export const publicPages = {
   "/accessibility": {
     title: "Accessibility",
     description:
-      "Read how United Sports Prospects approaches accessibility for scouts, analysts, and hockey operations staff.",
+      "Learn how to navigate The Prospector with a keyboard or screen reader and where to report a barrier when researching hockey players.",
   },
   "/system-architecture": {
     title: "System Architecture",
@@ -80,7 +80,7 @@ export const publicPages = {
   "/refund-policy": {
     title: "Refund Policy",
     description:
-      "Learn how to cancel a Prospector trial or subscription and how long you keep access after cancelling.",
+      "Learn when to cancel your 14-day trial, how long you keep access after cancelling a paid plan and where to report a billing error.",
   },
   "/login": {
     title: "Sign In to The Prospector",

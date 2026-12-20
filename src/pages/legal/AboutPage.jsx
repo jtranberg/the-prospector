@@ -5,7 +5,7 @@ export default function AboutPage() {
   return (
     <LegalLayout
       eyebrow="About The Prospector"
-      title="A secret weapon for modern hockey scouting."
+      title="About The Prospector"
       intro={publicSeoPages["/about"].definition + " " + publicSeoPages["/about"].detail}
     >
       <section id="founder" aria-labelledby="founder-heading">

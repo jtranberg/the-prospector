@@ -74,7 +74,7 @@ export default function TrustCenterPage() {
       <section className="trust-hero">
         <p className="eyebrow">Trust Center</p>
 
-        <h1>Built for responsible hockey intelligence.</h1>
+        <h1>Trust Center</h1>
         <p>{publicSeoPages["/trust"].definition}</p>
 
         <p className="trust-hero-text">

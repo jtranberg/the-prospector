@@ -1,3 +1,4 @@
+import { buildBlog } from "./blog-seo.mjs";
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -25,8 +26,9 @@ function renderInitialContent(html, path, page) {
   const parent = parentPath(path);
   const breadcrumb = path === "/" ? "" : `<nav aria-label="Breadcrumb">${links("/", "Home")}${parent === "/" ? "" : ` / ${links(parent, "Trust Center")}`} / <span aria-current="page">${escape(page.label)}</span></nav>`;
   const footer = `<footer class="public-seo-links">${breadcrumb}<nav aria-label="Related pages"><h2>Related pages</h2><ul>${page.related.map((url) => `<li>${links(url)}</li>`).join("")}</ul></nav><nav aria-label="About and contact">${links("/about", "About The Prospector")} · ${links("/contact", "Contact App Intelligence")}</nav></footer>`;
+  const context = path === "/trust" ? '<p>Before you compare players, <a href="/data-sources">check where their statistics come from</a> and <a href="/responsible-ai">see which details scouts should verify</a>.</p>' : "";
   const contact = path === "/contact" ? '<p><a href="mailto:build@appintelligence.ca">Email build@appintelligence.ca</a></p>' : "";
-  const initial = `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${contact}</main>${footer}`;
+  const initial = `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")} · ${links("/blog/")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${context}${contact}</main>${footer}`;
   const root = /<div\s+id=["']root["']\s*>[\s\S]*?<\/div>/i;
   if (!root.test(html)) {
     throw new Error(`Missing React root in the HTML for ${path}.`);
@@ -94,7 +96,9 @@ if (missing.length) {
   headers = [headers.trimEnd(), "/*", ...missing.map(([name, value]) => `  ${name}: ${value}`), ""].filter((line, i) => line || i !== 0).join("\n");
 }
 
+const guideDates = await buildBlog(output);
 const sourceByUrl = {
+  "/blog/": ["public/blog/index.html"],
   ...Object.fromEntries(seoFiles.map(([path, page]) => [path, [page.source, "src/lib/publicSeo.mjs"]])),
   "/pricing": ["src/pages/pricing/PricingPage.jsx", "src/lib/subscriptionOptions.js"],
   "/privacy": ["src/pages/legal/PrivacyPolicyPage.jsx"],
@@ -107,25 +111,32 @@ const git = (...args) => {
   return result.status === 0 ? result.stdout.trim() : null;
 };
 const completeHistory = git("rev-parse", "--is-shallow-repository") === "false";
-const nextSitemap = sitemap.replace(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, location) => {
-  if (!completeHistory) return entry;
-  const url = new URL(location.trim());
-  const sources = sourceByUrl[url.pathname];
-  const dirty = sources && git("status", "--porcelain", "--", ...sources);
-  const date = sources && dirty === "" && git("log", "-1", "--format=%cs", "--", ...sources);
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return entry;
-  const accurate = `<lastmod>${date}</lastmod>`;
-  return /<lastmod>/.test(entry)
-    ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, accurate)
-    : entry.replace("</loc>", `</loc>\n    ${accurate}`);
-});
+// Rebuild the guide entries from the pages actually rendered. Keep non-blog routes.
+const paths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(m => new URL(m[1]).pathname).filter(path => !path.startsWith("/blog/")));
+paths.add("/blog/");
+for (const path of guideDates.keys()) paths.add(path);
+paths.add("/author/heycatch/");
+const nextSitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  [...paths].map(path => {
+    const sources = sourceByUrl[path];
+    let date = guideDates.get(path);
+    if (completeHistory && sources && git("status","--porcelain","--",...sources) === "") {
+      date = git("log","-1","--format=%cs","--",...sources);
+    }
+    const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `<lastmod>${date}</lastmod>` : "";
+    return `  <url><loc>${siteOrigin + path}</loc>${lastmod}</url>`;
+  }).join("\n") + "\n</urlset>\n";
 
 const pages = await Promise.all(seoFiles.map(async ([path, page, file]) =>
   [file, renderInitialContent(await read(file), path, page)],
 ));
 for (const slug of ["elite-prospects", "rinknet"]) {
   const file = `seo-pages/vs-${slug}.html`;
-  const html = await read(file);
+  const path = "/vs/" + slug;
+  const schema = { "@context":"https://schema.org", "@type":"WebPage", url:siteOrigin+path,
+    name:linkLabels[path], publisher:{ "@type":"Organization", name:"United Sports Prospects", url:siteOrigin+"/" } };
+  const html = (await read(file)).replace("</head>", `<script type="application/ld+json">${json(schema)}</script></head>`);
   if (!html.includes('aria-label="About and contact"')) {
     pages.push([file, html.replace("</body>", '<footer><nav aria-label="About and contact"><a href="/about">About The Prospector</a> · <a href="/contact">Contact App Intelligence</a></nav></footer>\n</body>')]);
   }

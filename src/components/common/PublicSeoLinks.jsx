@@ -26,7 +26,7 @@ export default function PublicSeoLinks({ path }) {
         <h2>Related pages</h2>
         <ul>
           {page.related.map((url) => (
-            <li key={url}><Link to={url}>{linkLabels[url]}</Link></li>
+            <li key={url}><Link to={url} reloadDocument={url.startsWith("/blog/") || url.startsWith("/vs/")}>{linkLabels[url]}</Link></li>
           ))}
         </ul>
       </nav>

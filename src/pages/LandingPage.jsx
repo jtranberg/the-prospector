@@ -143,6 +143,7 @@ export default function LandingPage() {
           <a href="#products">Platform</a>
           <a href="#intelligence">Intelligence</a>
           <a href="#experiences">Experiences</a>
+          <a href="/blog/">Scouting guides</a>
           <Link to="/trust">Trust</Link>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>

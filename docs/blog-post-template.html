@@ -7,15 +7,20 @@
   3. Paste the reviewed article as HTML inside the article element.
      Use h2 for sections, p for paragraphs, and ul or ol for lists.
   4. In public/blog/index.html, add an article card that links to
-     /blog/your-article-slug/. Add the full URL to public/sitemap.xml.
+     /blog/your-article-slug/. The build adds it to the sitemap.
+     Add a record in scripts/blog-seo.mjs with the actual author, disclosure,
+     verified dates, three related slugs and three article-specific diagram steps.
+     Use a unique 30–60 character title and a 110–160 character description.
+     Confirm human credits and the writer's profile page before publishing.
+     Leave published null when unknown. Only update modified after a real edit.
   5. Run npm run build and npm run preview to check the page and its link.
-     After deployment, mark the article as Posted in HeyCatch.
+     After production deployment, run npm run seo:indexnow and mark the article as Posted in HeyCatch.
 -->
 <html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Article Title | The Prospector Blog</title>
+  <title>Article Title</title>
   <meta name="description" content="Replace with the article summary.">
   <link rel="canonical" href="https://unitedsportsprospects.com/blog/your-article-slug/">
   <link rel="icon" href="/icon.png">

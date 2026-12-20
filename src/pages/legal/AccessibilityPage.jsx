@@ -5,7 +5,7 @@ export default function AccessibilityPage() {
   return (
     <LegalLayout
       eyebrow="Accessibility"
-      title="Usable, readable, and approachable."
+      title="Accessibility"
       intro={publicSeoPages["/accessibility"].definition + " " + publicSeoPages["/accessibility"].detail}
     >
       <h2>Readable Interface</h2>
