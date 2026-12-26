@@ -389,3 +389,98 @@ body:has(.rink-dashboard) {
     font-size: 18px;
   }
 }
+
+/* Follow the selected card's existing tier, including live score changes.
+   Unrelated cards, the landing preview and offscreen export stay independent. */
+@property --rink-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #42e4fa;
+}
+@property --rink-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #278efb;
+}
+
+.rink-dashboard:has(.selected-player-stage .hockey-card.platinum) {
+  --rink-light: #f5fbff;
+  --rink-edge: #a8d1f6;
+}
+.rink-dashboard:has(.selected-player-stage .hockey-card.diamond) {
+  --rink-light: #8eeaff;
+  --rink-edge: #bd94ff;
+}
+.rink-dashboard:has(.selected-player-stage .hockey-card.gold) {
+  --rink-light: #ffdc66;
+  --rink-edge: #efab22;
+}
+.rink-dashboard:has(.selected-player-stage .hockey-card.silver) {
+  --rink-light: #cbd5de;
+  --rink-edge: #9cacc0;
+}
+.rink-dashboard:has(.selected-player-stage .hockey-card.bronze) {
+  --rink-light: #ffbc89;
+  --rink-edge: #df854c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rink-dashboard.app-shell {
+    transition: --rink-light 400ms ease, --rink-edge 400ms ease;
+  }
+}
+
+@supports (background: color-mix(in srgb, red, blue)) {
+  .rink-dashboard.app-shell {
+    --ice: var(--rink-light, #42e4fa);
+    --trim: var(--rink-edge, #278efb);
+    --line: color-mix(in srgb, var(--trim) 42%, #0a1b30);
+    --shine: color-mix(in srgb, var(--trim) 18%, transparent);
+    --wash: color-mix(in srgb, var(--trim) 9%, #0a1b30);
+    --accent-strip: linear-gradient(110deg, var(--trim), var(--ice));
+    border-radius: 24px;
+    outline: 1px solid var(--line);
+    outline-offset: min(1vw, 12px);
+    box-shadow: 0 0 42px 6px var(--shine);
+    margin-block: 18px;
+    padding-block: 0 24px;
+  }
+  .rink-dashboard .rink-overview .hero,
+  .rink-dashboard :is(.stat-card, .rink-zone, .leaderboard-row, .map-hover-card) {
+    border-color: var(--line);
+  }
+  .rink-dashboard :is(.stat-card, .rink-zone) {
+    background: linear-gradient(145deg, var(--wash), #0a1c31);
+    box-shadow: inset 0 2px var(--line);
+  }
+  .rink-dashboard .selected-player-stage {
+    border-color: var(--trim);
+    box-shadow: 0 0 26px var(--shine);
+  }
+  .rink-dashboard .hockey-card-toolbar {
+    background: linear-gradient(105deg, var(--wash), #06152a 72%);
+    border-inline-start: 4px solid var(--ice);
+  }
+  .rink-dashboard .war-room-ring {
+    background:
+      radial-gradient(circle, #0f172a 57%, transparent 58%),
+      conic-gradient(var(--ice), var(--trim) calc(var(--value) * 1%), #22354c 0);
+    box-shadow: 0 0 30px var(--shine);
+  }
+  .rink-dashboard :is(.war-room-ring span, .leaderboard-rank, .leaderboard-score,
+    .country-pipeline-label strong, .dashboard-footer a) {
+    color: var(--ice);
+  }
+  .rink-dashboard .country-pipeline-fill {
+    background: var(--accent-strip);
+  }
+  .rink-dashboard :is(.button-link, .rink-update button) {
+    background-color: var(--wash);
+    border-color: var(--trim);
+  }
+  .rink-dashboard .player-selector-card .button-link,
+  .rink-dashboard .hockey-card-actions .publish-button {
+    background: linear-gradient(110deg, var(--ice), color-mix(in srgb, var(--ice) 65%, var(--trim)));
+    color: #041225;
+  }
+}
