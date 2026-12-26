@@ -1,4 +1,5 @@
 import "./ProspectCard.mobile.css";
+import "./ProspectCard.contrast.css";
 import { useState, useEffect } from "react";
 import { getPPG } from "../lib/prospectScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
@@ -262,6 +263,7 @@ function ProspectCard({
   getProspectScore,
 
   cardMode = "SCOUT",
+  isSample = false,
 
   showScoutIntel,
   showPodcastBrief,
@@ -278,7 +280,7 @@ function ProspectCard({
   const [savedManual, setSavedManual] = useState(null);
   const [manualForm, setManualForm] = useState(() => buildManualForm(player));
 
-  const viewedPlayerId = player?.eliteId || player?.id;
+  const viewedPlayerId = isSample ? null : player?.eliteId || player?.id;
 
 useEffect(() => {
   if (!viewedPlayerId) return;
@@ -335,7 +337,7 @@ useEffect(() => {
   // Example: Canada -> CA -> https://flagcdn.com/w40/ca.png
   const countryCode = getCountryCode(activePlayer.nationality);
 
-  const flagUrl = countryCode
+  const flagUrl = !isSample && countryCode
     ? `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`
     : null;
 
@@ -348,7 +350,9 @@ useEffect(() => {
   const score = getProspectScore(activePlayer);
   const ppg = Number(getPPG(activePlayer)) || 0;
   const decision = getDecision(score);
-  const scoutNote = getScoutNote(activePlayer, score, ppg);
+  const scoutNote = isSample
+    ? "With 27 assists in 42 games, watch how Mercer creates chances for his wingers."
+    : getScoutNote(activePlayer, score, ppg);
   const intelBadge = getIntelBadge(activePlayer, score, ppg);
   const cardXP = getCardXP(activePlayer, score, ppg);
   const dataQuality = getDataQuality(activePlayer);
@@ -878,7 +882,7 @@ useEffect(() => {
           <div>
             <span>Elite ID</span>
             <strong>
-              {eliteIdPending
+              {isSample ? "N/A" : eliteIdPending
                 ? "Pending"
                 : activePlayer.eliteId || activePlayer.id || "N/A"}
             </strong>
@@ -887,7 +891,7 @@ useEffect(() => {
           <div>
             <span>Source</span>
             <strong>
-              {eliteIdPending
+              {isSample ? "Sample" : eliteIdPending
                 ? "Prospector"
                 : activePlayer.source === "elite_prospects"
                   ? "Elite"
@@ -938,7 +942,7 @@ useEffect(() => {
 
             <strong>Intel Quality</strong>
             <small>
-              {activePlayer.enriched ? "Verified Intel" : "Needs enrich"}
+              {isSample ? "Sample data" : activePlayer.enriched ? "Verified Intel" : "Needs enrich"}
             </small>
           </div>
 

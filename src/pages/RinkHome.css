@@ -311,20 +311,34 @@
   width: 40px;
   justify-content: center;
 }
-.rink-home dialog img {
-  display: block;
-  margin: 16px auto 0;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  max-height: 36vh;
-  max-height: 36dvh;
-  object-fit: contain;
+.rink-home dialog.rh-sample {
+  width: min(96vw, 660px);
+  max-width: 96vw;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0 10px 16px;
+  border-radius: 18px;
+  background: #061327;
+  color: white;
+  text-align: center;
+  overscroll-behavior: contain;
 }
-.rink-home dialog strong {
-  display: block;
-  margin-bottom: 16px;
+.rink-home .rh-sample form {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  float: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 4px;
+  background: #061327;
+  font-size: 14px;
 }
+.rink-home .rh-sample form button {min-width: 44px; min-height: 44px;}
+.rink-home .rh-sample .rh-action {margin: 16px auto 0;}
+.rink-home .rh-sample .hockey-card {height: auto;}
+body:has(.rh-sample[open]) {overflow: hidden;}
 @media (max-width: 950px) {
   .rink-home nav {
     flex-wrap: wrap;

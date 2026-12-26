@@ -1,0 +1,187 @@
+/* Preserve the tier finish on the rim. Text sits on an opaque surface. */
+.prospect-card.hockey-card {
+  --rim: linear-gradient(135deg, #abbccb, #f5fbff, #8697ac, #f5fbff);
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#102944, #061426) padding-box,
+    var(--rim) border-box;
+  color: #f8fbff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: clamp(10px, 2vw, 20px);
+}
+.prospect-card.hockey-card.diamond {
+  --rim: linear-gradient(135deg, #67e8f9, #818cf8, #ec4899);
+}
+.prospect-card.hockey-card.gold {
+  --rim: linear-gradient(135deg, #ffdf75, #ffb300);
+}
+.prospect-card.hockey-card.silver {
+  --rim: linear-gradient(135deg, #c4cbd2, #738395);
+}
+.prospect-card.hockey-card.bronze {
+  --rim: linear-gradient(135deg, #eda76a, #a56032);
+}
+.prospect-card.hockey-card .hockey-card-ribbon {
+  color: #fff0b5;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.prospect-card.hockey-card .prospect-position {
+  color: #b6eaff;
+  font-size: 14px;
+}
+.prospect-card.hockey-card:not(.publishing-card) .hockey-card-photo img {
+  margin: 14px auto;
+  max-height: min(340px, 40vh);
+  width: auto;
+  border-radius: 12px;
+}
+.prospect-card.hockey-card .hockey-card-nameplate h3 {
+  font:
+    800 clamp(22px, 4vw, 34px) / 1.15 system-ui,
+    sans-serif;
+  color: white;
+  margin: 12px 0 4px;
+}
+.prospect-card.hockey-card .hockey-card-nameplate p,
+.prospect-card.hockey-card .scout-note p {
+  margin: 4px auto;
+  color: #e7f2ff;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.prospect-card.hockey-card .hockey-card-score {
+  background: none;
+  min-height: 94px;
+}
+.prospect-card.hockey-card .hockey-card-score strong {
+  color: #60ebff;
+  font-size: 46px;
+}
+.prospect-card.hockey-card .hockey-card-score span {
+  opacity: 1;
+  color: #d8ecff;
+  font-size: 13px;
+}
+.prospect-card.hockey-card
+  :is(.hockey-card-meta, .hockey-card-badges, .prospect-footer) {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 14px;
+  color: #e4f3ff;
+  margin: 10px auto;
+}
+.prospect-card.hockey-card
+  :is(.hockey-card-stats, .prospect-stats, .hockey-gauge-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.prospect-card.hockey-card .hockey-card-stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+.prospect-card.hockey-card
+  :is(
+    .hockey-card-stats > div,
+    .prospect-stats > div,
+    .hockey-gauge-card,
+    .scout-note
+  ) {
+  min-width: 0;
+  border: 1px solid #395978;
+  background: #142f4c;
+  padding: 10px 5px;
+  border-radius: 10px;
+}
+.prospect-card.hockey-card .hockey-card-stats > div {
+  padding-inline: 0;
+}
+.prospect-card.hockey-card :is(.prospect-stats, .hockey-card-stats) span,
+.prospect-card.hockey-card .hockey-gauge-card small,
+.prospect-card.hockey-card .scout-note span {
+  display: block;
+  color: #bde6ff;
+  opacity: 1;
+  margin: 0 0 4px;
+  font:
+    bold 13px/1.3 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.prospect-card.hockey-card
+  :is(.prospect-stats, .hockey-card-stats, .hockey-gauge-card)
+  strong {
+  display: block;
+  color: white;
+  font:
+    bold 15px/1.3 system-ui,
+    sans-serif;
+}
+.prospect-card.hockey-card .radial-gauge {
+  width: min(100%, 92px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.prospect-card.hockey-card .radial-gauge span {
+  font-size: 16px;
+}
+.prospect-card.hockey-card
+  :is(.status-pill, .upside-pill, .hockey-card-badges span) {
+  background: #17415c;
+  color: #e6faff;
+  padding: 5px 10px;
+  border-radius: 12px;
+  opacity: 1;
+}
+.prospect-card.hockey-card
+  :is(.intel-button, .story-button, .scout-save-button) {
+  color: white;
+  background: #144878;
+  border: 1px solid #6daee1;
+}
+.prospect-card.hockey-card button:disabled {
+  background: #243950;
+  color: #d3deea;
+  opacity: 1;
+}
+.prospect-card.hockey-card summary {
+  color: #80edff;
+  cursor: pointer;
+  padding: 14px 0;
+}
+.prospect-card.hockey-card .hockey-gauge-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.prospect-card.hockey-card .hockey-card-details {
+  container-type: inline-size;
+}
+@container (min-width: 460px) {
+  .prospect-card.hockey-card .hockey-gauge-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.prospect-card.hockey-card .hockey-card-inner :is(.intel-button, .story-button) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px 8px;
+  white-space: normal;
+  line-height: 1.35;
+}
+@container (max-width: 450px) {
+  .prospect-card.hockey-card .prospect-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prospect-card.hockey-card .prospect-stats > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

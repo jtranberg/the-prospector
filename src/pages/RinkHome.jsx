@@ -1,9 +1,41 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { linkLabels, publicSeoPages } from "../lib/publicSeo.mjs";
 import ProductTestimonials from "../components/common/ProductTestimonials";
 import ReadingPath from "../components/common/ReadingPath";
 import "./RinkHome.css";
+import ProspectCard from "../components/ProspectCard";
+import { getProspectScore } from "../lib/prospectScoring";
+
+// Local example only. No account, API lookup or real player identifier.
+const examplePlayer = {
+  name: "Eli Mercer",
+  team: "Victoria Breakers",
+  position: "C",
+  league: "Pacific Junior League",
+  leagueLevel: "Junior",
+  leagueType: "Junior A",
+  teamCountry: "Canada",
+  nationality: "Canada",
+  placeOfBirth: "Victoria, BC",
+  season: "2025–26",
+  games: 42,
+  goals: 19,
+  assists: 27,
+  points: 46,
+  pim: 18,
+  plusMinus: 12,
+  shoots: "Left",
+  jerseyNumber: 17,
+  age: 19,
+  height: 185,
+  weight: 83,
+  dateOfBirth: "2007-03-17",
+  yearOfBirth: 2007,
+  gameStatus: "Active",
+  upside: "Elite",
+  imageUrl: "/rink/player.webp",
+};
 
 const stories = [
   [
@@ -32,7 +64,13 @@ const stories = [
 function Brand() {
   return (
     <Link to="/" className="rh-brand">
-      <img className="rh-avatar" src="/rink/prospector-180.png" width="46" height="46" alt="" />
+      <img
+        className="rh-avatar"
+        src="/rink/prospector-180.png"
+        width="46"
+        height="46"
+        alt=""
+      />
       The Prospector
     </Link>
   );
@@ -41,6 +79,12 @@ function Brand() {
 export default function RinkHome({ onClassic }) {
   const finder = useRef(null);
   const sample = useRef(null);
+  const [preview, setPreview] = useState(false);
+  function openSample() {
+    setPreview(true);
+    sample.current.showModal();
+    sample.current.scrollTop = 0;
+  }
   return (
     <main className="rink-home">
       <header className="rh-hero">
@@ -106,11 +150,7 @@ export default function RinkHome({ onClassic }) {
             Claim your profile. Show where you’ve played and share your hockey
             card with the people who got you here.
           </p>
-          <button
-            type="button"
-            className="rh-link"
-            onClick={() => sample.current.showModal()}
-          >
+          <button type="button" className="rh-link" onClick={openSample}>
             Explore a sample card →
           </button>
           <Link to="/register">Create a player account →</Link>
@@ -243,27 +283,36 @@ export default function RinkHome({ onClassic }) {
           type="button"
           onClick={() => {
             finder.current.close();
-            sample.current.showModal();
+            openSample();
           }}
         >
           Preview Eli’s card →
         </button>
       </dialog>
-      <dialog ref={sample} aria-labelledby="rh-name">
+      <dialog
+        className="rh-sample"
+        ref={sample}
+        aria-labelledby="rh-name"
+        onClose={() => setPreview(false)}
+      >
         <form method="dialog">
-          <button aria-label="Close">×</button>
+          <span id="rh-name">Fictional sample · Eli Mercer #17</span>
+          <button type="submit" aria-label="Close sample card">
+            ×
+          </button>
         </form>
-        <small>Fictional sample card</small>
-        <h2 id="rh-name">Eli Mercer #17</h2>
-        <img
-          src="/rink/player.webp"
-          alt="Eli in a navy number 17 jersey"
-          loading="lazy"
-        />
-        <p>Victoria Breakers · Centre · Shoots left</p>
-        <strong>
-          2025–26 &nbsp; / &nbsp; 42 games · 19 goals · 27 assists
-        </strong>
+        {preview && (
+          <ProspectCard
+            isSample
+            player={examplePlayer}
+            getProspectScore={getProspectScore}
+            cardMode="PLAYER"
+            showScoutIntel={false}
+            showPodcastBrief={false}
+            showGoogle={false}
+            showEnrich={false}
+          />
+        )}
         <Link className="rh-action" to="/register">
           Create a player account →
         </Link>
