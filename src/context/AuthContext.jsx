@@ -1,3 +1,4 @@
+import { clearSelection } from "../lib/dashboardSession";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { analytics as heyCatch } from "@heycatch/sdk";
 
@@ -89,6 +90,7 @@ export function AuthProvider({ children }) {
 
         if (!cancelled) {
           if (error.status === 401 || error.status === 403) {
+            clearSelection();
             localStorage.removeItem(TOKEN_KEY);
             setToken(null);
             setUser(null);
@@ -138,6 +140,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    clearSelection();
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);

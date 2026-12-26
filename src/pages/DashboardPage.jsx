@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import "./DashboardRink.css";
+import { getCountryCode } from "../lib/countryFlags";
+import {
+  cachedTotals,
+  dashboardTotals,
+  previousPlayer,
+  rememberPlayer,
+  sharedRead,
+} from "../lib/dashboardSession";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import StatCard from "../components/StatCard";
@@ -50,20 +59,30 @@ function DashboardPage({ prospects = [] }) {
     user?.isAdmin === true ||
     String(user?.platformRole || user?.role || "").toUpperCase() === "ADMIN";
 
-  useEffect(() => {
-    console.log("Authenticated user changed:", user);
-  }, [user]);
+  const owner = String(user?._id || user?.id || "");
+  const [initial] = useState(cachedTotals);
+  const [statsBusy, setStatsBusy] = useState(false);
+  const [updated, setUpdated] = useState(initial?.time);
+  const [detailError, setDetailError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const statsVersion = useRef(0);
+  const searchVersion = useRef(0);
+  const detailVersion = useRef(0);
   const workspaceName =
     user?.workspaceName?.trim() || `${user?.name || "Scout"}'s Prospector`;
-  const [selectedPlayerId, setSelectedPlayerId] = useState("");
+  const [selectedPlayerId, setSelectedPlayerId] = useState(() =>
+    previousPlayer(owner),
+  );
   const [selectedPlayerDetail, setSelectedPlayerDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  const [dbStats, setDbStats] = useState(null);
+  const [dbStats, setDbStats] = useState(initial?.stats ?? null);
   const [statsError, setStatsError] = useState(false);
 
-  const [nationalityStats, setNationalityStats] = useState([]);
-  const [positionStats, setPositionStats] = useState([]);
+  const [nationalityStats, setNationalityStats] = useState(
+    initial?.countries ?? [],
+  );
+  const [positionStats, setPositionStats] = useState(initial?.positions ?? []);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [activeSearchTerm, setActiveSearchTerm] = useState("");
@@ -87,15 +106,16 @@ function DashboardPage({ prospects = [] }) {
   const [scoutNoteMessage, setScoutNoteMessage] = useState("");
   const [scoutNoteError, setScoutNoteError] = useState("");
 
-  const [pipelineSummary, setPipelineSummary] = useState(null);
+  const [pipelineSummary, setPipelineSummary] = useState(
+    initial?.pipeline ?? null,
+  );
 
   const selectableProspects = hasSearched ? searchResults : prospects;
   const totalSearchPages = searchTotal ? Math.ceil(searchTotal / 100) : 1;
 
   const dbPlayerCount = dbStats?.total ?? null;
-  const playerCountDisplay = statsError
-    ? "Unavailable"
-    : (dbPlayerCount ?? "Loading...");
+  const playerCountDisplay =
+    statsError && !updated ? "Unavailable" : (dbPlayerCount ?? "Loading...");
 
   const loadedPlayerCount = prospects.length;
   const searchResultCount = searchResults.length;
@@ -106,6 +126,13 @@ function DashboardPage({ prospects = [] }) {
   );
 
   const displayPlayer = selectedPlayerDetail || selectedPlayer;
+  const nationality = String(displayPlayer?.nationality || "").trim();
+  const flagCode =
+    getCountryCode(nationality) ||
+    { "United States": "US", CAN: "CA", SWE: "SE", FIN: "FI", GER: "DE" }[
+      nationality
+    ] ||
+    (/^[a-z]{2}$/i.test(nationality) ? nationality : "");
   const selectedNoteEliteId = String(
     displayPlayer?.eliteId || displayPlayer?.id || "",
   );
@@ -226,32 +253,57 @@ function DashboardPage({ prospects = [] }) {
     ? Math.min(Math.round((dbPlayerCount / 250000) * 100), 100)
     : 0;
 
-  useEffect(() => {
-    async function loadStats() {
-      try {
-        setStatsError(false);
-
-        const nationalityData = await loadNationalityStats();
-        setNationalityStats(nationalityData);
-
-        const positionData = await loadPositionStats();
-        setPositionStats(positionData);
-
-        const stats = await loadProspectStats();
-        setDbStats(stats);
-
-        const pipeline = await loadPipelineSummary();
-        setPipelineSummary(pipeline); // <-- THIS is missing
-      } catch (error) {
-        console.error("Unable to load DB stats:", error);
-        setStatsError(true);
-      }
+  const loadStats = useCallback(async (refresh = false) => {
+    const version = ++statsVersion.current;
+    setStatsBusy(true);
+    try {
+      const data = await dashboardTotals(
+        [
+          loadNationalityStats,
+          loadPositionStats,
+          loadProspectStats,
+          loadPipelineSummary,
+        ],
+        refresh,
+      );
+      if (version !== statsVersion.current) return;
+      setNationalityStats(data.countries);
+      setPositionStats(data.positions);
+      setDbStats(data.stats);
+      setPipelineSummary(data.pipeline);
+      setUpdated(data.time);
+      setStatsError(false);
+    } catch {
+      if (version === statsVersion.current) setStatsError(true);
+    } finally {
+      if (version === statsVersion.current) setStatsBusy(false);
     }
-
-    loadStats();
   }, []);
 
+  useEffect(() => {
+    loadStats();
+    return () => {
+      statsVersion.current++;
+      searchVersion.current++;
+      detailVersion.current++;
+    };
+  }, [loadStats]);
+
+  function choosePlayer(id) {
+    if (id && id === selectedPlayerId && !selectedPlayerDetail)
+      setRetry((n) => n + 1);
+    detailVersion.current++;
+    setSelectedPlayerDetail(null);
+    setDetailError(false);
+    setSelectedPlayerId(id);
+    setShowScoutNotes(false);
+    setLoadedNoteEliteId("");
+    rememberPlayer(owner, id);
+  }
+
   async function handleSearch(page = 1, termOverride = null) {
+    if (enrichLoading) return;
+    const version = ++searchVersion.current;
     const cleanSearch = String(termOverride ?? searchTerm).trim();
 
     console.log("DASHBOARD SEARCH:", {
@@ -262,13 +314,13 @@ function DashboardPage({ prospects = [] }) {
     });
 
     if (!cleanSearch) {
+      setSearchLoading(false);
       setHasSearched(false);
       setSearchResults([]);
       setSearchTotal(0);
       setSearchPage(1);
       setActiveSearchTerm("");
-      setSelectedPlayerId("");
-      setSelectedPlayerDetail(null);
+      choosePlayer("");
       return;
     }
 
@@ -282,10 +334,10 @@ function DashboardPage({ prospects = [] }) {
         });
       }
       setHasSearched(true);
-      setSelectedPlayerId("");
-      setSelectedPlayerDetail(null);
+      choosePlayer("");
 
       const data = await searchProspects(cleanSearch, 100, page, "name");
+      if (version !== searchVersion.current) return;
       const players = (data.players || []).map((player) => ({
         ...player,
         scoutScore: getProspectScore(player),
@@ -299,35 +351,32 @@ function DashboardPage({ prospects = [] }) {
       // If search finds exactly one prospect, open the card automatically.
       if (players.length === 1) {
         const player = players[0];
-        const playerId = String(player.eliteId || player.id);
+        const playerId = String(player.eliteId || player.id || "");
 
-        setSelectedPlayerId(playerId);
-
-        const detail = await loadProspectById(playerId);
-        setSelectedPlayerDetail(detail);
+        choosePlayer(playerId);
       }
     } catch (error) {
+      if (version !== searchVersion.current) return;
       console.error("Unable to search prospects:", error);
 
       setSearchResults([]);
       setSearchTotal(0);
-      setSelectedPlayerId("");
-      setSelectedPlayerDetail(null);
+      choosePlayer("");
       setSearchError("Search unavailable. Check API connection.");
     } finally {
-      setSearchLoading(false);
+      if (version === searchVersion.current) setSearchLoading(false);
     }
   }
   async function handleEnrich() {
-    if (!selectedPlayerId) return;
-
+    if (!selectedPlayerId || detailLoading || enrichLoading) return;
+    const version = ++detailVersion.current;
     try {
       setEnrichLoading(true);
 
       await enrichProspectById(selectedPlayerId, token);
 
       const detail = await loadProspectById(selectedPlayerId);
-      setSelectedPlayerDetail(detail);
+      if (version === detailVersion.current) setSelectedPlayerDetail(detail);
 
       trackEvent("player_enriched", {
         card_mode: "scout",
@@ -335,9 +384,7 @@ function DashboardPage({ prospects = [] }) {
         enrichment_method: "official_record",
       });
 
-      const stats = await loadProspectStats();
-      setDbStats(stats);
-      setStatsError(false);
+      await loadStats(true);
     } catch (error) {
       console.error("Unable to enrich player:", error);
     } finally {
@@ -348,18 +395,20 @@ function DashboardPage({ prospects = [] }) {
   async function handleImportByEliteId() {
     const cleanId = manualEliteId.trim();
 
-    if (!cleanId) return;
+    if (!cleanId || searchLoading || enrichLoading) return;
+    const version = ++searchVersion.current;
 
     try {
       setEnrichLoading(true);
       setSearchError("");
-      setSelectedPlayerId("");
-      setSelectedPlayerDetail(null);
+      choosePlayer("");
 
       await enrichProspectById(cleanId, token);
 
       const detail = await loadProspectById(cleanId);
 
+      if (version !== searchVersion.current) return;
+      rememberPlayer(owner, cleanId);
       setSelectedPlayerId(cleanId);
       setSelectedPlayerDetail(detail);
 
@@ -380,9 +429,7 @@ function DashboardPage({ prospects = [] }) {
       setSearchPage(1);
       setActiveSearchTerm(`Elite ID ${cleanId}`);
 
-      const stats = await loadProspectStats();
-      setDbStats(stats);
-      setStatsError(false);
+      await loadStats(true);
 
       setManualEliteId("");
     } catch (error) {
@@ -394,37 +441,40 @@ function DashboardPage({ prospects = [] }) {
   }
 
   useEffect(() => {
-    if (!selectedPlayerId) return;
-
-    let cancelled = false;
-
-    async function loadDetail() {
-      try {
-        setDetailLoading(true);
-
-        const detail = await loadProspectById(selectedPlayerId);
-
-        if (!cancelled) {
-          setSelectedPlayerDetail(detail);
-        }
-      } catch (error) {
-        console.error("Unable to load Mongo player detail:", error);
-      } finally {
-        if (!cancelled) {
-          setDetailLoading(false);
-        }
-      }
+    if (!selectedPlayerId || selectedPlayerDetail) {
+      setDetailLoading(false);
+      return;
     }
-
-    loadDetail();
-
+    const version = ++detailVersion.current;
+    setDetailLoading(true);
+    setDetailError(false);
+    sharedRead("player:" + owner + ":" + selectedPlayerId, () =>
+      loadProspectById(selectedPlayerId),
+    )
+      .then((detail) => {
+        if (version !== detailVersion.current) return;
+        if (!detail) throw new Error("Player unavailable");
+        setSelectedPlayerDetail(detail);
+      })
+      .catch(() => {
+        if (version === detailVersion.current) setDetailError(true);
+      })
+      .finally(() => {
+        if (version === detailVersion.current) setDetailLoading(false);
+      });
     return () => {
-      cancelled = true;
+      detailVersion.current++;
     };
-  }, [selectedPlayerId]);
+  }, [owner, selectedPlayerId, selectedPlayerDetail, retry]);
 
   useEffect(() => {
-    if (!selectedNoteEliteId || !token) return undefined;
+    if (
+      !showScoutNotes ||
+      !selectedNoteEliteId ||
+      !token ||
+      loadedNoteEliteId === selectedNoteEliteId
+    )
+      return undefined;
 
     const controller = new AbortController();
 
@@ -471,7 +521,7 @@ function DashboardPage({ prospects = [] }) {
     return () => {
       controller.abort();
     };
-  }, [selectedNoteEliteId, token]);
+  }, [selectedNoteEliteId, token, showScoutNotes, loadedNoteEliteId]);
 
   async function handleSaveScoutNote() {
     if (!selectedNoteEliteId || !displayPlayer) return;
@@ -562,20 +612,61 @@ function DashboardPage({ prospects = [] }) {
   }
 
   return (
-    <main className="app-shell">
-      <section className="hero">
-        <img
-          src="/prospectorHero.png"
-          alt="The Prospector"
-          className="hero-banner"
-        />
+    <main className="app-shell rink-dashboard">
+      <div className="rink-overview">
+        <section className="hero">
+          <img
+            src="/prospectorHero.png"
+            alt="The Prospector"
+            className="hero-banner"
+          />
 
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
+          <div className="hero-overlay">
+            <h1>{workspaceName}</h1>
 
-          <p>Global Hockey Intelligence Platform</p>
+            <p>Global Hockey Intelligence Platform</p>
+          </div>
+        </section>
+
+        <div className="rink-numbers">
+          <div className="rink-update">
+            <span role="status">
+              {statsBusy
+                ? "Updating totals…"
+                : statsError
+                  ? "Could not refresh totals."
+                  : updated
+                    ? "Totals updated " +
+                      new Date(updated).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : ""}
+            </span>
+            <button
+              type="button"
+              disabled={statsBusy}
+              onClick={() => loadStats(true)}
+            >
+              Refresh totals
+            </button>
+          </div>
+          <section className="stats-grid">
+            <StatCard label="Global Prospects" value={playerCountDisplay} />
+            <StatCard
+              label="Countries"
+              value={statsError && !updated ? "Unavailable" : dbCountries}
+            />
+            <StatCard
+              label="DB Enriched"
+              value={statsError && !updated ? "Unavailable" : dbEnriched}
+            />
+            <StatCard label="Loaded List" value={loadedPlayerCount} />
+            <StatCard label="Search Results" value={searchResultCount} />
+            <StatCard label="Scout Level" value={scoutLevel} compact />
+          </section>
         </div>
-      </section>
+      </div>
 
       {isAdmin && (
         <section className="dashboard-card">
@@ -596,21 +687,6 @@ function DashboardPage({ prospects = [] }) {
         </section>
       )}
 
-      <section className="stats-grid">
-        <StatCard label="Global Prospects" value={playerCountDisplay} />
-        <StatCard
-          label="Countries"
-          value={statsError ? "Unavailable" : dbCountries}
-        />
-        <StatCard
-          label="DB Enriched"
-          value={statsError ? "Unavailable" : dbEnriched}
-        />
-        <StatCard label="Loaded List" value={loadedPlayerCount} />
-        <StatCard label="Search Results" value={searchResultCount} />
-        <StatCard label="Scout Level" value={scoutLevel} compact />
-      </section>
-
       <section className="dashboard-card war-room-card">
         <div className="war-room-content">
           <div>
@@ -620,9 +696,9 @@ function DashboardPage({ prospects = [] }) {
 
             <p>
               {playerCountDisplay} prospects across{" "}
-              {statsError ? "multiple" : dbCountries} countries. The board is
-              now built for finding today&apos;s best hockey decisions, not just
-              storing names.
+              {statsError && !updated ? "multiple" : dbCountries} countries. The
+              board is now built for finding today&apos;s best hockey decisions,
+              not just storing names.
             </p>
           </div>
 
@@ -658,12 +734,12 @@ function DashboardPage({ prospects = [] }) {
           <StatCard label="Players" value={playerCountDisplay} compact />
           <StatCard
             label="Countries"
-            value={statsError ? "Unavailable" : dbCountries}
+            value={statsError && !updated ? "Unavailable" : dbCountries}
             compact
           />
           <StatCard
             label="Enriched"
-            value={statsError ? "Unavailable" : dbEnriched}
+            value={statsError && !updated ? "Unavailable" : dbEnriched}
             compact
           />
           {/* <StatCard
@@ -673,7 +749,7 @@ function DashboardPage({ prospects = [] }) {
           /> */}
           <StatCard
             label="Duplicates"
-            value={statsError ? "Unavailable" : dbDuplicates}
+            value={statsError && !updated ? "Unavailable" : dbDuplicates}
             compact
           />
         </div>
@@ -707,7 +783,9 @@ function DashboardPage({ prospects = [] }) {
 
             <div className="rink-zone">
               <span>Enriched</span>
-              <strong>{statsError ? "Unavailable" : dbEnriched}</strong>
+              <strong>
+                {statsError && !updated ? "Unavailable" : dbEnriched}
+              </strong>
               <small>Elite detail files</small>
             </div>
 
@@ -847,6 +925,7 @@ function DashboardPage({ prospects = [] }) {
           <input
             className="scout-input"
             placeholder="Search by name, country, team, or position..."
+            disabled={enrichLoading || searchLoading}
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             onKeyDown={(event) => {
@@ -859,6 +938,7 @@ function DashboardPage({ prospects = [] }) {
           <button
             className="button-link"
             type="button"
+            disabled={enrichLoading || searchLoading}
             onClick={() => handleSearch(1)}
           >
             🔍 Find Prospect
@@ -868,6 +948,7 @@ function DashboardPage({ prospects = [] }) {
         <div className="search-row">
           <input
             className="scout-input"
+            disabled={enrichLoading || searchLoading}
             placeholder="Import by Elite ID, e.g. 201473..."
             value={manualEliteId}
             onChange={(event) => setManualEliteId(event.target.value)}
@@ -882,7 +963,7 @@ function DashboardPage({ prospects = [] }) {
             className="button-link"
             type="button"
             onClick={handleImportByEliteId}
-            disabled={enrichLoading}
+            disabled={enrichLoading || searchLoading}
           >
             {enrichLoading ? "Importing..." : "Import Elite ID"}
           </button>
@@ -930,18 +1011,14 @@ function DashboardPage({ prospects = [] }) {
           <select
             className="scout-input"
             value={selectedPlayerId}
-            onChange={async (event) => {
-              const playerId = event.target.value;
-
-              setSelectedPlayerId(playerId);
-              setSelectedPlayerDetail(null);
-
-              if (!playerId) return;
-
-              const detail = await loadProspectById(playerId);
-              setSelectedPlayerDetail(detail);
-            }}
+            disabled={enrichLoading || searchLoading}
+            onChange={(event) => choosePlayer(event.target.value)}
           >
+            {selectedPlayerId && !selectedPlayer && (
+              <option value={selectedPlayerId}>
+                {displayPlayer?.name || "Selected prospect"}
+              </option>
+            )}
             <option value="">Choose a prospect...</option>
 
             {selectableProspects.map((player) => {
@@ -962,16 +1039,49 @@ function DashboardPage({ prospects = [] }) {
 
       {detailLoading && (
         <section className="dashboard-card">
-          <p>Loading Dave's player detail...</p>
+          <p>Loading player details…</p>
         </section>
       )}
 
+      {detailError && (
+        <div role="alert" className="rink-update">
+          Player details unavailable.
+          <button type="button" onClick={() => setRetry((n) => n + 1)}>
+            Retry
+          </button>
+        </div>
+      )}
+      {selectedPlayerId && (
+        <div className="rink-update">
+          <button
+            type="button"
+            disabled={enrichLoading}
+            onClick={() => choosePlayer("")}
+          >
+            Clear selection
+          </button>
+        </div>
+      )}
       {displayPlayer && (
         <section className="selected-player-stage">
           <div className="hockey-card-toolbar">
             <div>
               <p className="eyebrow">Selected Prospect</p>
-              <h2>{displayPlayer.name || "Unknown Player"}</h2>
+              <h2 className="rink-player-title">
+                {flagCode && /^[a-z]{2}$/i.test(flagCode) && (
+                  <img
+                    key={flagCode}
+                    alt=""
+                    width="48"
+                    height="32"
+                    src={`https://flagcdn.com/w80/${flagCode.toLowerCase()}.png`}
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+                {displayPlayer.name || "Unknown Player"}
+              </h2>
               <p>
                 {displayPlayer.team || "Unknown Team"} •{" "}
                 {displayPlayer.position || "N/A"} •{" "}
@@ -992,7 +1102,7 @@ function DashboardPage({ prospects = [] }) {
                 className="button-link"
                 type="button"
                 onClick={handleEnrich}
-                disabled={enrichLoading}
+                disabled={enrichLoading || searchLoading || detailLoading}
               >
                 {enrichLoading ? "Enriching..." : "Enrich Player"}
               </button>
@@ -1097,6 +1207,7 @@ function DashboardPage({ prospects = [] }) {
 
           <div className="hockey-card-frame">
             <ProspectCard
+              key={selectedPlayerId}
               player={displayPlayer}
               getProspectScore={getProspectScore}
               showEnrich={false}

@@ -42,6 +42,7 @@ import CookieConsentBanner from "./components/common/CookieConsentBanner";
 import AdminClaimsPage from "./pages/admin/AdminClaimsPage";
 import MediaCertificationApprovalsPage from "./pages/admin/MediaCertificationApprovalsPage";
 import { loadCsvProspects } from "./lib/prospectMapper";
+import { sharedRead } from "./lib/dashboardSession";
 import { loadProspects } from "./lib/liveProspects";
 import { getProspectScore } from "./lib/prospectScoring";
 import { useAuth } from "./hooks/useAuth";
@@ -171,7 +172,7 @@ function App() {
   useEffect(() => {
     async function loadMongoProspects() {
       try {
-        const mongoPlayers = await loadProspects(100);
+        const mongoPlayers = await sharedRead("initial-list", () => loadProspects(100));
         if (mongoPlayers.length > 0) {
           setProspects(mongoPlayers);
         }

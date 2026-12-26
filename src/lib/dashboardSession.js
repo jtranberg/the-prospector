@@ -1,0 +1,112 @@
+// Store aggregate counts only. Individual profiles and scout notes always come
+// from the API. Remember just the selection for this account in this tab.
+const totalsKey = "usp:dashboard:totals:v1";
+const selectionKey = "usp:dashboard:selection:v1";
+const cacheLife = 5 * 60 * 1000;
+
+function read(key) {
+  try {
+    return JSON.parse(sessionStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage may be disabled. The dashboard still works without it.
+  }
+}
+
+export function clearSelection() {
+  write(selectionKey, null);
+}
+
+export function rememberPlayer(owner, id) {
+  if (!owner || !id) return clearSelection();
+  write(selectionKey, { owner, id: String(id) });
+}
+
+export function previousPlayer(owner) {
+  const saved = read(selectionKey);
+  return owner &&
+    saved?.owner === owner &&
+    /^[a-z0-9_-]{1,100}$/i.test(saved.id)
+    ? saved.id
+    : "";
+}
+
+export function cachedTotals() {
+  const saved = read(totalsKey);
+  const age = Date.now() - saved?.time;
+  if (
+    !(age >= 0 && age < cacheLife) ||
+    !saved.stats ||
+    !saved.pipeline ||
+    !Array.isArray(saved.countries) ||
+    !Array.isArray(saved.positions)
+  )
+    return null;
+  return saved;
+}
+
+let pending;
+export function dashboardTotals(loaders, refresh = false) {
+  if (!refresh) {
+    const saved = cachedTotals();
+    if (saved) return Promise.resolve(saved);
+    if (pending) return pending;
+  }
+  write(totalsKey, null);
+  const request = Promise.all(loaders.map((load) => load()))
+    .then(([countries, positions, stats, pipeline]) => {
+      const result = {
+        time: Date.now(),
+        countries: countries.map((item) => ({
+          nationality:
+            item.nationality ||
+            item.country ||
+            item._id ||
+            item.name ||
+            item.label,
+          count: item.count ?? item.value ?? item.total ?? 0,
+        })),
+        positions: positions.map(({ position, count }) => ({
+          position,
+          count,
+        })),
+        stats: {
+          total: stats.total,
+          countries: stats.countries,
+          enriched: stats.enriched,
+          duplicateCount: stats.duplicateCount,
+        },
+        pipeline: {
+          inviteNow: pipeline.inviteNow,
+          watchClosely: pipeline.watchClosely,
+        },
+      };
+      if (pending === request) write(totalsKey, result);
+      return result;
+    })
+    .finally(() => {
+      if (pending === request) pending = null;
+    });
+  pending = request;
+  return request;
+}
+
+// React Strict Mode can mount two readers before the first fetch completes.
+// Coalesce only concurrent reads. Do not retain responses or failures.
+const pendingReads = new Map();
+export function sharedRead(key, load) {
+  if (pendingReads.has(key)) return pendingReads.get(key);
+  const request = Promise.resolve()
+    .then(load)
+    .finally(() => pendingReads.delete(key));
+  pendingReads.set(key, request);
+  return request;
+}
