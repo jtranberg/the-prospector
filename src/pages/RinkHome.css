@@ -1,0 +1,541 @@
+@font-face {
+  font-family: Rink;
+  src: url("/rink/display.woff2") format("woff2");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+#root:has(.rink-home) {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  padding: 0;
+}
+.rink-home {
+  --night: #031020;
+  --ice: #00e4ff;
+  --edge: max(5vw, (100vw - 1520px)/2);
+  --type: italic 900 clamp(46px, 5.6vw, 102px) / 0.94 Rink, Impact, sans-serif;
+  width: 100%;
+  background: var(--night);
+  color: white;
+  text-align: left;
+  font:
+    600 16px/1.45 Arial,
+    sans-serif;
+  letter-spacing: normal;
+}
+.rink-home *,
+.rink-home *::before,
+.rink-home *::after {
+  box-sizing: border-box;
+}
+.rink-home :is(h1, h2) {
+  margin: 0;
+  color: inherit;
+  font: var(--type);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.rink-home p {
+  font: inherit;
+  font-size: clamp(17px, 1.45vw, 25px);
+  margin: 1em 0;
+  color: inherit;
+  max-width: 38ch;
+}
+.rink-home a,
+.rink-home button {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: none;
+}
+.rink-home :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rink-home :focus-visible {
+  outline: 3px solid #fe8e23;
+  outline-offset: 4px;
+}
+.rink-home small {
+  display: block;
+  font:
+    bold 14px/1.4 Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  margin-bottom: 13px;
+  color: var(--ice);
+}
+.rink-home nav,
+.rink-home .rh-roles {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 48px);
+}
+.rink-home nav {
+  position: relative;
+  padding: 20px var(--edge);
+  background: linear-gradient(#010b1ef2, transparent);
+  font-size: clamp(14px, 1.2vw, 20px);
+}
+.rink-home .rh-brand {
+  margin-right: auto;
+  gap: 8px;
+  font: var(--type);
+  font-size: clamp(21px, 2.3vw, 42px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rh-hero,
+.rh-story {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #020916;
+}
+.rh-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  object-position: 70% 40%;
+}
+.rh-hero::before,
+.rh-story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #010919ed, #01091988 33%, transparent 58%);
+}
+.rh-lead {
+  padding: clamp(40px, 6vw, 110px) var(--edge) 5vw;
+}
+.rh-lead h1 {
+  font-size: clamp(78px, 9.2vw, 180px);
+  line-height: 0.86;
+}
+.rh-lead em {
+  color: var(--ice);
+}
+.rh-lead p {
+  text-shadow: 0 1px 8px #000;
+}
+.rink-home .rh-find {
+  display: flex;
+  width: min(100%, 440px);
+  background: white;
+  color: #142033;
+  gap: 12px;
+  padding-left: 20px;
+  font-size: 18px;
+}
+.rh-find span {
+  background: var(--ice);
+  margin-left: auto;
+  font-size: 30px;
+  width: 60px;
+  line-height: 58px;
+}
+.rh-lead small {
+  color: white;
+  margin: 12px 0 0;
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+.rh-player,
+.rh-proof {
+  color: #041632;
+  background: linear-gradient(114deg, #cddce8, #fff 44%, #e5eef6);
+  padding: 5vw var(--edge);
+}
+.rh-player {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5%;
+}
+.rh-card {
+  justify-self: center;
+  width: min(65%, 375px);
+  transform: rotate(-8deg);
+  padding: 2.5%;
+  border-radius: 5%;
+  background: linear-gradient(
+    135deg,
+    #667383,
+    #fff 23%,
+    #82e7ff 33%,
+    #939fb2 40%,
+    white 68%,
+    #9db5c8
+  );
+  box-shadow:
+    -6px 14px 21px #011a3566,
+    inset 0 0 0 2px #fff;
+  font: var(--type);
+  font-size: clamp(25px, 3.6vw, 53px);
+  text-transform: uppercase;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+}
+.rh-card img {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  width: 100%;
+  grid-column: 1/-1;
+  outline: 3px solid #0a2340;
+  margin-bottom: 5%;
+}
+.rh-card b:last-child {
+  color: white;
+  background: #03152c;
+  padding: 4px 7px;
+}
+.rh-player small,
+.rink-home dialog small {
+  color: #004dcc;
+}
+.rh-player a,
+.rink-home .rh-link,
+.rink-home dialog a {
+  color: #004bc7;
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+}
+.rh-story {
+  min-height: 38vw;
+  padding: 6vw var(--edge);
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #8397b3;
+}
+.rh-story > div {
+  width: 40%;
+}
+.rh-story::before {
+  background: linear-gradient(90deg, #010919fc, #021329d9 32%, transparent 59%);
+}
+:is(#family, #fans).rh-story {
+  justify-content: flex-end;
+}
+:is(#family, #fans).rh-story::before {
+  background: linear-gradient(
+    270deg,
+    #010919fa,
+    #021329aa 32%,
+    transparent 54%
+  );
+}
+.rink-home .rh-action {
+  display: inline-flex;
+  padding: 14px 20px;
+  background: var(--ice);
+  color: #021122;
+}
+.rh-info {
+  text-align: center;
+  padding: 5vw var(--edge);
+}
+.rink-home .rh-info p {
+  margin: 1.2em auto;
+  max-width: 56ch;
+}
+.rh-info h2 {
+  font-size: clamp(36px, 4vw, 72px);
+}
+.rh-info p:last-child {
+  font-size: 15px;
+  font-weight: 400;
+}
+.rh-info p a,
+.rh-proof .reading-path a {
+  text-decoration: underline;
+}
+.rh-proof {
+  padding-block: 36px;
+}
+.rh-proof .reading-path {
+  max-width: 100%;
+  font-size: 16px;
+}
+.rink-home footer {
+  padding: 44px var(--edge);
+  font-size: 14px;
+}
+.rink-home footer div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin: 26px 0;
+}
+.rink-home dialog {
+  width: min(92vw, 460px);
+  padding: 32px;
+  color: #03162d;
+  background: white;
+  border: 0;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.rink-home dialog::backdrop {
+  background: #010b1ce0;
+}
+.rink-home dialog h2 {
+  font-size: 42px;
+}
+.rink-home dialog p {
+  font-size: 17px;
+}
+.rink-home dialog form {
+  float: right;
+}
+.rink-home dialog form button {
+  font-size: 32px;
+  width: 40px;
+  justify-content: center;
+}
+.rink-home dialog img {
+  display: block;
+  margin: 16px auto 0;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 36vh;
+  max-height: 36dvh;
+  object-fit: contain;
+}
+.rink-home dialog strong {
+  display: block;
+  margin-bottom: 16px;
+}
+@media (max-width: 950px) {
+  .rink-home nav {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .rink-home .rh-roles {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .rh-story > div {
+    width: 46%;
+  }
+}
+@media (max-width: 720px) {
+  .rink-home nav {
+    background: #031020;
+    padding-block: 12px;
+    font-size: 14px;
+  }
+  .rh-brand .rh-avatar {
+    width: 28px;
+  }
+  .rh-roles a {
+    min-height: 34px;
+  }
+  .rh-hero .rh-photo {
+    top: 90px;
+    object-position: 100% center;
+    height: 78vw;
+  }
+  .rh-lead {
+    padding: 58vw var(--edge) 30px;
+    background: linear-gradient(transparent 29vw, #020916 77vw);
+  }
+  .rh-lead h1 {
+    font-size: 15.1vw;
+  }
+  .rh-lead small {
+    font-size: 12px;
+  }
+  .rh-player {
+    display: flex;
+    flex-direction: column;
+    gap: 42px;
+    padding-block: 48px 32px;
+  }
+  .rh-card {
+    width: min(62%, 265px);
+    font-size: 9vw;
+  }
+  .rh-story,
+  :is(#family, #fans).rh-story {
+    display: block;
+    padding: 55vw var(--edge) 36px;
+  }
+  .rh-story .rh-photo {
+    height: 64vw;
+    object-position: right center;
+  }
+  :is(#family, #fans).rh-story img {
+    object-position: left center;
+  }
+  .rh-story::before,
+  :is(#family, #fans).rh-story::before {
+    background: linear-gradient(transparent 34vw, #020916 64vw);
+  }
+  .rh-story > div {
+    width: 100%;
+  }
+  .rh-info {
+    padding-block: 42px;
+  }
+  .rink-home dialog {
+    padding: 22px;
+  }
+}
+@media (max-width: 380px) {
+  .rink-home nav {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .rink-home .rh-brand {
+    font-size: 18px;
+  }
+}
+.rh-proof .usp-section {
+  padding: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1280px;
+}
+.rh-proof .usp-section-heading {
+  max-width: none;
+  margin: 0 auto 28px;
+}
+.rh-proof .usp-testimonial {
+  margin: 0;
+  background: white;
+  color: #03162d;
+  padding: 22px;
+  min-height: 0;
+}
+.rh-proof blockquote,
+.rh-proof blockquote p {
+  margin: 0 0 16px;
+  font-size: 17px;
+}
+.rh-proof figcaption {
+  color: #004bc7;
+}
+.rink-home .rh-proof #usp-testimonials,
+.rink-home .rh-proof .usp-testimonial blockquote p {
+  color: #03162d;
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  .rh-lead h1 {
+    font-size: 8.7vw;
+  }
+  .rh-lead {
+    padding-top: 7vw;
+  }
+  .rh-lead p {
+    max-width: 26ch;
+  }
+  .rh-lead .rh-find {
+    max-width: 42vw;
+  }
+  .rh-hero .rh-photo {
+    object-position: 56% center;
+  }
+}
+@media (max-width: 720px) {
+  .rh-hero::before {
+    background: none;
+  }
+}
+.rink-home #fans {
+  padding-block: clamp(40px, 4vw, 84px);
+  min-height: 29vw;
+}
+.rink-home #fans .rh-photo {
+  object-position: 14% center;
+}
+.rink-home .rh-stories {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 7px;
+}
+.rh-info {
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid #8397b3;
+  background: transparent;
+  overflow: hidden;
+  text-shadow: 0 2px 6px #010a16;
+}
+.rh-info .rh-photo {
+  object-position: center;
+}
+.rh-info::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    #03102055,
+    #031020a8 32%,
+    #031020db 80%,
+    #03102080
+  );
+}
+.rh-info .rh-action {
+  text-shadow: none;
+}
+.rink-home footer .rh-related {
+  border-block: 1px solid #35475a;
+  padding-block: 22px;
+  color: var(--ice);
+}
+@media (max-width: 720px) {
+  .rink-home #fans {
+    padding-block: 55vw 30px;
+  }
+  .rink-home #fans .rh-photo {
+    object-position: 7% center;
+  }
+  .rink-home footer div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rink-home footer :is(a, button) {
+    min-height: 40px;
+    text-align: left;
+  }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .rink-home #fans .rh-photo {
+    object-position: 22% center;
+  }
+  .rink-home #fans::before {
+    background: linear-gradient(270deg, #010919fa 12%, #021329de 42%, transparent 59%);
+  }
+}
+.rh-avatar {
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff66;
+}

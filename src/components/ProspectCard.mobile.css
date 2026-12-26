@@ -1,0 +1,32 @@
+/* Fit source photos to the card without changing the publishing template. */
+.prospect-card.hockey-card:not(.publishing-card) .hockey-card-inner,
+.prospect-card.hockey-card:not(.publishing-card) .hockey-card-photo {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.prospect-card.hockey-card:not(.publishing-card) .hockey-card-photo > img {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+@media (max-width: 768px) {
+  .prospect-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prospect-card-button,
+  .hockey-card-frame,
+  .prospect-card.hockey-card:not(.publishing-card) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

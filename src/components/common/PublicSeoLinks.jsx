@@ -6,7 +6,8 @@ import "./PublicSeoLinks.css";
 export default function PublicSeoLinks({ path }) {
   const page = publicSeoPages[path];
 
-  if (!page) {
+  // Both homepage layouts include their related links in their own footer.
+  if (!page || path === "/") {
     return null;
   }
 

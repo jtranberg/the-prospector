@@ -1,3 +1,4 @@
+import RinkHome from "./RinkHome";
 import ReadingPath from "../components/common/ReadingPath";
 import { publicSeoPages } from "../lib/publicSeo.mjs";
 import { useEffect, useState } from "react";
@@ -108,6 +109,12 @@ const trustLinks = [
 
 export default function LandingPage() {
   useSubscriptionOffers();
+  const [classic, setClassic] = useState(false);
+  if (!classic) return <RinkHome onClassic={() => setClassic(true)} />;
+  return <OriginalLanding />;
+}
+
+function OriginalLanding() {
 
   const [sportsTheme, setSportsTheme] = useState(() => {
     try {
@@ -132,7 +139,7 @@ export default function LandingPage() {
       {sportsTheme && <style>{sportsCss}</style>}
       <nav className="usp-nav">
         <Link to="/" className="usp-brand">
-          <img src="/icon.png" alt="" className="usp-brand-logo" />
+          <img src="/rink/prospector-180.png" alt="" className="usp-brand-logo" />
 
           <span>
             <strong>United Sports Prospects</strong>
@@ -503,7 +510,7 @@ export default function LandingPage() {
       <footer className="usp-footer">
         <div className="usp-footer-brand">
           <Link to="/" className="usp-brand">
-            <img src="/icon.png" alt="" className="usp-brand-logo" />
+            <img src="/rink/prospector-180.png" alt="" className="usp-brand-logo" />
 
             <span>
               <strong>United Sports Prospects</strong>
@@ -543,6 +550,7 @@ export default function LandingPage() {
         <div className="usp-footer-column">
           <strong>Trust</strong>
           <Link to="/trust">Trust Center</Link>
+          <Link to="/data-sources">Data sources</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/security">Security</Link>

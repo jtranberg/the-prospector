@@ -1,3 +1,4 @@
+import "./ProspectCard.mobile.css";
 import { useState, useEffect } from "react";
 import { getPPG } from "../lib/prospectScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
