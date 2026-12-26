@@ -263,11 +263,34 @@ async function syncElitePage({ limit, offset }) {
   };
 }
 
+// The homepage needs only the two public counts. Share concurrent reads and
+// avoid building the full dashboard duplicate report for each visitor.
+let publicCounts;
+let countsRequest;
+function readPublicCounts() {
+  if (publicCounts && Date.now() < publicCounts.expires) return publicCounts.data;
+  if (!countsRequest) {
+    countsRequest = Promise.all([
+      Prospect.countDocuments(),
+      Prospect.distinct("nationality"),
+    ]).then(([total, nationalities]) => {
+      const data = { total, countries: nationalities.filter(Boolean).length };
+      publicCounts = { data, expires: Date.now() + 60_000 };
+      return data;
+    }).finally(() => { countsRequest = null; });
+  }
+  return countsRequest;
+}
+
 // GET /api/prospects/stats
 // Dashboard database totals.
 // IMPORTANT: This must stay above router.get("/:eliteId").
 router.get("/stats", async (req, res) => {
   try {
+    if (req.query.summary === "counts") {
+      return res.json(await readPublicCounts());
+    }
+
     const total = await Prospect.countDocuments();
 
     const uniqueIds = (await Prospect.distinct("eliteId")).filter(

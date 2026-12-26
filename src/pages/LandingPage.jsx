@@ -1,3 +1,4 @@
+import { usePublicCounts } from "../lib/usePublicCounts";
 import RinkHome from "./RinkHome";
 import ReadingPath from "../components/common/ReadingPath";
 import { publicSeoPages } from "../lib/publicSeo.mjs";
@@ -13,33 +14,12 @@ import "./LandingPage.trust-proof.css";
 import sportsCss from "./LandingPage.sports.css?inline";
 import "./LandingPage.workflow.css";
 
-const prospectCount = "261,556+";
-
 const representedCountries = [
   ["🇨🇦", "Canada"],
   ["🇺🇸", "United States"],
   ["🇸🇪", "Sweden"],
   ["🇫🇮", "Finland"],
   ["🇨🇿", "Czechia"],
-];
-
-const platformStats = [
-  {
-    value: prospectCount,
-    label: "Hockey Prospect Records",
-  },
-  {
-    value: "109",
-    label: "Countries Represented",
-  },
-  {
-    value: "5",
-    label: "Account roles",
-  },
-  {
-    value: "24/7",
-    label: "Secure Cloud Access",
-  },
 ];
 
 const intelligenceFeatures = [
@@ -110,11 +90,32 @@ const trustLinks = [
 export default function LandingPage() {
   useSubscriptionOffers();
   const [classic, setClassic] = useState(false);
-  if (!classic) return <RinkHome onClassic={() => setClassic(true)} />;
-  return <OriginalLanding />;
+  const counts = usePublicCounts();
+  if (!classic) return <RinkHome counts={counts} onClassic={() => setClassic(true)} />;
+  return <OriginalLanding counts={counts} />;
 }
 
-function OriginalLanding() {
+function OriginalLanding({ counts }) {
+  const prospectCount = counts?.total ?? "—";
+  const countryCount = counts?.countries ?? "—";
+  const platformStats = [
+    {
+      value: prospectCount,
+      label: "Hockey Prospect Records",
+    },
+    {
+      value: countryCount,
+      label: "Countries Represented",
+    },
+    {
+      value: "5",
+      label: "Account roles",
+    },
+    {
+      value: "24/7",
+      label: "Secure Cloud Access",
+    },
+  ];
 
   const [sportsTheme, setSportsTheme] = useState(() => {
     try {
@@ -317,8 +318,8 @@ function OriginalLanding() {
             </p>
 
             <ul>
-              <li>{prospectCount} hockey prospect records</li>
-              <li>Players represented across 109 countries</li>
+              <li>{counts ? `${prospectCount} hockey prospect records` : "Hockey prospect records"}</li>
+              <li>{counts ? `Players represented across ${countryCount} countries` : "International player coverage"}</li>
               <li>Global search, research, and profile enrichment</li>
               <li>Analytics, competitive context, and scouting workflows</li>
             </ul>
@@ -393,13 +394,13 @@ function OriginalLanding() {
           <div className="usp-platform-metric">
             <span>Published database count</span>
             <strong>Global</strong>
-            <small>{prospectCount} hockey prospect records</small>
+            <small>{counts ? `${prospectCount} hockey prospect records` : "Hockey prospect records"}</small>
           </div>
 
           <div className="usp-platform-meter">
             <div>
               <span>Global Coverage</span>
-              <strong>109 countries</strong>
+              <strong>{counts ? `${countryCount} countries` : "International coverage"}</strong>
             </div>
 
             <div className="usp-meter-track">

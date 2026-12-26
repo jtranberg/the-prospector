@@ -135,6 +135,21 @@ export async function enrichProspectById(id, token) {
   return data;
 }
 
+export async function loadPublicCounts() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${API_BASE}/api/prospects/stats?summary=counts`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("Public totals unavailable");
+    const { total, countries } = await response.json();
+    return { total, countries };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loadProspectStats() {
   const url = `${API_BASE}/api/prospects/stats`;
 

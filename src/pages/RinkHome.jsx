@@ -76,7 +76,7 @@ function Brand() {
   );
 }
 
-export default function RinkHome({ onClassic }) {
+export default function RinkHome({ onClassic, counts }) {
   const finder = useRef(null);
   const sample = useRef(null);
   const [preview, setPreview] = useState(false);
@@ -130,7 +130,11 @@ export default function RinkHome({ onClassic }) {
             </svg>
             Find your player<span aria-hidden="true">→</span>
           </button>
-          <small>261,000+ prospects &nbsp; / &nbsp; 109 countries</small>
+          <small>
+            {counts ? (
+              <>{counts.total} prospects &nbsp; / &nbsp; {counts.countries} countries</>
+            ) : "Hockey prospects worldwide"}
+          </small>
         </div>
       </header>
 
