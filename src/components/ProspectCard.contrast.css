@@ -1,32 +1,91 @@
-/* Preserve the tier finish on the rim. Text sits on an opaque surface. */
+/* Tier foil on the frame, ribbon and nameplate. Keep statistics on navy. */
 .prospect-card.hockey-card {
-  --rim: linear-gradient(135deg, #abbccb, #f5fbff, #8697ac, #f5fbff);
+  --metal: #e5f6ff;
+  --foil: linear-gradient(
+    116deg,
+    #a7bed2,
+    #fff 23%,
+    #dcefff 38%,
+    #adbfd4 55%,
+    #fff 78%,
+    #c6e1f8
+  );
+  --edge: #89c6f0;
   box-sizing: border-box;
-  border: 3px solid transparent;
+  border: clamp(6px, 1vw, 10px) solid transparent;
   background:
     linear-gradient(#102944, #061426) padding-box,
-    var(--rim) border-box;
+    var(--foil) border-box;
   color: #f8fbff;
   text-align: center;
   overflow-wrap: anywhere;
-  padding: clamp(10px, 2vw, 20px);
+  padding: clamp(7px, 1.5vw, 16px);
 }
 .prospect-card.hockey-card.diamond {
-  --rim: linear-gradient(135deg, #67e8f9, #818cf8, #ec4899);
+  --metal: #8eeaff;
+  --edge: #b399ff;
+  --foil: linear-gradient(
+    120deg,
+    #5de7ff,
+    #b8eaff 21%,
+    #a999ff 48%,
+    #ffacf1 74%,
+    #75eaff
+  );
 }
 .prospect-card.hockey-card.gold {
-  --rim: linear-gradient(135deg, #ffdf75, #ffb300);
+  --metal: #ffdc66;
+  --edge: #efb522;
+  --foil: linear-gradient(
+    115deg,
+    #eaa724,
+    #fff1a2 27%,
+    #ffc63d 55%,
+    #ffe886 80%,
+    #eeb32a
+  );
 }
 .prospect-card.hockey-card.silver {
-  --rim: linear-gradient(135deg, #c4cbd2, #738395);
+  --metal: #cbd5de;
+  --edge: #aab6c4;
+  --foil: linear-gradient(140deg, #98a6b7, #cfd7df 37%, #a4aeb9 63%, #c4ced8);
 }
 .prospect-card.hockey-card.bronze {
-  --rim: linear-gradient(135deg, #eda76a, #a56032);
+  --metal: #ffbc89;
+  --edge: #ee9e66;
+  --foil: linear-gradient(115deg, #e49a68, #ffd2a7 26%, #d58b5b 58%, #fcb77e);
 }
 .prospect-card.hockey-card .hockey-card-ribbon {
-  color: #fff0b5;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  background: var(--foil);
+  color: #071424;
+  padding: 9px 12px;
+  margin: 0 auto 10px;
+  border-radius: 12px 12px 3px 3px;
+  font:
+    900 16px/1.25 system-ui,
+    sans-serif;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.prospect-card.hockey-card .hockey-card-nameplate {
+  background: var(--foil);
+  color: #071424;
+  border-radius: 5px;
+  padding: 10px 6px;
+  margin: 10px 0;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.prospect-card.hockey-card .hockey-card-nameplate :is(h3, span, p) {
+  color: #071424;
+  opacity: 1;
+  text-shadow: none;
+}
+
+.prospect-card.hockey-card .hockey-card-photo img {
+  box-shadow:
+    0 0 0 2px var(--edge),
+    0 6px 14px #0005;
 }
 .prospect-card.hockey-card .prospect-position {
   color: #b6eaff;
@@ -42,10 +101,10 @@
   font:
     800 clamp(22px, 4vw, 34px) / 1.15 system-ui,
     sans-serif;
-  color: white;
-  margin: 12px 0 4px;
+  color: #071424;
+  margin: 0 0 3px;
 }
-.prospect-card.hockey-card .hockey-card-nameplate p,
+
 .prospect-card.hockey-card .scout-note p {
   margin: 4px auto;
   color: #e7f2ff;
@@ -57,7 +116,7 @@
   min-height: 94px;
 }
 .prospect-card.hockey-card .hockey-card-score strong {
-  color: #60ebff;
+  color: var(--metal);
   font-size: 46px;
 }
 .prospect-card.hockey-card .hockey-card-score span {
@@ -168,7 +227,9 @@
   }
 }
 
-.prospect-card.hockey-card .hockey-card-inner :is(.intel-button, .story-button) {
+.prospect-card.hockey-card
+  .hockey-card-inner
+  :is(.intel-button, .story-button) {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -184,4 +245,30 @@
   .prospect-card.hockey-card .prospect-stats > div:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+}
+
+.prospect-card.hockey-card .hockey-card-nameplate p {
+  margin: 1px auto 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.prospect-card.hockey-card .hockey-card-score {
+  background: #07182a;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  margin: 10px auto;
+  width: min(100%, 195px);
+  box-shadow: none;
+}
+.prospect-card.hockey-card .hockey-card-stats strong,
+.prospect-card.hockey-card .prospect-stats strong {
+  color: var(--metal);
+}
+.prospect-card.hockey-card .hockey-card-stats > div {
+  border-top: 3px solid var(--edge);
+}
+.prospect-card.hockey-card .radial-gauge {
+  background:
+    radial-gradient(circle, #0f172a 56%, transparent 57%),
+    conic-gradient(var(--metal) calc(var(--value) * 1%), #314966 0);
 }
