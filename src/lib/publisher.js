@@ -11,7 +11,9 @@ export async function publishPlayerCard(
     countries = "108",
   } = {},
 ) {
-  const card = document.querySelector(".selected-player-stage .prospect-card");
+  const card = document.querySelector(
+    ".selected-player-stage .prospect-card"
+  );
 
   if (!card) {
     console.error("No selected player card found to publish.");
@@ -68,6 +70,7 @@ export async function publishPlayerCard(
       : totalProspects;
 
   const isVerified = Boolean(player?.enriched || player?.imageUrl);
+
   const sourceText =
     player?.source === "elite_prospects" || eliteProfileUrl
       ? "Elite Prospects Data"
@@ -77,6 +80,9 @@ export async function publishPlayerCard(
   let photoCredit = null;
   let playerImage = null;
   let originalImageSrc = null;
+
+  // Preserve the original dashboard card styling.
+  const originalCardStyle = card.getAttribute("style");
 
   try {
     const { toPng } = await import("html-to-image");
@@ -89,6 +95,7 @@ export async function publishPlayerCard(
 
     card.classList.add("publishing-card");
 
+    // Add player photo attribution.
     photoCredit = document.createElement("small");
     photoCredit.className = "publish-photo-credit";
     photoCredit.textContent = player?.imageUrl
@@ -96,10 +103,15 @@ export async function publishPlayerCard(
       : "Player photo unavailable";
 
     const photoBlock = card.querySelector(".hockey-card-photo");
-    if (photoBlock) photoBlock.appendChild(photoCredit);
 
+    if (photoBlock) {
+      photoBlock.appendChild(photoCredit);
+    }
+
+    // Build the publishing footer.
     publishFooter = document.createElement("div");
     publishFooter.className = "prospector-publish-footer";
+
     publishFooter.innerHTML = `
       <div class="publish-footer-grid">
         <div>
@@ -135,52 +147,127 @@ export async function publishPlayerCard(
 
     card.appendChild(publishFooter);
 
+    // App Intelligence branding.
     const aiBadge = document.createElement("a");
+
     aiBadge.className = "app-intelligence-badge";
     aiBadge.href = "https://appintelligence.ca";
     aiBadge.target = "_blank";
     aiBadge.rel = "noopener noreferrer";
+
     aiBadge.innerHTML = `
       <span class="badge-label">Powered by</span>
       <strong>APP INTELLIGENCE.CA</strong>
     `;
+
     publishFooter.appendChild(aiBadge);
 
+    // Report version and copyright.
     const versionLine = document.createElement("small");
+
     versionLine.className = "publish-version-line";
-    versionLine.textContent = "Scout Report v1.0 • © 2026 App Intelligence";
+    versionLine.textContent =
+      "Scout Report v1.0 • © 2026 App Intelligence";
+
     publishFooter.appendChild(versionLine);
 
+    // Load the publishing-safe player image.
     playerImage = card.querySelector(".hockey-card-photo img");
     originalImageSrc = playerImage?.src || null;
 
     if (playerImage && playerId) {
       playerImage.src = getPublishImageUrl(playerId);
 
-      await new Promise((resolve) => {
-        playerImage.onload = resolve;
-        playerImage.onerror = resolve;
-      });
+      try {
+        await playerImage.decode();
+      } catch {
+        console.warn("Publishing player image could not be decoded.");
+      }
     }
 
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // Establish the final publishing width BEFORE measuring height.
+    const exportWidth = 720;
 
+    Object.assign(card.style, {
+      width: `${exportWidth}px`,
+      minWidth: `${exportWidth}px`,
+      maxWidth: `${exportWidth}px`,
+      height: "auto",
+      maxHeight: "none",
+      boxSizing: "border-box",
+      overflow: "visible",
+      flexShrink: "0",
+    });
+
+    // Wait for fonts to finish loading.
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    // Wait for images, including the QR code.
+    await Promise.all(
+      Array.from(card.querySelectorAll("img")).map((image) =>
+        image.decode().catch(() => {})
+      )
+    );
+
+    // Allow the browser to complete the publishing layout.
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      });
+    });
+
+    // Measure the complete card, including its outer frame.
+    const rect = card.getBoundingClientRect();
+    const computed = window.getComputedStyle(card);
+
+    const borderTop =
+      parseFloat(computed.borderTopWidth) || 0;
+
+    const borderBottom =
+      parseFloat(computed.borderBottomWidth) || 0;
+
+    const borderHeight = borderTop + borderBottom;
+
+    // scrollHeight alone excludes CSS borders.
+    // Round up to prevent fractional pixel clipping.
+    const exportHeight = Math.ceil(
+      Math.max(
+        rect.height,
+        card.offsetHeight,
+        card.scrollHeight + borderHeight
+      )
+    );
+
+    // Export the complete card at double resolution.
     const dataUrl = await toPng(card, {
       cacheBust: true,
       pixelRatio: 2,
-      width: 720,
-      height: card.scrollHeight,
+      width: exportWidth,
+      height: exportHeight,
+
       style: {
-        width: "720px",
-        maxWidth: "720px",
-        minWidth: "720px",
-        height: "auto",
+        width: `${exportWidth}px`,
+        minWidth: `${exportWidth}px`,
+        maxWidth: `${exportWidth}px`,
+        height: `${exportHeight}px`,
+        maxHeight: "none",
+        boxSizing: "border-box",
         overflow: "visible",
+        flexShrink: "0",
       },
+
       filter: (node) => {
-        if (node instanceof HTMLImageElement && !node.complete) return false;
+        if (
+          node instanceof HTMLImageElement &&
+          !node.complete
+        ) {
+          return false;
+        }
 
         const classList = node.classList;
+
         if (!classList) return true;
 
         return !(
@@ -193,16 +280,40 @@ export async function publishPlayerCard(
       },
     });
 
+    // Download the finished scouting report.
     const link = document.createElement("a");
-    link.download = `${cleanName}-Scout-Report-${publishedDate}-${reportId}.png`;
+
+    link.download =
+      `${cleanName}-Scout-Report-${publishedDate}-${reportId}.png`;
+
     link.href = dataUrl;
     link.click();
+
   } catch (error) {
     console.error("Unable to publish player card:", error);
+
   } finally {
-    if (playerImage && originalImageSrc) playerImage.src = originalImageSrc;
-    if (photoCredit) photoCredit.remove();
-    if (publishFooter) publishFooter.remove();
+    // Restore the original player image.
+    if (playerImage && originalImageSrc) {
+      playerImage.src = originalImageSrc;
+    }
+
+    // Remove publishing-only elements.
+    if (photoCredit) {
+      photoCredit.remove();
+    }
+
+    if (publishFooter) {
+      publishFooter.remove();
+    }
+
     card.classList.remove("publishing-card");
+
+    // Restore the original dashboard card styling.
+    if (originalCardStyle === null) {
+      card.removeAttribute("style");
+    } else {
+      card.setAttribute("style", originalCardStyle);
+    }
   }
 }
