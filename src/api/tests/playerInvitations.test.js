@@ -1,6 +1,6 @@
 /* eslint-disable no-undef */
 import request from "supertest";
-import { beforeAll, beforeEach, afterAll, describe, it, expect } from "vitest";
+import { beforeAll, beforeEach, afterEach, afterAll, describe, it, expect, vi } from "vitest";
 import app from "../app.js";
 import { connectTestDb, clearTestDb, disconnectTestDb } from "./testDb.js";
 import { getAuthConnection } from "../db/authDb.js";
@@ -15,14 +15,36 @@ beforeAll(async () => {
   await connectTestDb();
   await Promise.all([PlayerInvitation.init(), InvitationQuota.init(), PlayerClaim.init(), Prospect.init()]);
 }, 120000);
-beforeEach(clearTestDb);
+const testChallenge = "invitation-integration-test-challenge";
+const testSecret = "invitation-integration-test-secret";
+beforeEach(async () => {
+  await clearTestDb();
+  // Simulate only the external Cloudflare response in the test process.
+  // Keep production registration and its token/hostname/action checks unchanged.
+  vi.stubEnv("TURNSTILE_SECRET_KEY", testSecret);
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+    if (String(url) !== "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      throw new Error("Unexpected external fetch in invitation integration test");
+    }
+    const body = JSON.parse(options.body);
+    return new Response(JSON.stringify({
+      success: body.secret === testSecret && body.response === testChallenge,
+      hostname: "unitedsportsprospects.com",
+      action: "register",
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 afterAll(disconnectTestDb);
 
 const inviteBody = { playerName: "Test Athlete", recipientEmail: "parent@example.com", permission: true, creditRequested: true };
 async function register(email, workspaceType = "FAN", status = "trialing", platformRole = "USER") {
   const response = await request(app).post("/api/auth/register").send({
     name: workspaceType + " Test", workspaceType, email, workspaceName: workspaceType + " Home",
-    password: "Password123!",
+    password: "Password123!", turnstileToken: testChallenge,
   }).expect(201);
   const User = getUserModel(getAuthConnection());
   await User.findByIdAndUpdate(response.body.user.id, { subscriptionStatus: status, platformRole });
@@ -40,6 +62,13 @@ async function seed(sender, recipient, creditRequested = true) {
 }
 
 describe("Player invitation API", () => {
+  it("still rejects registration without a valid signup verification", async () => {
+    const body = { name: "Unverified Test", workspaceType: "FAN", email: "unverified@example.com", password: "Password123!" };
+    await request(app).post("/api/auth/register").send(body).expect(400);
+    await request(app).post("/api/auth/register").send({ ...body, turnstileToken: "invalid" }).expect(400);
+    expect(await getUserModel(getAuthConnection()).countDocuments({ email: body.email })).toBe(0);
+  });
+
   it("requires auth and active or trialing membership before sending", async () => {
     await request(app).post("/api/player-invitations/send").send(inviteBody).expect(401);
     const sender = await register("sender@example.com", "FAN", "inactive");
