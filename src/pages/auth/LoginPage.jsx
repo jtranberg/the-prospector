@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { readInvitationSession } from "../../lib/invitationSession";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
@@ -9,7 +10,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || "/dashboard";
+  const from = location.state?.from?.pathname || (readInvitationSession() ? "/invite" : "/dashboard");
 
   const [form, setForm] = useState({
     email: "",

@@ -198,6 +198,7 @@ function OriginalLanding({ counts }) {
             <Link to="/pricing" className="usp-button usp-button-secondary">
               See Pricing
             </Link>
+            <Link to="/invite" className="usp-button usp-button-secondary">Can’t find your player? Invite them</Link>
             <p className="usp-trial-detail">
               Choose Scout, Player, Family, Media, or Fan when you sign up.
             </p>

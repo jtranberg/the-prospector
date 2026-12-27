@@ -12,6 +12,8 @@ import { requestLogger } from "./middleware/requestLogger.js";
 
 import founderAdminRoutes from "./routes/admin/founders.js";
 import authRoutes from "./routes/auth.js";
+import playerInvitationRoutes from "./routes/playerInvitations.js";
+import playerClaimsRoutes from "./routes/playerClaims.js";
 import billingRoutes from "./routes/billing.js";
 import prospectsRoutes from "./routes/prospects.js";
 import activityRoutes from "./routes/activity.js";
@@ -59,6 +61,7 @@ app.use(
 );
 
 app.use("/api/billing/webhook", billingWebhookRoutes);
+app.use("/api/player-invitations", express.json({ limit: "400kb" }), playerInvitationRoutes);
 
 app.use(
   express.json({
@@ -101,6 +104,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/activity", activityRoutes);
 app.use("/api/admin/trial-analytics", trialAnalyticsRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/player-claims", playerClaimsRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/admin/founders", founderAdminRoutes);

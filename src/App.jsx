@@ -1,10 +1,12 @@
 import PublicSeoLinks from "./components/common/PublicSeoLinks.jsx";
 import { useEffect, useRef, useState } from "react";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import "./App.css";
 import { updatePublicPageMetadata } from "./lib/publicPageMetadata";
 import LandingPage from "./pages/LandingPage";
+import InvitePlayerPage from "./pages/InvitePlayerPage";
+import { readInvitationSession } from "./lib/invitationSession";
 import PricingPage from "./pages/pricing/PricingPage";
 import RoleDashboardRouter from "./pages/dashboards/RoleDashboardRouter";
 import DashboardPage from "./pages/DashboardPage";
@@ -226,6 +228,7 @@ function App() {
             >
               Prospect Database
             </Link>
+            <Link to="/invite" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Invite a Player</Link>
             <Link
               to="/trust"
               className="nav-link"
@@ -476,6 +479,8 @@ function App() {
           </>
         )}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/invite" element={<InvitePlayerPage key={location.hash} />} />
+        <Route path="/billing/cancel" element={<Navigate to={readInvitationSession() ? "/invite" : "/billing"} replace />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route
           path="/dashboard"

@@ -1,0 +1,8 @@
+.invite-player .auth-card { max-width: 640px; margin: 0 auto; }
+.invite-player .invite-check { display: flex; align-items: flex-start; gap: .7rem; text-align: left; line-height: 1.5; }
+.invite-player .invite-check input { flex: 0 0 auto; width: auto; margin-top: .28rem; }
+.invite-player .invite-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.invite-player .invite-photo { display: block; max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 12px; }
+.invite-player .invite-history { max-width: 640px; margin: 1.5rem auto; }
+.invite-history ul { list-style: none; padding: 0; }
+.invite-history li { display: grid; gap: .25rem; padding: .8rem 0; border-bottom: 1px solid #ffffff26; overflow-wrap: anywhere; }

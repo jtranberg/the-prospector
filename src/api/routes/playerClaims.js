@@ -1,6 +1,7 @@
 import express from "express";
 import PlayerClaim from "../models/PlayerClaim.js";
 import Prospect from "../models/Prospect.js";
+import PlayerInvitation from "../models/PlayerInvitation.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -330,12 +331,28 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
           });
         }
       } else {
+        let genesis = {};
+        if (claim.invitationId) {
+          const invitation = await PlayerInvitation.findById(claim.invitationId);
+          if (!invitation || invitation.status !== "accepted" || !invitation.profileRequested ||
+              String(invitation.acceptedBy) !== String(claim.userId)) {
+            return res.status(409).json({ error: "Invitation provenance is missing or invalid." });
+          }
+          // Admin review must resolve name collisions instead of minting a second profile.
+          const duplicate = await Prospect.findOne({ name: claim.playerName }).collation({ locale: "en", strength: 2 });
+          if (duplicate) return res.status(409).json({ error: "A matching name exists. Review the existing profile before approving this new-player request." });
+          genesis = { genesisCreatedAt: new Date(), genesisInvitationId: invitation._id };
+          if (invitation.creditRequested && invitation.creditConsent) {
+            genesis.genesisContributorName = invitation.inviterName;
+          }
+        }
         const parsedBirthYear = profile.dateOfBirth
           ? Number.parseInt(profile.dateOfBirth.slice(0, 4), 10)
           : null;
 
         prospect = await Prospect.create({
           eliteId: resolvedEliteId,
+          ...genesis,
           name: claim.playerName,
           team: profile.team || "",
           league: profile.league || "",

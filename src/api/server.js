@@ -12,6 +12,7 @@ import prospectsRoutes from "./routes/prospects.js";
 import authRoutes from "./routes/auth.js";
 import playerProfileRoutes from "./routes/playerProfiles.js";
 import playerClaimsRoutes from "./routes/playerClaims.js";
+import playerInvitationRoutes from "./routes/playerInvitations.js";
 import { setAuthConnection } from "./db/authDb.js";
 
 import billingRoutes from "./routes/billing.js";
@@ -72,6 +73,8 @@ app.use(
 // Register this route before express.json() transforms the body.
 
 app.use("/api/billing/webhook", billingWebhookRoutes);
+// The invitation photo is bounded separately; other APIs retain their existing JSON limit.
+app.use("/api/player-invitations", express.json({ limit: "400kb" }), playerInvitationRoutes);
 app.use(express.json());
 
 app.use("/api/activity", activityRoutes);

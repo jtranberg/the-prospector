@@ -1,0 +1,59 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, INVITE_ROLES } from "../src/api/lib/invitationPolicy.js";
+
+const form = { playerName: "  Alex   Smith  ", recipientEmail: " Parent@Example.com ", permission: true, creditRequested: true };
+describe("Invitation policy", () => {
+  it("allows all five roles and paid or trialing memberships", () => {
+    assert.equal(INVITE_ROLES.size, 5);
+    assert.equal(hasInvitationAccess({ subscriptionStatus: "trialing" }), true);
+    assert.equal(hasInvitationAccess({ subscriptionStatus: "active" }), true);
+    assert.equal(hasInvitationAccess({ lifetimeAccess: true }), true);
+    assert.equal(hasInvitationAccess({ platformRole: "ADMIN" }), true);
+  });
+  it("rejects inactive accounts and unverified membership", () => {
+    for (const status of ["inactive", "canceled", "incomplete", "past_due", "unpaid"]) {
+      assert.equal(hasInvitationAccess({ subscriptionStatus: status }), false);
+    }
+    assert.equal(hasInvitationAccess({ isActive: false, subscriptionStatus: "active" }), false);
+    assert.equal(hasInvitationAccess(null), false);
+  });
+  it("normalizes names and email without trusting client fields", () => {
+    assert.deepEqual(validateInvitation({ ...form, inviterId: "fake", status: "accepted" }, "scout@example.com"),
+      { playerName: "Alex Smith", playerKey: "alex smith", recipientEmail: "parent@example.com", creditRequested: true });
+  });
+  it("rejects self-invitations, missing permission and invalid input", () => {
+    assert.throws(() => validateInvitation(form, "PARENT@example.com"));
+    assert.throws(() => validateInvitation({ ...form, permission: false }, "scout@example.com"));
+    assert.throws(() => validateInvitation({ ...form, recipientEmail: "invalid" }, "scout@example.com"));
+    assert.throws(() => validateInvitation({ ...form, playerName: "x".repeat(101) }, "scout@example.com"));
+  });
+  it("uses random high-entropy tokens and stores only a hash", () => {
+    const raw = makeInvitationToken();
+    const other = makeInvitationToken();
+    assert.match(raw, /^[a-f0-9]{64}$/);
+    assert.notEqual(raw, other);
+    assert.notEqual(hashInvitationToken(raw), raw);
+    assert.equal(hashInvitationToken(raw), hashInvitationToken(raw));
+    assert.equal(hashInvitationToken("invalid"), null);
+  });
+  it("requires matching recipient email and an unexpired sent invitation", () => {
+    const user = { id: "1", email: "parent@example.com" };
+    const invite = { recipientEmail: "parent@example.com", status: "sent", expiresAt: new Date(Date.now() + 10000) };
+    assert.equal(canAcceptInvitation(invite, user), true);
+    assert.equal(canAcceptInvitation(invite, { ...user, email: "other@example.com" }), false);
+    assert.equal(canAcceptInvitation({ ...invite, expiresAt: new Date(Date.now() - 1) }, user), false);
+    assert.equal(canAcceptInvitation({ ...invite, status: "failed" }, user), false);
+    assert.equal(canAcceptInvitation({ ...invite, status: "accepted", acceptedBy: "1" }, user), true);
+    assert.equal(canAcceptInvitation({ ...invite, status: "accepted", acceptedBy: "2" }, user), false);
+  });
+  it("accepts an optional explicitly permitted bounded photo; rejects arbitrary or oversized payloads", () => {
+    const jpeg = { type: "image/jpeg", base64: Buffer.from([255,216,255,224,0,255,217]).toString("base64") };
+    assert.equal(validateInvitationPhoto(null, false), null);
+    assert.equal(validateInvitationPhoto(jpeg, true).filename, "player-photo.jpg");
+    assert.throws(() => validateInvitationPhoto(jpeg, false));
+    assert.throws(() => validateInvitationPhoto({ ...jpeg, type: "image/svg+xml" }, true));
+    assert.throws(() => validateInvitationPhoto({ ...jpeg, base64: "A".repeat(350004) }, true));
+    assert.throws(() => validateInvitationPhoto({ ...jpeg, base64: "aGVsbG8=" }, true));
+  });
+});

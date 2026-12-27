@@ -10,6 +10,9 @@ import { createAuthToken } from "../lib/authTokens.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { getAuthConnection } from "../db/authDb.js";
 import getUserActivityModel from "../models/UserActivity.js";
+import PlayerInvitation, { InvitationQuota } from "../models/PlayerInvitation.js";
+import PlayerClaim from "../models/PlayerClaim.js";
+import Prospect from "../models/Prospect.js";
 
 const router = express.Router();
 
@@ -815,6 +818,17 @@ router.delete("/delete-my-data", requireAuth, async (req, res) => {
     const Activity = getUserActivityModel(getAuthConnection());
 
     await Activity.deleteMany({ userId });
+    // Remove invitation contact data and consent-backed recognition on account deletion.
+    const invitationFilter = { $or: [{ inviterId: String(userId) }, { recipientEmail: req.user.email.toLowerCase() }, { acceptedBy: String(userId) }] };
+    const invitations = await PlayerInvitation.find(invitationFilter).select("_id").lean();
+    const invitationIds = invitations.map(({ _id }) => _id);
+    if (invitationIds.length) {
+      await Prospect.updateMany({ genesisInvitationId: { $in: invitationIds } }, { $unset: { genesisInvitationId: 1, genesisContributorName: 1 } });
+      await PlayerClaim.deleteMany({ invitationId: { $in: invitationIds }, userId, status: "pending" });
+      await PlayerClaim.updateMany({ invitationId: { $in: invitationIds } }, { $unset: { invitationId: 1 } });
+      await PlayerInvitation.deleteMany(invitationFilter);
+    }
+    await InvitationQuota.deleteMany({ _id: { $regex: "^" + String(userId) + ":" } });
     await User.findByIdAndDelete(userId);
 
     res.clearCookie("token");

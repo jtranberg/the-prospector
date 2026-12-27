@@ -7,6 +7,8 @@ export const ACTIVITY_EVENTS = [
   "player_enriched",
   "player_intel_saved",
   "player_card_saved",
+  "player_invitation_sent",
+  "player_invitation_accepted",
   "podcast_brief_opened",
   "external_research_clicked",
 ];

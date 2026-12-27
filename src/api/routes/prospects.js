@@ -123,6 +123,8 @@ function toProspectDTO(player) {
     id: player.id,
 
     name: player.name,
+    genesisContributorName: player.genesisContributorName || null,
+    genesisCreatedAt: player.genesisCreatedAt || null,
     team: player.team,
     league: player.league,
     position: player.position,

@@ -130,6 +130,7 @@ export default function RinkHome({ onClassic, counts }) {
             </svg>
             Find your player<span aria-hidden="true">→</span>
           </button>
+          <Link className="rh-invite" to="/invite">Can’t find your player? Invite them →</Link>
           <small>
             {counts ? (
               <>{counts.total} prospects &nbsp; / &nbsp; {counts.countries} countries</>
@@ -282,6 +283,7 @@ export default function RinkHome({ onClassic, counts }) {
           Open player database →
         </Link>
         <Link to="/register">Start a 14-day trial →</Link>
+        <Link to="/invite">Can’t find your player? Invite them →</Link>
         <button
           className="rh-link"
           type="button"

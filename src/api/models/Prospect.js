@@ -171,6 +171,11 @@ profileOwnerUserId: {
   index: true,
 },
 
+// Consent-backed contributor recognition; never expose invite tokens or contact email.
+genesisInvitationId: { type: mongoose.Schema.Types.ObjectId, default: null, select: false, index: true },
+genesisContributorName: { type: String, default: null },
+genesisCreatedAt: { type: Date, default: null },
+
 profileOrigin: {
   type: String,
   enum: ["elite_prospects", "player_submitted"],

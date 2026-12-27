@@ -1,8 +1,9 @@
 // src/pages/billing/BillingSuccessPage.jsx
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { readInvitationSession } from "../../lib/invitationSession";
 
 const ACCESS_STATUSES = new Set(["active", "trialing"]);
 const MAX_REFRESH_ATTEMPTS = 10;
@@ -77,6 +78,10 @@ export default function BillingSuccessPage() {
       setRefreshing(false);
     }
   }
+
+  // Return after Stripe-backed access is confirmed, never merely from a success URL.
+  // The user reviews and explicitly sends or accepts the invitation.
+  if (hasAccess && readInvitationSession()) return <Navigate to="/invite" replace />;
 
   return (
     <main className="app-shell">

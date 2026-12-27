@@ -495,6 +495,13 @@ useEffect(() => {
           <p>{activePlayer.league || "Unknown League"}</p>
         </div>
 
+        {activePlayer.genesisContributorName && activePlayer.genesisCreatedAt && (
+          <div className="card-attribution">
+            <small className="card-attribution-label">Genesis Contributor</small>
+            <strong className="card-attribution-name">{activePlayer.genesisContributorName}</strong>
+            <small className="card-attribution-date">{new Date(activePlayer.genesisCreatedAt).toLocaleDateString()}</small>
+          </div>
+        )}
         {/* Current card edition attribution */}
         {activePlayer.lastEnrichedBy && (
           <div className="card-attribution">

@@ -9,6 +9,11 @@ const playerClaimSchema = new mongoose.Schema(
       index: true,
     },
 
+    invitationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "PlayerInvitation",
+    },
+
     prospectId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Prospect",
@@ -104,6 +109,8 @@ const playerClaimSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+playerClaimSchema.index({ invitationId: 1 }, { unique: true, sparse: true });
 
 playerClaimSchema.index(
   { prospectId: 1, status: 1 },

@@ -553,3 +553,17 @@ body:has(.rh-sample[open]) {overflow: hidden;}
   border-radius: 50%;
   box-shadow: 0 0 0 1px #ffffff66;
 }
+
+.rink-home .rh-invite {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: .9rem 0 1rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--ice);
+  background: #031020d9;
+  color: var(--ice);
+  font-weight: 700;
+  font-size: clamp(14px, 1.1vw, 18px);
+  text-wrap: balance;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
 import ProspectTable from "../components/ProspectTable";
 import StatCard from "../components/StatCard";
@@ -296,7 +297,10 @@ function ProspectsPage() {
         ) : prospects.length > 0 ? (
           <ProspectTable prospects={prospects} />
         ) : (
-          <p className="muted">No prospects found.</p>
+          <div>
+            <p className="muted">No prospects found.</p>
+            <Link className="button-link secondary" to="/invite">Can’t find your player? Invite them</Link>
+          </div>
         )}
       </section>
     </main>
