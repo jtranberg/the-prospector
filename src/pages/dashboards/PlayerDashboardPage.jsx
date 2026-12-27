@@ -58,6 +58,8 @@ export default function PlayerDashboardPage() {
   const [claimsLoading, setClaimsLoading] = useState(true);
   const [claimsLoadError, setClaimsLoadError] = useState("");
   const [requestingClaim, setRequestingClaim] = useState(false);
+  const [claimBirthDate, setClaimBirthDate] = useState("");
+  const [claimAuthority, setClaimAuthority] = useState(false);
   const [searching, setSearching] = useState(false);
   const [enriching, setEnriching] = useState(false);
   const [creatingProfile, setCreatingProfile] = useState(false);
@@ -182,7 +184,8 @@ export default function PlayerDashboardPage() {
 
   function saveMyPlayer(player) {
     setMyPlayer(player);
-    localStorage.setItem(myPlayerKey, JSON.stringify(player));
+    if (!player.canManageProfile && !player.profileVisibility) localStorage.setItem(myPlayerKey, JSON.stringify(player));
+    else localStorage.removeItem(myPlayerKey);
     saveRecentSearch(player);
   }
 
@@ -197,6 +200,7 @@ export default function PlayerDashboardPage() {
       `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     );
 
     const data = await response.json();
@@ -337,8 +341,21 @@ export default function PlayerDashboardPage() {
       `&body=${encodeURIComponent(emailBody)}`;
   }
 
+  async function makeCardPrivate(claim) {
+    try {
+      const response = await fetch(`${API_URL}/api/player-claims/${claim._id}/private`, {
+        method: "PATCH", headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      saveClaim(data.claim);
+      setProfileRequestStatus("Card made private.");
+    } catch (error) { setSearchError(error.message || "Could not make card private."); }
+  }
+
   async function requestPlayerClaim() {
     if (!myPlayer || !token) return;
+    if (!claimBirthDate || !claimAuthority) { setSearchError("Confirm your authority and enter your birth date."); return; }
 
     try {
       setRequestingClaim(true);
@@ -352,6 +369,7 @@ export default function PlayerDashboardPage() {
         },
         body: JSON.stringify({
           claimType: "existing_prospect",
+          applicantCapacity: "adult_player", authorityConsent: claimAuthority, dateOfBirth: claimBirthDate,
           prospectId: myPlayer._id,
           eliteId: myPlayer.eliteId || myPlayer.id || "",
           playerName: myPlayer.name || "Unknown Player",
@@ -422,6 +440,7 @@ export default function PlayerDashboardPage() {
         },
         body: JSON.stringify({
           claimType: "new_player_profile",
+          applicantCapacity: "adult_player", authorityConsent: formData.has("authorityConsent"), shareCard: formData.has("shareCard"),
           playerName,
           contactEmail,
           eliteId,
@@ -553,6 +572,9 @@ export default function PlayerDashboardPage() {
         {/* Keep the dashboard compact until the player opens this section */}
         {showCreateProfile && (
           <form className="player-profile-form" onSubmit={handleCreateProfile}>
+            <p className="muted">Under 19? Ask your legal parent or guardian to request your profile from a Family account. New profiles are private by default.</p>
+            <label><input type="checkbox" name="authorityConsent" required /> I am the athlete, age 19 or older, and authorize independent verification.</label>
+            <label><input type="checkbox" name="shareCard" /> After verification, allow active members to see a limited card (name, team, league, position and consented Genesis credit).</label>
             <div className="form-section">
               <h3>Player Information</h3>
 
@@ -594,6 +616,7 @@ export default function PlayerDashboardPage() {
                     className="scout-input"
                     type="date"
                     name="dateOfBirth"
+                    required
                   />
                 </label>
 
@@ -828,9 +851,12 @@ export default function PlayerDashboardPage() {
                 </span>
               )}
 
+            {selectedClaimStatus === "approved" && selectedPlayerClaim?.claimType === "new_player_profile" && selectedPlayerClaim?.consent?.shareCard && (
+              <button className="button-link secondary" onClick={() => makeCardPrivate(selectedPlayerClaim)}>Make card private</button>
+            )}
             {!claimsLoading &&
               !claimsLoadError &&
-              selectedClaimStatus === "pending" && (
+              selectedClaimStatus === "pending" && selectedPlayerClaim?.consent?.consentedAt && (
                 <button className="button-link" type="button" disabled>
                   Verification Pending
                 </button>
@@ -838,7 +864,10 @@ export default function PlayerDashboardPage() {
 
             {!claimsLoading &&
               !claimsLoadError &&
-              !["approved", "pending"].includes(selectedClaimStatus) && (
+              selectedClaimStatus !== "approved" && (selectedClaimStatus !== "pending" || !selectedPlayerClaim?.consent?.consentedAt) && (
+                <>
+                <label>Birth date (private)<input className="scout-input" type="date" value={claimBirthDate} onChange={e => setClaimBirthDate(e.target.value)} /></label>
+                <label><input type="checkbox" checked={claimAuthority} onChange={e => setClaimAuthority(e.target.checked)} /> I am the athlete, 19 or older, and authorize independent verification.</label>
                 <button
                   className="button-link"
                   type="button"
@@ -851,6 +880,7 @@ export default function PlayerDashboardPage() {
                       ? "Request Verification Again"
                       : "Request Verification"}
                 </button>
+                </>
               )}
 
             <button

@@ -3,7 +3,9 @@ import express from "express";
 import fetch from "node-fetch";
 import { getCache, setCache } from "../utils/cache.js";
 import Prospect from "../models/Prospect.js";
-import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import { requireAuth, requireAdmin, optionalAuth, requireActiveMembership } from "../middleware/authMiddleware.js";
+
+import { legacyProspectFilter, prospectVisibilityFilter, redactProspect, isSubmitted, isOwner, isKnownAdult } from "../lib/playerConsent.js";
 
 const router = express.Router();
 
@@ -115,10 +117,13 @@ function mapElitePlayer(player) {
   };
 }
 
-function toProspectDTO(player) {
+function toProspectDTO(player, user) {
   if (!player) return null;
 
-  return {
+  return redactProspect({
+    _id: player._id,
+    profileVisibility: isSubmitted(player) ? (player.profileVisibility || "private") : undefined,
+    canManageProfile: isOwner(player, user),
     eliteId: player.eliteId,
     id: player.id,
 
@@ -178,7 +183,7 @@ function toProspectDTO(player) {
     manualPlusMinus: player.manualPlusMinus,
     manualJerseyNumber: player.manualJerseyNumber,
     manualNotes: player.manualNotes,
-  };
+  }, player, user);
 }
 
 // Preserves our mapped fields plus the raw Elite payload.
@@ -273,8 +278,8 @@ function readPublicCounts() {
   if (publicCounts && Date.now() < publicCounts.expires) return publicCounts.data;
   if (!countsRequest) {
     countsRequest = Promise.all([
-      Prospect.countDocuments(),
-      Prospect.distinct("nationality"),
+      Prospect.countDocuments(legacyProspectFilter),
+      Prospect.distinct("nationality", legacyProspectFilter),
     ]).then(([total, nationalities]) => {
       const data = { total, countries: nationalities.filter(Boolean).length };
       publicCounts = { data, expires: Date.now() + 60_000 };
@@ -293,21 +298,22 @@ router.get("/stats", async (req, res) => {
       return res.json(await readPublicCounts());
     }
 
-    const total = await Prospect.countDocuments();
+    const total = await Prospect.countDocuments(legacyProspectFilter);
 
-    const uniqueIds = (await Prospect.distinct("eliteId")).filter(
+    const uniqueIds = (await Prospect.distinct("eliteId", legacyProspectFilter)).filter(
       Boolean,
     ).length;
 
     const enriched = await Prospect.countDocuments({
-      enriched: true,
+      ...legacyProspectFilter, enriched: true,
     });
 
-    const countries = (await Prospect.distinct("nationality")).filter(
+    const countries = (await Prospect.distinct("nationality", legacyProspectFilter)).filter(
       Boolean,
     ).length;
 
     const duplicateGroups = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $group: {
           _id: "$eliteId",
@@ -346,6 +352,7 @@ router.get("/stats", async (req, res) => {
 router.get("/countries", async (req, res) => {
   try {
     const countries = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $group: {
           _id: "$nationality",
@@ -374,6 +381,7 @@ router.get("/countries", async (req, res) => {
 router.get("/status-summary", async (req, res) => {
   try {
     const statuses = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $group: {
           _id: "$statusText",
@@ -398,6 +406,7 @@ router.get("/status-summary", async (req, res) => {
 router.get("/stats/nationalities", async (req, res) => {
   try {
     const nationalities = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $match: {
           nationality: {
@@ -453,6 +462,7 @@ router.get("/stats/nationalities", async (req, res) => {
 router.get("/stats/positions", async (req, res) => {
   try {
     const positions = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $group: {
           _id: {
@@ -640,7 +650,7 @@ async function searchProspects(req, res) {
       page = 1,
     } = req.query;
 
-    const filter = {};
+    const filter = { $and: [prospectVisibilityFilter(req.user)] };
 
     if (q && String(q).trim()) {
       const cleanQ = String(q).trim();
@@ -661,7 +671,7 @@ async function searchProspects(req, res) {
       const searchRegex = { $regex: normalizedQ, $options: "i" };
       const numericQ = Number(cleanQ);
 
-      filter.$or = [
+      const visibleSearch = [
         // Exact Elite ID search.
         { eliteId: cleanQ },
 
@@ -670,14 +680,13 @@ async function searchProspects(req, res) {
 
         // Text search.
         { name: searchRegex },
-        { nationality: searchRegex },
-        { secondaryNationality: searchRegex },
         { team: searchRegex },
         { position: searchRegex },
         { league: searchRegex },
-        { teamCountry: searchRegex },
-        { placeOfBirth: searchRegex },
       ];
+      filter.$or = [...visibleSearch, { $and: [legacyProspectFilter, { $or: [
+        { nationality: searchRegex }, { secondaryNationality: searchRegex }, { teamCountry: searchRegex },
+      ] }] }];
     }
 
     if (league) filter.league = { $regex: league, $options: "i" };
@@ -734,7 +743,7 @@ async function searchProspects(req, res) {
       limit: safeLimit,
       totalPages: Math.ceil(total / safeLimit),
       sort,
-      players: players.map(toProspectDTO),
+      players: players.map(player => toProspectDTO(player, req.user)),
     });
   } catch (error) {
     console.error("Mongo prospect search error:", error.message);
@@ -748,8 +757,8 @@ async function searchProspects(req, res) {
 }
 
 // Keep these ABOVE router.get("/:eliteId")
-router.get("/", searchProspects);
-router.get("/search", searchProspects);
+router.get("/", optionalAuth, searchProspects);
+router.get("/search", optionalAuth, searchProspects);
 
 // GET /api/prospects/live
 // Live Elite list. Costs Elite API calls unless cached.
@@ -757,7 +766,7 @@ router.get("/live", async (req, res) => {
   try {
     const limit = req.query.limit || 25;
 
-    const cacheKey = `live-prospects-active-2007-${limit}`;
+    const cacheKey = `live-prospects-safe-active-2007-${limit}`;
     const cached = getCache(cacheKey);
 
     if (cached) {
@@ -784,7 +793,7 @@ router.get("/live", async (req, res) => {
 
     const data = JSON.parse(rawText);
     const rawPlayers = data?.data || data?.items || data?.players || [];
-    const players = rawPlayers.map(mapElitePlayer);
+    const players = rawPlayers.map(raw => { const p = mapElitePlayer(raw); return redactProspect(p, p); });
 
     const payload = {
       source: "elite_prospects",
@@ -811,7 +820,7 @@ router.get("/live", async (req, res) => {
 // Limits:
 // - 1 enrichment per player every 24 hours
 // - 4 enrichments per player per rolling 7-day window
-router.post("/enrich/:id", requireAuth, async (req, res) => {
+router.post("/enrich/:id", requireAuth, requireActiveMembership, async (req, res) => {
   try {
     const eliteId = String(req.params.id);
 
@@ -825,6 +834,10 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
     const ENRICH_COOLDOWN_MS = ENRICH_COOLDOWN_HOURS * 60 * 60 * 1000;
 
     const existingProspect = await Prospect.findOne({ eliteId }).lean();
+    // Do not let live enrichment overwrite a user-submitted profile or disclose its data.
+    if (existingProspect && isSubmitted(existingProspect)) {
+      return res.status(403).json({ error: "Submitted profiles require administrator review for official-record enrichment." });
+    }
 
     const recentEnrichments =
       existingProspect?.enrichmentHistory?.filter((entry) => {
@@ -933,7 +946,7 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
         WEEKLY_ENRICH_LIMIT - recentEnrichments.length - 1,
         0,
       ),
-      prospect: toProspectDTO(saved),
+      prospect: toProspectDTO(saved, req.user),
     });
   } catch (error) {
     console.error("Prospect enrich error:", error.message);
@@ -949,6 +962,8 @@ router.post("/enrich/:id", requireAuth, async (req, res) => {
 // Live Elite player detail. Does not read Mongo.
 router.get("/live/:id", async (req, res) => {
   try {
+    const submitted = await Prospect.exists({ eliteId: String(req.params.id), $or: [{ profileOrigin: "player_submitted" }, { source: "player_submission" }, { eliteId: /^PLAYER-/i }] });
+    if (submitted) return res.status(404).json({ error: "Live player detail unavailable" });
     const cacheKey = `live-player-${req.params.id}`;
     const cached = getCache(cacheKey);
 
@@ -974,7 +989,8 @@ router.get("/live/:id", async (req, res) => {
 
     console.log("PLAYER DETAIL KEYS:", Object.keys(data?.data || data));
 
-    const player = mapElitePlayer(data?.data || data);
+    const mapped = mapElitePlayer(data?.data || data);
+    const player = redactProspect(mapped, mapped);
 
     setCache(cacheKey, player, 24 * 60 * 60 * 1000);
 
@@ -1026,7 +1042,7 @@ router.get("/probe", requireAuth, requireAdmin, async (req, res) => {
 // Saves scout-entered manual data into MongoDB.
 // This does NOT update Elite Prospects.
 // Manual fields are our app-level scouting intelligence layer.
-router.patch("/:eliteId/manual", requireAuth, async (req, res) => {
+router.patch("/:eliteId/manual", requireAuth, requireActiveMembership, async (req, res) => {
   try {
     const { eliteId } = req.params;
 
@@ -1042,8 +1058,14 @@ router.patch("/:eliteId/manual", requireAuth, async (req, res) => {
       manualNotes,
     } = req.body;
 
+    const role = req.user.workspaceType;
+    const admin = req.user.platformRole === "ADMIN";
+    const permitted = admin ? {} : ["PLAYER", "FAMILY"].includes(role)
+      ? { profileOwnerUserId: req.user.id, profileAuthorityVerifiedAt: { $type: "date" } }
+      : ["SCOUT", "TEAM"].includes(role) ? legacyProspectFilter : null;
+    if (!permitted) return res.status(403).json({ error: "You cannot edit this player profile." });
     const updated = await Prospect.findOneAndUpdate(
-      { eliteId: String(eliteId) },
+      { $and: [{ eliteId: String(eliteId) }, permitted] },
       {
         $set: {
           manualHeight: manualHeight || null,
@@ -1074,7 +1096,7 @@ router.patch("/:eliteId/manual", requireAuth, async (req, res) => {
       source: "mongo",
       action: "manual_update",
       eliteId: String(eliteId),
-      prospect: toProspectDTO(updated),
+      prospect: toProspectDTO(updated, req.user),
     });
   } catch (error) {
     console.error("Manual prospect update error:", error.message);
@@ -1098,7 +1120,7 @@ router.get("/image/:eliteId", async (req, res) => {
       eliteId: String(eliteId),
     }).lean();
 
-    if (!player?.imageUrl) {
+    if (!player?.imageUrl || isSubmitted(player) || !isKnownAdult(player)) {
       return res.status(404).json({
         error: "No player image available",
       });
@@ -1129,6 +1151,7 @@ router.get("/image/:eliteId", async (req, res) => {
 router.get("/pipeline-summary", async (req, res) => {
   try {
     const results = await Prospect.aggregate([
+      { $match: legacyProspectFilter },
       {
         $project: {
           ppg: {
@@ -1327,10 +1350,10 @@ router.get("/pipeline-summary", async (req, res) => {
 
 // GET /api/prospects/:eliteId
 // Keep this LAST because it catches any single path segment.
-router.get("/:eliteId", async (req, res) => {
+router.get("/:eliteId", optionalAuth, async (req, res) => {
   try {
     const player = await Prospect.findOne({
-      eliteId: String(req.params.eliteId),
+      $and: [{ eliteId: String(req.params.eliteId) }, prospectVisibilityFilter(req.user)],
     }).lean();
 
     if (!player) {
@@ -1339,7 +1362,7 @@ router.get("/:eliteId", async (req, res) => {
       });
     }
 
-    res.json(toProspectDTO(player));
+    res.json(toProspectDTO(player, req.user));
   } catch (error) {
     res.status(500).json({
       error: error.message,

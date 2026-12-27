@@ -1,9 +1,14 @@
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 
+function prospectReadOptions() {
+  const token = localStorage.getItem("prospector-auth-token");
+  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+}
+
 export async function loadProspects(limit = 100, page = 1) {
   const response = await fetch(
-    `${API_BASE}/api/prospects?limit=${limit}&page=${page}`
+    `${API_BASE}/api/prospects?limit=${limit}&page=${page}`, prospectReadOptions()
   );
 
   if (!response.ok) {
@@ -12,14 +17,14 @@ export async function loadProspects(limit = 100, page = 1) {
 
   const data = await response.json();
 
-  console.log("MONGO PROSPECTS RESPONSE:", data);
+
 
   return data.players || [];
 }
 
 export async function loadProspectById(id) {
   const response = await fetch(
-    `${API_BASE}/api/prospects/${id}`
+    `${API_BASE}/api/prospects/${id}`, prospectReadOptions()
   );
 
   if (!response.ok) {
@@ -28,7 +33,7 @@ export async function loadProspectById(id) {
 
   const data = await response.json();
 
-  console.log("MONGO DETAIL RESPONSE:", data);
+
 
   return data;
 }
@@ -48,7 +53,7 @@ export async function searchProspects(q, limit = 100, page = 1, sort = "name") {
   console.log("SEARCH TERM:", cleanQ);
   console.log("SEARCH URL:", url);
 
-  const response = await fetch(url);
+  const response = await fetch(url, prospectReadOptions());
 
   if (!response.ok) {
     const text = await response.text();
@@ -64,7 +69,7 @@ export async function searchProspects(q, limit = 100, page = 1, sort = "name") {
 
   const data = await response.json();
 
-  console.log("SEARCH RESPONSE:", data);
+
 
   return data;
 }
@@ -95,7 +100,7 @@ export async function loadProspectPage({
 
   console.log("LOADING PROSPECT PAGE FROM:", url);
 
-  const response = await fetch(url);
+  const response = await fetch(url, prospectReadOptions());
 
   if (!response.ok) {
     const text = await response.text();
@@ -111,7 +116,7 @@ export async function loadProspectPage({
 
   const data = await response.json();
 
-  console.log("MONGO PROSPECT PAGE RESPONSE:", data);
+
 
   return data;
 }

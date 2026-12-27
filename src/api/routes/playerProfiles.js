@@ -13,42 +13,9 @@ router.get("/mine", requireAuth, async (req, res) => {
   res.json({ profile });
 });
 
-router.post("/", requireAuth, async (req, res) => {
-  const {
-    eliteId,
-    name,
-    position,
-    team,
-    league,
-    nationality,
-    dateOfBirth,
-    shoots,
-    height,
-    weight,
-    imageUrl,
-  } = req.body;
-
-  if (!name?.trim()) {
-    return res.status(400).json({ error: "Player name is required" });
-  }
-
-  const profile = await PlayerProfile.create({
-    workspaceId: req.user.workspaceId,
-    ownerUserId: req.user.id,
-    eliteId: eliteId || "",
-    name,
-    position,
-    team,
-    league,
-    nationality,
-    dateOfBirth: dateOfBirth || null,
-    shoots,
-    height,
-    weight,
-    imageUrl,
-  });
-
-  res.status(201).json({ profile });
+// Profiles must go through the verified claim flow; no alternate creation path.
+router.post("/", requireAuth, (req, res) => {
+  res.status(403).json({ error: "Submit an adult player or guardian claim for verification via /api/player-claims/request." });
 });
 
 export default router;

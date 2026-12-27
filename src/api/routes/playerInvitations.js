@@ -11,6 +11,8 @@ import {
   hasInvitationAccess, makeInvitationToken, hashInvitationToken, canAcceptInvitation, validateInvitationPhoto,
 } from "../lib/invitationPolicy.js";
 
+import { readClaimConsent } from "../lib/playerConsent.js";
+
 const router = express.Router();
 router.use(requireAuth);
 
@@ -116,14 +118,14 @@ router.post("/accept", requireMembership, async (req, res) => {
     let invite = await getMatchingInvite(req);
     if (!invite) return res.status(404).json({ error: "Invitation unavailable. Check the invited email or ask for a new invitation." });
     const requestProfile = req.body.requestProfile === true;
-    if (requestProfile && (!["PLAYER", "FAMILY"].includes(req.user.workspaceType) || req.body.adultOrGuardian !== true)) {
-      return res.status(400).json({ error: "Only an adult player or authorized parent/guardian can request a new player profile." });
-    }
+    const { consent, error } = requestProfile ? readClaimConsent(req.body, req.user.workspaceType) : {};
+    if (error && invite.status === "sent") return res.status(400).json({ error });
     if (invite.status === "sent") {
       const updated = await PlayerInvitation.findOneAndUpdate(
         { _id: invite._id, status: "sent", expiresAt: { $gt: new Date() } },
         { $set: { status: "accepted", acceptedBy: req.user.id, acceptedAt: new Date(),
           profileRequested: requestProfile,
+          ...(consent ? { claimConsent: consent } : {}),
           creditConsent: requestProfile && invite.creditRequested && req.body.creditConsent === true }, $unset: { purgeAt: 1 } },
         { new: true }
       );
@@ -140,6 +142,7 @@ router.post("/accept", requireMembership, async (req, res) => {
         await PlayerClaim.updateOne({ invitationId: invite._id }, { $setOnInsert: {
           userId: req.user.id, playerName: invite.playerName, contactEmail: req.user.email,
           claimType: "new_player_profile", status: "pending",
+          ...(invite.claimConsent?.consentedAt ? { consent: invite.claimConsent.toObject() } : {}),
         } }, { upsert: true, setDefaultsOnInsert: true });
       } catch (error) { if (error.code !== 11000) throw error; }
     }

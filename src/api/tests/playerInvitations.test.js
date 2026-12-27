@@ -73,15 +73,54 @@ describe("Player invitation API", () => {
     await auth(request(app).post("/api/player-invitations/accept"), recipient).send({ token: raw, requestProfile: true }).expect(400);
     for (let i = 0; i < 2; i++) {
       await auth(request(app).post("/api/player-invitations/accept"), recipient)
-        .send({ token: raw, requestProfile: true, adultOrGuardian: true, creditConsent: true }).expect(200);
+        .send({ token: raw, requestProfile: true, applicantCapacity: "parent_guardian", authorityConsent: true, dateOfBirth: new Date(Date.UTC(new Date().getUTCFullYear() - 12, 0, 1)).toISOString().slice(0,10), creditConsent: true }).expect(200);
     }
     const claim = await PlayerClaim.findOne({ invitationId: invite._id });
     expect(claim.status).toBe("pending");
     expect(await PlayerClaim.countDocuments({ invitationId: invite._id })).toBe(1);
     expect(await Prospect.countDocuments()).toBe(0);
     const admin = await register("admin@example.com", "SCOUT", "active", "ADMIN");
-    const result = await auth(request(app).patch("/api/player-claims/" + claim._id + "/approve"), admin).send({ adminNotes: "Guardian verified (test)" }).expect(200);
+    await auth(request(app).patch("/api/player-claims/" + claim._id + "/approve"), admin).send({ adminNotes: "Guardian verified (test)" }).expect(400);
+    const result = await auth(request(app).patch("/api/player-claims/" + claim._id + "/approve"), admin).send({ authorityVerified: true, ageVerified: true, verificationReference: "Test independent review" }).expect(200);
+    const eliteId = result.body.prospect.eliteId;
+    await request(app).get("/api/prospects/" + eliteId).expect(404);
+    await auth(request(app).get("/api/prospects/" + eliteId), wrong).expect(404);
+    await auth(request(app).get("/api/prospects/" + eliteId), recipient).expect(200);
+    await auth(request(app).patch("/api/prospects/" + eliteId + "/manual"), wrong).send({manualNotes:"unauthorized"}).expect(403);
     expect(result.body.prospect.genesisContributorName).toBe(sender.name);
+  });
+
+  it("enforces the same consent on direct claims and supports limited sharing withdrawal", async () => {
+    const parent = await register("guardian@example.com", "FAMILY");
+    const player = await register("player@example.com", "PLAYER");
+    const fan = await register("fan@example.com", "FAN");
+    const unpaid = await register("unpaid@example.com", "FAN", "inactive");
+    const admin = await register("admin@example.com", "SCOUT", "active", "ADMIN");
+    const dateOfBirth = new Date(Date.UTC(new Date().getUTCFullYear() - 12, 0, 1)).toISOString().slice(0,10);
+    const body = { playerName: "Young Athlete", dateOfBirth, authorityConsent: true, applicantCapacity: "parent_guardian", shareCard: true, team: "Test team", imageUrl: "https://example.com/private.jpg" };
+    await auth(request(app).post("/api/player-claims/request"), fan).send(body).expect(400);
+    await auth(request(app).post("/api/player-claims/request"), player).send({...body, applicantCapacity:"adult_player"}).expect(400);
+    const result = await auth(request(app).post("/api/player-claims/request"), parent).send(body).expect(201);
+    const claimId = result.body.claim._id;
+    const approve = { authorityVerified: true, ageVerified: true, verificationReference: "Independent test review" };
+    await auth(request(app).patch("/api/player-claims/" + claimId + "/approve"), parent).send(approve).expect(403);
+    await auth(request(app).patch("/api/player-claims/" + claimId + "/approve"), admin).send(approve).expect(400);
+    const approved = await auth(request(app).patch("/api/player-claims/" + claimId + "/approve"), admin).send({...approve, sharingVerified: true}).expect(200);
+    const eliteId = approved.body.prospect.eliteId;
+    const url = "/api/prospects/" + eliteId;
+    await request(app).get(url).expect(404);
+    await auth(request(app).get(url), unpaid).expect(404);
+    const shared = await auth(request(app).get(url), fan).expect(200);
+    expect(shared.body.name).toBe(body.playerName);
+    expect(shared.body.dateOfBirth).toBeUndefined();
+    expect(shared.body.imageUrl).toBeUndefined();
+    const owner = await auth(request(app).get(url), parent).expect(200);
+    expect(owner.body.dateOfBirth).toBe(dateOfBirth);
+    await auth(request(app).patch("/api/player-claims/" + claimId + "/private"), fan).expect(404);
+    await auth(request(app).patch("/api/player-claims/" + claimId + "/private"), parent).expect(200);
+    await auth(request(app).get(url), fan).expect(404);
+    const search = await auth(request(app).get("/api/prospects/search?q=Young%20Athlete"), fan).expect(200);
+    expect(search.body.players).toHaveLength(0);
   });
 
   it("rejects expired invitations and caps sends", async () => {

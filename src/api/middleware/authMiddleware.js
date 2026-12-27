@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
 import jwt from "jsonwebtoken";
+import { hasInvitationAccess } from "../lib/invitationPolicy.js";
 
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
@@ -59,7 +60,7 @@ export async function requireAuth(req, res, next) {
     }
 
     const user = await User.findById(decoded.userId).select(
-      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion",
+      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion lifetimeAccess subscriptionStatus",
     );
 
     if (!user || !user.isActive) {
@@ -102,6 +103,7 @@ export async function requireAuth(req, res, next) {
       workspaceType: workspace.workspaceType,
       workspaceRole: member.role,
       platformRole: user.platformRole,
+      membershipActive: hasInvitationAccess(user),
     };
 
     return next();
@@ -145,5 +147,14 @@ export function requireAdmin(req, res, next) {
     });
   }
 
+  return next();
+}
+export function optionalAuth(req, res, next) {
+  res.setHeader("Cache-Control", "private, no-store");
+  return req.headers.authorization ? requireAuth(req, res, next) : next();
+}
+
+export function requireActiveMembership(req, res, next) {
+  if (!req.user?.membershipActive) return res.status(403).json({ error: "Start your 14-day trial or activate a membership first." });
   return next();
 }

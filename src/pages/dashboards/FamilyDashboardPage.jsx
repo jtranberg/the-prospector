@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import GuardianClaimForm from "../../components/GuardianClaimForm";
 import ProspectCard from "../../components/ProspectCard";
 import { getProspectScore } from "../../lib/prospectScoring";
 import { trackEvent } from "../../lib/analytics";
@@ -69,7 +70,8 @@ export default function FamilyDashboardPage() {
 
   function saveSelectedPlayer(player) {
     setSelectedPlayer(player);
-    localStorage.setItem(lastFamilyPlayerKey, JSON.stringify(player));
+    if (!player.canManageProfile && !player.profileVisibility) localStorage.setItem(lastFamilyPlayerKey, JSON.stringify(player));
+    else localStorage.removeItem(lastFamilyPlayerKey);
     saveRecentSearch(player);
   }
 
@@ -78,6 +80,7 @@ export default function FamilyDashboardPage() {
       `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     );
 
     const data = await response.json();
@@ -248,6 +251,8 @@ export default function FamilyDashboardPage() {
           />
         </section>
       )}
+
+      <GuardianClaimForm apiUrl={API_URL} token={token} selectedPlayer={selectedPlayer} />
 
       <section className="dashboard-grid">
         <article className="dashboard-card">

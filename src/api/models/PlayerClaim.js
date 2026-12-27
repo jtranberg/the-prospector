@@ -68,6 +68,19 @@ const playerClaimSchema = new mongoose.Schema(
   bio: { type: String, default: "" },
 },
 
+    consent: {
+      capacity: { type: String, enum: ["adult_player", "parent_guardian"] },
+      dateOfBirth: String,
+      shareCard: { type: Boolean, default: false },
+      consentedAt: Date,
+    },
+    authorityVerification: {
+      verifiedAt: Date,
+      verifiedBy: mongoose.Schema.Types.ObjectId,
+      reference: String,
+      sharingVerified: Boolean,
+    },
+
     verificationEmailSent: {
       type: Boolean,
       default: false,

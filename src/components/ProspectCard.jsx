@@ -280,7 +280,7 @@ function ProspectCard({
   const [savedManual, setSavedManual] = useState(null);
   const [manualForm, setManualForm] = useState(() => buildManualForm(player));
 
-  const viewedPlayerId = isSample ? null : player?.eliteId || player?.id;
+  const viewedPlayerId = isSample || player?.profileVisibility ? null : player?.eliteId || player?.id;
 
 useEffect(() => {
   if (!viewedPlayerId) return;
@@ -304,7 +304,7 @@ useEffect(() => {
     ADMIN: "Administrator",
   };
 
-  const canShowPreserveMoment = showScoutIntel ?? true;
+
 
   const canShowPodcastBrief =
     showPodcastBrief ??
@@ -327,6 +327,10 @@ useEffect(() => {
   const canAddAchievements = ["PLAYER", "FAMILY"].includes(normalizedCardMode);
 
   const canAddMediaLinks = normalizedCardMode === "MEDIA";
+  const canShowPreserveMoment = (showScoutIntel ?? true) && (
+    ["SCOUT", "TEAM", "ADMIN"].includes(normalizedCardMode) && !player.profileVisibility ||
+    player.canManageProfile === true
+  );
 
   const activePlayer = {
     ...player,
@@ -387,6 +391,7 @@ useEffect(() => {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("prospector-auth-token") || ""}`,
           },
           body: JSON.stringify(manualForm),
         },

@@ -182,6 +182,9 @@ profileOrigin: {
   default: "elite_prospects",
 },
 
+profileVisibility: { type: String, enum: ["private", "members"] },
+profileAuthorityVerifiedAt: Date,
+
 profileApprovedAt: {
   type: Date,
   default: null,

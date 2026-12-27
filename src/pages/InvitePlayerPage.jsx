@@ -53,6 +53,8 @@ export default function InvitePlayerPage() {
   const [preview, setPreview] = useState(null);
   const [profileRequested, setProfileRequested] = useState(false);
   const [guardian, setGuardian] = useState(false);
+  const [birthDate, setBirthDate] = useState("");
+  const [shareCard, setShareCard] = useState(false);
   const [credit, setCredit] = useState(false);
   const [sent, setSent] = useState([]);
   const [error, setError] = useState("");
@@ -138,7 +140,8 @@ export default function InvitePlayerPage() {
     setError(""); setBusy(true);
     try {
       const result = await request("accept", token, {
-        token: incoming, requestProfile: profileRequested, adultOrGuardian: guardian, creditConsent: credit,
+        token: incoming, requestProfile: profileRequested, applicantCapacity: role === "family" ? "parent_guardian" : "adult_player",
+        authorityConsent: guardian, dateOfBirth: birthDate, shareCard, creditConsent: credit,
       });
       clearInvitationSession(); setMessage(result.message);
       trackEvent("player_invitation_accepted", { account_type: role });
@@ -176,7 +179,10 @@ export default function InvitePlayerPage() {
                   {mayClaim && !preview.accepted && <>
                     <label className="invite-check"><input type="checkbox" checked={profileRequested} onChange={e => setProfileRequested(e.target.checked)} /> Request a new player profile for verification</label>
                     {profileRequested && <>
-                      <label className="invite-check"><input required type="checkbox" checked={guardian} onChange={e => setGuardian(e.target.checked)} /> I am the adult player or an authorized parent/guardian, and authorize profile review.</label>
+                      <label className="invite-check"><input required type="checkbox" checked={guardian} onChange={e => setGuardian(e.target.checked)} /> {role === "family" ? "I am the athlete’s legal parent/guardian and authorize independent verification." : "I am the athlete, age 19 or older, and authorize independent verification."}</label>
+                      <label>Athlete’s birth date (private)<input className="scout-input" required type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} /></label>
+                      <p className="muted">Players under 19 need a Family account managed by their legal parent or guardian. The new card is private by default.</p>
+                      <label className="invite-check"><input type="checkbox" checked={shareCard} onChange={e => setShareCard(e.target.checked)} /> After verification, allow active members to find the limited card (name, team, league, position and consented Genesis credit; no photo or exact birth date).</label>
                       {preview.creditRequested && <label className="invite-check"><input type="checkbox" checked={credit} onChange={e => setCredit(e.target.checked)} /> Recognize the inviter’s name on the verified player card.</label>}
                     </>}
                   </>}

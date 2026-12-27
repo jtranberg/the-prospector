@@ -21,6 +21,7 @@ export default function AdminClaimsPage() {
   const [loading, setLoading] = useState(true);
   const [activeClaimId, setActiveClaimId] = useState("");
   const [eliteIdInputs, setEliteIdInputs] = useState({});
+  const [verification, setVerification] = useState({});
   const [actionMessage, setActionMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -67,6 +68,7 @@ export default function AdminClaimsPage() {
           },
           body: JSON.stringify({
             adminNotes: "",
+            ...(action === "approve" ? verification[claimId] : {}),
           }),
         },
       );
@@ -220,6 +222,10 @@ export default function AdminClaimsPage() {
         <div className="claim-list">
           {claims.map((claim) => {
             const isWorking = activeClaimId === claim._id;
+            const review = verification[claim._id] || {};
+            const updateReview = (key, value) => setVerification(current => ({ ...current, [claim._id]: { ...current[claim._id], [key]: value } }));
+            const canApprove = Boolean(claim.consent?.consentedAt && review.authorityVerified && review.ageVerified &&
+              (!claim.consent.shareCard || review.sharingVerified) && review.verificationReference?.trim().length >= 10);
             const needsEliteId =
               claim.status === "approved" &&
               Boolean(claim.prospectId) &&
@@ -253,6 +259,20 @@ export default function AdminClaimsPage() {
                   </p>
                 </div>
 
+                {(claim.status === "pending" || approvalNeedsCompletion) && (
+                  <section className="dashboard-card">
+                    <h4>Independent verification</h4>
+                    {!claim.consent?.consentedAt ? <p className="error-text">Missing updated consent. Ask claimant to resubmit before approval.</p> : <>
+                      <p>Applicant: {claim.consent.capacity === "parent_guardian" ? "Legal parent/guardian" : "Adult athlete"}</p>
+                      <p>Birth date (private): {claim.consent.dateOfBirth}</p>
+                      <p>Requested visibility: {claim.consent.shareCard ? "Limited card for active members" : "Private"}</p>
+                      <label><input type="checkbox" checked={!!review.ageVerified} onChange={e => updateReview("ageVerified", e.target.checked)} /> I independently verified the athlete’s identity and age.</label>
+                      <label><input type="checkbox" checked={!!review.authorityVerified} onChange={e => updateReview("authorityVerified", e.target.checked)} /> I independently verified the claimant’s identity and legal authority (not just their checkbox or invitation).</label>
+                      {claim.consent.shareCard && <label><input type="checkbox" checked={!!review.sharingVerified} onChange={e => updateReview("sharingVerified", e.target.checked)} /> I verified permission to share the limited card with active members.</label>}
+                      <label>Verification method and reference (no ID scans or document numbers)<textarea className="scout-input" maxLength={500} value={review.verificationReference || ""} onChange={e => updateReview("verificationReference", e.target.value)} /></label>
+                    </>}
+                  </section>
+                )}
                 {claim.status === "pending" && (
                   <div className="dashboard-actions">
                     <button
@@ -261,7 +281,7 @@ export default function AdminClaimsPage() {
                       onClick={() =>
                         updateClaimStatus(claim._id, "approve")
                       }
-                      disabled={isWorking}
+                      disabled={isWorking || !canApprove}
                     >
                       {isWorking ? "Working..." : "Approve"}
                     </button>
@@ -285,7 +305,7 @@ export default function AdminClaimsPage() {
                       onClick={() =>
                         updateClaimStatus(claim._id, "approve")
                       }
-                      disabled={isWorking}
+                      disabled={isWorking || !canApprove}
                     >
                       {isWorking ? "Working..." : "Complete Approval"}
                     </button>

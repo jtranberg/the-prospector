@@ -17,6 +17,9 @@ const schema = new mongoose.Schema({
   acceptedAt: Date,
   acceptedBy: String,
   creditConsent: { type: Boolean, default: false },
+  claimConsent: {
+    capacity: String, dateOfBirth: String, shareCard: Boolean, consentedAt: Date,
+  },
   profileRequested: { type: Boolean, default: false },
 }, { timestamps: true });
 schema.index({ inviterId: 1, recipientEmail: 1, playerKey: 1 }, { unique: true });

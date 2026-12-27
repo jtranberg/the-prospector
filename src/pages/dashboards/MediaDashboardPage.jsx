@@ -276,6 +276,7 @@ export default function MediaDashboardPage() {
       `${API_URL}/api/prospects/search?q=${encodeURIComponent(
         query.trim(),
       )}&limit=1`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     );
 
     const data = await response.json();
