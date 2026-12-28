@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, canUseInvitationRole, INVITE_ROLES, INVITE_RECIPIENT_ROLES } from "../src/api/lib/invitationPolicy.js";
+import { invitationDailyLimit, INVITE_LIMIT, FOUNDER_INVITE_LIMIT, hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, canUseInvitationRole, INVITE_ROLES, INVITE_RECIPIENT_ROLES } from "../src/api/lib/invitationPolicy.js";
 
 const form = { playerName: "  Alex   Smith  ", recipientEmail: " Parent@Example.com ", creditRequested: true };
 describe("Invitation policy", () => {
@@ -10,6 +10,15 @@ describe("Invitation policy", () => {
     assert.equal(hasInvitationAccess({ subscriptionStatus: "active" }), true);
     assert.equal(hasInvitationAccess({ lifetimeAccess: true }), true);
     assert.equal(hasInvitationAccess({ platformRole: "ADMIN" }), true);
+  });
+  it("assigns quotas from the verified platform role and founder membership", () => {
+    assert.equal(invitationDailyLimit({ platformRole: "ADMIN" }), null);
+    assert.equal(invitationDailyLimit({ platformRole: "USER", plan: "founder", lifetimeAccess: true }), FOUNDER_INVITE_LIMIT);
+    assert.equal(FOUNDER_INVITE_LIMIT, 25);
+    assert.equal(invitationDailyLimit({ platformRole: "USER", plan: "founder" }), INVITE_LIMIT);
+    assert.equal(invitationDailyLimit({ platformRole: "USER", plan: "media", lifetimeAccess: true, workspaceRole: "OWNER" }), INVITE_LIMIT);
+    assert.equal(invitationDailyLimit({ platformRole: "USER", workspaceType: "ADMIN" }), INVITE_LIMIT);
+    assert.equal(invitationDailyLimit(null), 10);
   });
   it("rejects inactive accounts and unverified membership", () => {
     for (const status of ["inactive", "canceled", "incomplete", "past_due", "unpaid"]) {

@@ -7,7 +7,7 @@ import getUserModel from "../models/User.js";
 import PlayerInvitation, { InvitationQuota } from "../models/PlayerInvitation.js";
 import PlayerClaim from "../models/PlayerClaim.js";
 import {
-  INVITE_LIMIT, INVITE_ROLES, INVITE_TTL_MS, validateInvitation,
+  INVITE_ROLES, INVITE_TTL_MS, validateInvitation, invitationDailyLimit,
   hasInvitationAccess, canUseInvitationRole, makeInvitationToken, hashInvitationToken, canAcceptInvitation, validateInvitationPhoto,
 } from "../lib/invitationPolicy.js";
 
@@ -22,16 +22,17 @@ router.use(requireAuth);
 async function requireMembership(req, res, next) {
   try {
     const User = getUserModel(getAuthConnection());
-    const user = await User.findById(req.user.id).select("isActive platformRole lifetimeAccess subscriptionStatus");
+    const user = await User.findById(req.user.id).select("isActive platformRole plan lifetimeAccess subscriptionStatus");
     if (!hasInvitationAccess(user)) return res.status(403).json({ error: "Start your 14-day trial or activate a membership first." });
     if (!INVITE_ROLES.has(req.user.workspaceType)) return res.status(403).json({ error: "Choose a supported membership role." });
+    req.invitationDailyLimit = invitationDailyLimit(user);
     return next();
   } catch {
     return res.status(503).json({ error: "Could not verify membership. Please try again." });
   }
 }
 
-async function takeQuota(userId) {
+async function takeQuota(userId, limit) {
   const now = new Date();
   const key = userId + ":" + now.toISOString().slice(0, 10);
   // Insert the daily counter if absent, then atomically reserve one slot.
@@ -40,7 +41,7 @@ async function takeQuota(userId) {
       count: 0, expiresAt: new Date(now.getTime() + 48 * 60 * 60 * 1000),
     } }, { upsert: true });
   } catch (error) { if (error.code !== 11000) throw error; }
-  const result = await InvitationQuota.updateOne({ _id: key, count: { $lt: INVITE_LIMIT } }, { $inc: { count: 1 } });
+  const result = await InvitationQuota.updateOne({ _id: key, count: { $lt: limit } }, { $inc: { count: 1 } });
   return result.modifiedCount === 1;
 }
 
@@ -72,12 +73,15 @@ router.post("/send", requireMembership, async (req, res) => {
   }
   catch (error) { return res.status(400).json({ error: error.message }); }
   try {
-    await Promise.all([PlayerInvitation.init(), InvitationQuota.init()]);
+    await PlayerInvitation.init();
+    if (req.invitationDailyLimit !== null) await InvitationQuota.init();
     const unique = { inviterId: req.user.id, recipientEmail: fields.recipientEmail, playerKey: fields.playerKey };
     if (await PlayerInvitation.exists(unique)) {
       return res.status(409).json({ error: "An invitation for this player and recipient already exists. Contact support if delivery failed." });
     }
-    if (!await takeQuota(req.user.id)) return res.status(429).json({ error: "Daily invitation limit reached. Try again tomorrow." });
+    if (req.invitationDailyLimit !== null && !await takeQuota(req.user.id, req.invitationDailyLimit)) {
+      return res.status(429).json({ error: "Daily invitation limit reached. Try again tomorrow." });
+    }
     const rawToken = makeInvitationToken();
     const invite = await PlayerInvitation.create({
       ...unique, ...fields, inviterName: req.user.name || "A Prospector member",

@@ -3,7 +3,16 @@ import { createHash, randomBytes } from "node:crypto";
 
 export const INVITE_ROLES = new Set(["SCOUT", "PLAYER", "FAMILY", "MEDIA", "FAN"]);
 export const INVITE_RECIPIENT_ROLES = new Set([...INVITE_ROLES, "YOUTH_PLAYER"]);
-export const INVITE_LIMIT = 5;
+export const INVITE_LIMIT = 10;
+export const FOUNDER_INVITE_LIMIT = 25;
+
+// Use only the authenticated account record. Workspace roles and client
+// request fields never grant a higher invitation allowance.
+export function invitationDailyLimit(user) {
+  if (user?.platformRole === "ADMIN") return null;
+  return user?.plan === "founder" && user?.lifetimeAccess === true
+    ? FOUNDER_INVITE_LIMIT : INVITE_LIMIT;
+}
 export const INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

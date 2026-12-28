@@ -8,7 +8,7 @@ import getUserModel from "../models/User.js";
 import PlayerInvitation, { InvitationQuota } from "../models/PlayerInvitation.js";
 import PlayerClaim from "../models/PlayerClaim.js";
 import Prospect from "../models/Prospect.js";
-import { makeInvitationToken, hashInvitationToken } from "../lib/invitationPolicy.js";
+import { makeInvitationToken, hashInvitationToken, INVITE_LIMIT, FOUNDER_INVITE_LIMIT } from "../lib/invitationPolicy.js";
 
 beforeAll(async () => {
   process.env.JWT_AUTH_SECRET ||= "invitation-test-only-secret";
@@ -185,6 +185,31 @@ describe("Player invitation API", () => {
     expect(search.body.players).toHaveLength(0);
   });
 
+  it("lets administrators send past the daily quota without weakening duplicate or youth protections", async () => {
+    const admin = await register("admin@example.com", "SCOUT", "active", "ADMIN");
+    const key = admin.id + ":" + new Date().toISOString().slice(0, 10);
+    await InvitationQuota.create({ _id: key, count: FOUNDER_INVITE_LIMIT, expiresAt: new Date(Date.now() + 60000) });
+    const body = { ...inviteBody, recipientRole: "MEDIA" };
+    await auth(request(app).post("/api/player-invitations/send"), admin).send(body).expect(201);
+    await auth(request(app).post("/api/player-invitations/send"), admin).send({ ...body, recipientEmail: "second@example.com" }).expect(201);
+    await auth(request(app).post("/api/player-invitations/send"), admin).send(body).expect(409);
+    await auth(request(app).post("/api/player-invitations/send"), admin).send({ ...body, recipientRole: "YOUTH_PLAYER" }).expect(400);
+    expect((await InvitationQuota.findById(key)).count).toBe(FOUNDER_INVITE_LIMIT);
+    expect(await PlayerInvitation.countDocuments({ inviterId: admin.id })).toBe(2);
+  });
+
+  it("gives verified founders a larger daily allowance, but still enforces its cap", async () => {
+    const founder = await register("founder@example.com", "MEDIA", "active");
+    await getUserModel(getAuthConnection()).findByIdAndUpdate(founder.id, { plan: "founder", lifetimeAccess: true });
+    const key = founder.id + ":" + new Date().toISOString().slice(0, 10);
+    await InvitationQuota.create({ _id: key, count: FOUNDER_INVITE_LIMIT - 1, expiresAt: new Date(Date.now() + 60000) });
+    await auth(request(app).post("/api/player-invitations/send"), founder)
+      .send({ ...inviteBody, recipientRole: "MEDIA" }).expect(201);
+    await auth(request(app).post("/api/player-invitations/send"), founder)
+      .send({ ...inviteBody, recipientEmail: "second@example.com" }).expect(429);
+    expect((await InvitationQuota.findById(key)).count).toBe(FOUNDER_INVITE_LIMIT);
+  });
+
   it("rejects expired invitations and caps sends", async () => {
     const sender = await register("sender@example.com");
     const recipient = await register("parent@example.com");
@@ -192,8 +217,8 @@ describe("Player invitation API", () => {
     await PlayerInvitation.updateOne({ _id: invite._id }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
     await auth(request(app).post("/api/player-invitations/accept"), recipient).send({ token: raw }).expect(404);
     const key = sender.id + ":" + new Date().toISOString().slice(0, 10);
-    await InvitationQuota.create({ _id: key, count: 5, expiresAt: new Date(Date.now() + 60000) });
+    await InvitationQuota.create({ _id: key, count: INVITE_LIMIT, expiresAt: new Date(Date.now() + 60000) });
     await auth(request(app).post("/api/player-invitations/send"), sender)
-      .send({ ...inviteBody, recipientEmail: "another@example.com" }).expect(429);
+      .send({ ...inviteBody, recipientEmail: "another@example.com", platformRole: "ADMIN", plan: "founder", lifetimeAccess: true }).expect(429);
   });
 });
