@@ -1,3 +1,5 @@
+import { invalidateDashboardTotals } from "../../lib/dashboardSession";
+import { invalidatePlayerPreviews } from "../../lib/returnPreview";
 import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -224,6 +226,8 @@ export default function FanDashboardPage() {
         throw new Error(data.error || "Could not enrich player.");
       }
 
+      invalidateDashboardTotals();
+      invalidatePlayerPreviews();
       const enrichedPlayer = data.prospect || data.player || data;
 
       saveSelectedPlayer(enrichedPlayer);

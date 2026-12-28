@@ -5,6 +5,8 @@ import { getPPG } from "../lib/prospectScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
 import { getCountryCode } from "../lib/countryFlags";
 import { trackEvent } from "../lib/analytics";
+import { invalidateDashboardTotals } from "../lib/dashboardSession";
+import { invalidatePlayerPreviews } from "../lib/returnPreview";
 
 // Keeps display values clean and prevents blank/null fields from showing.
 function formatValue(value, fallback = "N/A") {
@@ -409,6 +411,8 @@ useEffect(() => {
         data_quality: getDataQuality(data.prospect),
       });
 
+      invalidateDashboardTotals();
+      invalidatePlayerPreviews();
       // Save returned prospect data locally so the UI updates immediately.
       setSavedManual(data.prospect);
       setManualForm(buildManualForm(data.prospect));

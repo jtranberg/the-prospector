@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { cachedTotals } from "../lib/dashboardSession";
-import { getPagePreview, savePagePreview, getStatsPreview, saveStatsPreview } from "../lib/returnPreview";
+import { cachedTotals, sharedRead, invalidateDashboardTotals } from "../lib/dashboardSession";
+import { getPagePreview, getFreshPage, savePagePreview, getStatsPreview, saveStatsPreview, invalidatePlayerPreviews } from "../lib/returnPreview";
 import { Link } from "react-router-dom";
 
 import ProspectTable from "../components/ProspectTable";
@@ -48,6 +48,7 @@ function ProspectsPage() {
 
   const [loadingPage, setLoadingPage] = useState(!initialPreview);
   const [pageError, setPageError] = useState("");
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   const workspaceName =
     user?.workspaceName?.trim() ||
@@ -67,7 +68,7 @@ function ProspectsPage() {
     }
     loadStats();
     return () => { active = false; };
-  }, [owner, token]);
+  }, [owner, token, refreshVersion]);
 
   useEffect(() => {
     let active = true;
@@ -77,14 +78,13 @@ function ProspectsPage() {
     setProspects(saved?.players ?? []);
     setSearchTotal(saved?.total ?? 0);
     setLoadingPage(!saved);
+    // Skip the background request for a recently fetched public-only page.
+    if (getFreshPage(owner, token, queryKey)) return;
     async function loadPage() {
       try {
-        const data = await loadProspectPage({
-          page,
-          limit: PAGE_SIZE,
-          sort,
-          q: activeSearchTerm,
-        });
+        const data = await sharedRead("database:" + JSON.stringify([owner, token, queryKey, refreshVersion]), () =>
+          loadProspectPage({ page, limit: PAGE_SIZE, sort, q: activeSearchTerm }),
+        );
 
         if (!active) return;
         const players = data.players || data.prospects || [];
@@ -105,7 +105,7 @@ function ProspectsPage() {
     }
     loadPage();
     return () => { active = false; };
-  }, [owner, token, page, sort, activeSearchTerm]);
+  }, [owner, token, page, sort, activeSearchTerm, refreshVersion]);
 
   useEffect(() => {
     if (!owner) return;
@@ -143,6 +143,12 @@ function ProspectsPage() {
     if (!best) return player;
     return Number(getPPG(player)) > Number(getPPG(best)) ? player : best;
   }, null);
+
+  function refreshDatabase() {
+    invalidateDashboardTotals();
+    invalidatePlayerPreviews();
+    setRefreshVersion(value => value + 1);
+  }
 
   function handleSortChange(event) {
     setSort(event.target.value);
@@ -252,6 +258,9 @@ function ProspectsPage() {
           </div>
 
           <div className="pagination-controls">
+            <button className="button-link secondary" type="button" onClick={refreshDatabase} disabled={loadingPage}>
+              Refresh
+            </button>
             <label className="sort-control">
               <span>Sort</span>
 

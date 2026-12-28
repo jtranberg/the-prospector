@@ -1,4 +1,5 @@
 import { resetReturnPreviews } from "./returnPreview.js";
+import { clearPublicReads, publicReadTime } from "./publicReadCache.js";
 
 // Store aggregate counts only in session storage. Fresh individual profiles and scout notes always come
 // from the API. Remember just the selection for this account in this tab.
@@ -57,7 +58,14 @@ export function cachedTotals() {
 }
 
 let pending;
+export function invalidateDashboardTotals() {
+  write(totalsKey, null);
+  pending = null;
+  clearPublicReads();
+}
+
 export function dashboardTotals(loaders, refresh = false) {
+  if (refresh) invalidateDashboardTotals();
   if (!refresh) {
     const saved = cachedTotals();
     if (saved) return Promise.resolve(saved);
@@ -67,7 +75,8 @@ export function dashboardTotals(loaders, refresh = false) {
   const request = Promise.all(loaders.map((load) => load()))
     .then(([countries, positions, stats, pipeline]) => {
       const result = {
-        time: Date.now(),
+        time: Math.min(Date.now(), ...["nationalities", "positions", "stats", "pipeline"]
+          .map(publicReadTime).filter(time => time !== null)),
         countries: countries.map((item) => ({
           nationality:
             item.nationality ||

@@ -1,6 +1,8 @@
 // Short-lived, tab-memory previews only. Never cache submitted profiles,
 // account-specific fields, private scouting notes, or raw API responses.
 const TTL = 5 * 60_000;
+// Only skip a return fetch for 30 seconds; the longer TTL is display-only.
+const FRESH_TTL = 30_000;
 let scope = "";
 const entries = new Map();
 
@@ -63,14 +65,14 @@ function preview(player, adultOnly = false) {
   return safe;
 }
 
-function read(owner, token, key) {
+function read(owner, token, key, maxAge = TTL) {
   if (!selectScope(owner, token)) return null;
   const entry = entries.get(key);
   if (!entry || Date.now() - entry.time >= TTL || Date.now() < entry.time) {
     entries.delete(key);
     return null;
   }
-  return entry.value;
+  return Date.now() - entry.time < maxAge ? entry.value : null;
 }
 
 function write(owner, token, key, value) {
@@ -81,11 +83,24 @@ function write(owner, token, key, value) {
 
 export function getCardPreview(owner, token, id) {
   const result = read(owner, token, "card");
-  return result && String(result.eliteId) === String(id) ? result : null;
+  return result && String(result.player.eliteId) === String(id) ? result.player : null;
+}
+
+export function getFreshCard(owner, token, id) {
+  const result = read(owner, token, "card", FRESH_TTL);
+  return result?.reusable && String(result.player.eliteId) === String(id)
+    ? result.player : null;
 }
 
 export function saveCardPreview(owner, token, player) {
-  write(owner, token, "card", preview(player, true));
+  const safe = preview(player, true);
+  // Elevated or private details must be fetched again. Only a complete
+  // public card is eligible to skip a request.
+  const reusable = Boolean(safe && player.canManageProfile === false &&
+    !player.manualNotes && Object.keys(player).every(key =>
+      key === "canManageProfile" || key === "manualNotes" ||
+      player[key] == null || Object.hasOwn(safe, key)));
+  write(owner, token, "card", safe ? { player: safe, reusable } : null);
 }
 
 export function getPagePreview(owner, token, queryKey) {
@@ -93,11 +108,21 @@ export function getPagePreview(owner, token, queryKey) {
   return result?.queryKey === queryKey ? result : null;
 }
 
+export function getFreshPage(owner, token, queryKey) {
+  const result = read(owner, token, "page", FRESH_TTL);
+  return result?.queryKey === queryKey && result.reusable ? result : null;
+}
+
 export function savePagePreview(owner, token, queryKey, players, total) {
   const rows = Array.isArray(players) ? players.map(player => preview(player)) : [];
   // Do not display partial or misleading results if any submitted profile is present.
   const safe = Array.isArray(players) && rows.every(Boolean) && Number.isFinite(total);
-  write(owner, token, "page", safe ? { queryKey, players: rows, total } : null);
+  // The database table displays birth dates. If redaction removed any
+  // visible date, refresh instead of silently replacing an authorized value.
+  // Empty search results are not reused: a newly created record may appear.
+  const reusable = safe && rows.length > 0 && players.every((player, index) =>
+    (player.dateOfBirth || "") === (rows[index].dateOfBirth || ""));
+  write(owner, token, "page", safe ? { queryKey, players: rows, total, reusable } : null);
 }
 
 export function getStatsPreview(owner, token) {

@@ -1,5 +1,5 @@
 import "./DashboardRink.css";
-import { getCardPreview, saveCardPreview, invalidatePlayerPreviews } from "../lib/returnPreview";
+import { getCardPreview, getFreshCard, saveCardPreview, invalidatePlayerPreviews } from "../lib/returnPreview";
 import EditorialWorkspaceHeader from "../components/EditorialWorkspaceHeader";
 import { getCountryCode } from "../lib/countryFlags";
 import {
@@ -75,7 +75,9 @@ function DashboardPage({ prospects = [] }) {
   const [selectedPlayerId, setSelectedPlayerId] = useState(() =>
     previousPlayer(owner),
   );
-  const [selectedPlayerDetail, setSelectedPlayerDetail] = useState(null);
+  const [selectedPlayerDetail, setSelectedPlayerDetail] = useState(() =>
+    getFreshCard(owner, token, selectedPlayerId),
+  );
   const [returnCard, setReturnCard] = useState(() =>
     getCardPreview(owner, token, selectedPlayerId),
   );
@@ -299,7 +301,7 @@ function DashboardPage({ prospects = [] }) {
     if (id && id === selectedPlayerId && !selectedPlayerDetail)
       setRetry((n) => n + 1);
     detailVersion.current++;
-    setSelectedPlayerDetail(null);
+    setSelectedPlayerDetail(getFreshCard(owner, token, id));
     setReturnCard(getCardPreview(owner, token, id));
     setDetailError(false);
     setSelectedPlayerId(id);

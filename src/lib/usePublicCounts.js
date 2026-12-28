@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cachedTotals, sharedRead } from "./dashboardSession";
 import { loadPublicCounts } from "./liveProspects";
+import { publicReadTime } from "./publicReadCache";
 
 const format = new Intl.NumberFormat("en-CA");
 const interval = 5 * 60_000;
@@ -37,8 +38,9 @@ export function usePublicCounts() {
         // Keep the last good numbers, or the non-numeric copy on first load.
       } finally {
         busy = false;
-        const delay = fresh
-          ? Math.max(1000, cached.time + interval - Date.now())
+        const readTime = fresh ? cached.time : (publicReadTime("stats") ?? publicReadTime("counts"));
+        const delay = readTime !== null
+          ? Math.max(1000, readTime + interval - Date.now())
           : interval;
         next = Date.now() + delay;
         if (active) timer = setTimeout(refresh, delay + 1);

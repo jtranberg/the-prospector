@@ -1,3 +1,7 @@
+import { readPublic, peekPublicRead } from "./publicReadCache.js";
+import { invalidateDashboardTotals } from "./dashboardSession.js";
+import { invalidatePlayerPreviews } from "./returnPreview.js";
+
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 
@@ -137,10 +141,18 @@ export async function enrichProspectById(id, token) {
     throw error;
   }
 
+  invalidateDashboardTotals();
+  invalidatePlayerPreviews();
   return data;
 }
 
-export async function loadPublicCounts() {
+export function loadPublicCounts() {
+  const stats = peekPublicRead("stats");
+  if (stats) return Promise.resolve({ total: stats.total, countries: stats.countries });
+  return readPublic("counts", fetchPublicCounts);
+}
+
+async function fetchPublicCounts() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -155,7 +167,11 @@ export async function loadPublicCounts() {
   }
 }
 
-export async function loadProspectStats() {
+export function loadProspectStats() {
+  return readPublic("stats", fetchProspectStats);
+}
+
+async function fetchProspectStats() {
   const url = `${API_BASE}/api/prospects/stats`;
 
   console.log("LOADING PROSPECT STATS FROM:", url);
@@ -181,7 +197,11 @@ export async function loadProspectStats() {
   return data;
 }
 
-export async function loadNationalityStats() {
+export function loadNationalityStats() {
+  return readPublic("nationalities", fetchNationalityStats);
+}
+
+async function fetchNationalityStats() {
   const url = `${API_BASE}/api/prospects/stats/nationalities`;
 
   console.log("LOADING NATIONALITY STATS FROM:", url);
@@ -207,7 +227,11 @@ export async function loadNationalityStats() {
   return data.nationalities || [];
 }
 
-export async function loadPositionStats() {
+export function loadPositionStats() {
+  return readPublic("positions", fetchPositionStats);
+}
+
+async function fetchPositionStats() {
   const url = `${API_BASE}/api/prospects/stats/positions`;
 
   console.log("LOADING POSITION STATS FROM:", url);
@@ -233,7 +257,11 @@ export async function loadPositionStats() {
   return data.positions || [];
 }
 
-export async function loadPipelineSummary() {
+export function loadPipelineSummary() {
+  return readPublic("pipeline", fetchPipelineSummary);
+}
+
+async function fetchPipelineSummary() {
   const url = `${API_BASE}/api/prospects/pipeline-summary`;
 
   console.log("LOADING PIPELINE SUMMARY FROM:", url);
