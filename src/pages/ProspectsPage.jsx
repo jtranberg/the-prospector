@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { cachedTotals } from "../lib/dashboardSession";
+import { getPagePreview, savePagePreview, getStatsPreview, saveStatsPreview } from "../lib/returnPreview";
 import { Link } from "react-router-dom";
 
 import ProspectTable from "../components/ProspectTable";
@@ -15,9 +17,9 @@ const PAGE_SIZE = 50;
 
 const PROSPECT_LIST_STATE_KEY = "prospect-database-list-state";
 
-function loadProspectListState() {
+function loadProspectListState(owner) {
   try {
-    const saved = sessionStorage.getItem(PROSPECT_LIST_STATE_KEY);
+    const saved = sessionStorage.getItem(PROSPECT_LIST_STATE_KEY + ":" + owner);
     return saved ? JSON.parse(saved) : {};
   } catch {
     return {};
@@ -25,10 +27,13 @@ function loadProspectListState() {
 }
 
 function ProspectsPage() {
-  const initialListState = useMemo(() => loadProspectListState(), []);
-
-  const [dbStats, setDbStats] = useState(null);
-  const [prospects, setProspects] = useState([]);
+  const { user, token } = useAuth();
+  const owner = String(user?._id || user?.id || "");
+  const initialListState = useMemo(() => loadProspectListState(owner), [owner]);
+  const initialQueryKey = JSON.stringify([initialListState.page || 1, initialListState.sort || "points", initialListState.activeSearchTerm || ""]);
+  const [initialPreview] = useState(() => getPagePreview(owner, token, initialQueryKey));
+  const [dbStats, setDbStats] = useState(() => cachedTotals()?.stats ?? getStatsPreview(owner, token));
+  const [prospects, setProspects] = useState(initialPreview?.players ?? []);
   const [page, setPage] = useState(initialListState.page || 1);
   const [sort, setSort] = useState(initialListState.sort || "points");
 
@@ -39,34 +44,41 @@ function ProspectsPage() {
   const [activeSearchTerm, setActiveSearchTerm] = useState(
     initialListState.activeSearchTerm || "",
   );
-  const [searchTotal, setSearchTotal] = useState(0);
+  const [searchTotal, setSearchTotal] = useState(initialPreview?.total ?? 0);
 
-  const [loadingPage, setLoadingPage] = useState(false);
-
-  const { user } = useAuth();
+  const [loadingPage, setLoadingPage] = useState(!initialPreview);
+  const [pageError, setPageError] = useState("");
 
   const workspaceName =
     user?.workspaceName?.trim() ||
     (user?.name ? `${user.name}'s Prospector` : "Prospect Database");
 
   useEffect(() => {
+    let active = true;
     async function loadStats() {
       try {
-        const stats = await loadProspectStats();
+        const stats = cachedTotals()?.stats ?? await loadProspectStats();
+        if (!active) return;
+        saveStatsPreview(owner, token, stats);
         setDbStats(stats);
       } catch (error) {
         console.error("Unable to load prospect stats:", error);
       }
     }
-
     loadStats();
-  }, []);
+    return () => { active = false; };
+  }, [owner, token]);
 
   useEffect(() => {
+    let active = true;
+    const queryKey = JSON.stringify([page, sort, activeSearchTerm]);
+    const saved = getPagePreview(owner, token, queryKey);
+    setPageError("");
+    setProspects(saved?.players ?? []);
+    setSearchTotal(saved?.total ?? 0);
+    setLoadingPage(!saved);
     async function loadPage() {
       try {
-        setLoadingPage(true);
-
         const data = await loadProspectPage({
           page,
           limit: PAGE_SIZE,
@@ -74,31 +86,41 @@ function ProspectsPage() {
           q: activeSearchTerm,
         });
 
-        setProspects(data.players || data.prospects || []);
-        setSearchTotal(data.total || 0);
+        if (!active) return;
+        const players = data.players || data.prospects || [];
+        const total = data.total || 0;
+        savePagePreview(owner, token, queryKey, players, total);
+        setProspects(players);
+        setSearchTotal(total);
       } catch (error) {
+        if (!active) return;
         console.error("Unable to load prospect page:", error);
+        savePagePreview(owner, token, queryKey, null, 0);
+        setPageError("Unable to load prospects. Please try again.");
         setProspects([]);
         setSearchTotal(0);
       } finally {
-        setLoadingPage(false);
+        if (active) setLoadingPage(false);
       }
     }
-
     loadPage();
-  }, [page, sort, activeSearchTerm]);
+    return () => { active = false; };
+  }, [owner, token, page, sort, activeSearchTerm]);
 
   useEffect(() => {
-    sessionStorage.setItem(
-      PROSPECT_LIST_STATE_KEY,
-      JSON.stringify({
-        page,
-        sort,
-        searchTerm,
-        activeSearchTerm,
-      }),
-    );
-  }, [page, sort, searchTerm, activeSearchTerm]);
+    if (!owner) return;
+    try {
+      sessionStorage.setItem(
+        PROSPECT_LIST_STATE_KEY + ":" + owner,
+        JSON.stringify({
+          page,
+          sort,
+          searchTerm,
+          activeSearchTerm,
+        }),
+      );
+    } catch { /* storage may be disabled */ }
+  }, [owner, page, sort, searchTerm, activeSearchTerm]);
 
   const activeTotal = activeSearchTerm ? searchTotal : dbStats?.total || 0;
 
@@ -268,7 +290,9 @@ function ProspectsPage() {
           </div>
         </div>
 
-        {loadingPage ? (
+        {pageError ? (
+          <p className="error-text" role="alert">{pageError}</p>
+        ) : loadingPage ? (
           <p className="muted">Loading prospects...</p>
         ) : prospects.length > 0 ? (
           <div

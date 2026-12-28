@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, canUseInvitationRole, INVITE_ROLES, INVITE_RECIPIENT_ROLES } from "../src/api/lib/invitationPolicy.js";
 
-const form = { playerName: "  Alex   Smith  ", recipientEmail: " Parent@Example.com ", permission: true, creditRequested: true };
+const form = { playerName: "  Alex   Smith  ", recipientEmail: " Parent@Example.com ", creditRequested: true };
 describe("Invitation policy", () => {
   it("allows all five roles and paid or trialing memberships", () => {
     assert.equal(INVITE_ROLES.size, 5);
@@ -29,9 +29,12 @@ describe("Invitation policy", () => {
     assert.throws(() => validateInvitation({ ...form, recipientRole: "ADMIN" }, "scout@example.com"));
     assert.throws(() => validateInvitation({ ...form, recipientRole: ["PLAYER"] }, "scout@example.com"));
   });
-  it("rejects self-invitations, missing permission and invalid input", () => {
+  it("allows a standard invitation without an email permission checkbox", () => {
+    assert.equal(validateInvitation(form, "scout@example.com").recipientEmail, "parent@example.com");
+    assert.equal(validateInvitation({ ...form, permission: false }, "scout@example.com").recipientEmail, "parent@example.com");
+  });
+  it("rejects self-invitations and invalid input", () => {
     assert.throws(() => validateInvitation(form, "PARENT@example.com"));
-    assert.throws(() => validateInvitation({ ...form, permission: false }, "scout@example.com"));
     assert.throws(() => validateInvitation({ ...form, recipientEmail: "invalid" }, "scout@example.com"));
     assert.throws(() => validateInvitation({ ...form, playerName: "x".repeat(101) }, "scout@example.com"));
   });

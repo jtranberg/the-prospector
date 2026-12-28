@@ -40,7 +40,7 @@ afterEach(() => {
 });
 afterAll(disconnectTestDb);
 
-const inviteBody = { playerName: "Test Athlete", recipientEmail: "parent@example.com", permission: true, creditRequested: true };
+const inviteBody = { playerName: "Test Athlete", recipientEmail: "parent@example.com", creditRequested: true };
 async function register(email, workspaceType = "FAN", status = "trialing", platformRole = "USER") {
   const response = await request(app).post("/api/auth/register").send({
     name: workspaceType + " Test", workspaceType, email, workspaceName: workspaceType + " Home",
@@ -75,6 +75,15 @@ describe("Player invitation API", () => {
     const sender = await register("sender@example.com", "FAN", "inactive");
     await auth(request(app).post("/api/player-invitations/send"), sender).send(inviteBody).expect(403);
     expect(await PlayerInvitation.countDocuments()).toBe(0);
+  });
+
+  it("sends a standard invitation without an email permission checkbox", async () => {
+    const sender = await register("sender@example.com");
+    await auth(request(app).post("/api/player-invitations/send"), sender)
+      .send({ ...inviteBody, recipientRole: "FAN" }).expect(201);
+    const saved = await PlayerInvitation.findOne({ recipientEmail: inviteBody.recipientEmail }).lean();
+    expect(saved.status).toBe("sent");
+    expect(saved.recipientRole).toBe("FAN");
   });
 
   it("requires a guardian-addressed youth invite and a Family account before acceptance", async () => {

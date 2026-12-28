@@ -26,7 +26,6 @@ export function validateInvitation(body, senderEmail) {
     throw new Error("Enter a valid recipient email address.");
   }
   if (recipientEmail === normalizeEmail(senderEmail)) throw new Error("You cannot invite your own email address.");
-  if (body?.permission !== true) throw new Error("Confirm you have permission to email this invitation. For minors, invite their parent or guardian.");
   const recipientRole = body?.recipientRole;
   if (recipientRole !== undefined && !INVITE_RECIPIENT_ROLES.has(recipientRole)) {
     throw new Error("Choose a valid intended recipient role.");

@@ -1,4 +1,5 @@
 import "./DashboardRink.css";
+import { getCardPreview, saveCardPreview, invalidatePlayerPreviews } from "../lib/returnPreview";
 import EditorialWorkspaceHeader from "../components/EditorialWorkspaceHeader";
 import { getCountryCode } from "../lib/countryFlags";
 import {
@@ -75,6 +76,9 @@ function DashboardPage({ prospects = [] }) {
     previousPlayer(owner),
   );
   const [selectedPlayerDetail, setSelectedPlayerDetail] = useState(null);
+  const [returnCard, setReturnCard] = useState(() =>
+    getCardPreview(owner, token, selectedPlayerId),
+  );
   const [detailLoading, setDetailLoading] = useState(false);
 
   const [dbStats, setDbStats] = useState(initial?.stats ?? null);
@@ -126,7 +130,8 @@ function DashboardPage({ prospects = [] }) {
       String(player.eliteId || player.id) === String(selectedPlayerId),
   );
 
-  const displayPlayer = selectedPlayerDetail || selectedPlayer;
+  const showingReturnCard = !selectedPlayerDetail && Boolean(returnCard);
+  const displayPlayer = selectedPlayerDetail || returnCard || selectedPlayer;
   const nationality = String(displayPlayer?.nationality || "").trim();
   const flagCode =
     getCountryCode(nationality) ||
@@ -295,6 +300,7 @@ function DashboardPage({ prospects = [] }) {
       setRetry((n) => n + 1);
     detailVersion.current++;
     setSelectedPlayerDetail(null);
+    setReturnCard(getCardPreview(owner, token, id));
     setDetailError(false);
     setSelectedPlayerId(id);
     setShowScoutNotes(false);
@@ -374,10 +380,14 @@ function DashboardPage({ prospects = [] }) {
     try {
       setEnrichLoading(true);
 
+      invalidatePlayerPreviews();
       await enrichProspectById(selectedPlayerId, token);
 
       const detail = await loadProspectById(selectedPlayerId);
-      if (version === detailVersion.current) setSelectedPlayerDetail(detail);
+      if (version === detailVersion.current) {
+        saveCardPreview(owner, token, detail);
+        setSelectedPlayerDetail(detail);
+      }
 
       trackEvent("player_enriched", {
         card_mode: "scout",
@@ -404,6 +414,7 @@ function DashboardPage({ prospects = [] }) {
       setSearchError("");
       choosePlayer("");
 
+      invalidatePlayerPreviews();
       await enrichProspectById(cleanId, token);
 
       const detail = await loadProspectById(cleanId);
@@ -411,6 +422,7 @@ function DashboardPage({ prospects = [] }) {
       if (version !== searchVersion.current) return;
       rememberPlayer(owner, cleanId);
       setSelectedPlayerId(cleanId);
+      saveCardPreview(owner, token, detail);
       setSelectedPlayerDetail(detail);
 
       trackEvent("player_enriched", {
@@ -449,16 +461,22 @@ function DashboardPage({ prospects = [] }) {
     const version = ++detailVersion.current;
     setDetailLoading(true);
     setDetailError(false);
-    sharedRead("player:" + owner + ":" + selectedPlayerId, () =>
+    sharedRead("player:" + owner + ":" + token + ":" + selectedPlayerId, () =>
       loadProspectById(selectedPlayerId),
     )
       .then((detail) => {
         if (version !== detailVersion.current) return;
         if (!detail) throw new Error("Player unavailable");
+        saveCardPreview(owner, token, detail);
         setSelectedPlayerDetail(detail);
+        setReturnCard(null);
       })
       .catch(() => {
-        if (version === detailVersion.current) setDetailError(true);
+        if (version === detailVersion.current) {
+          saveCardPreview(owner, token, null);
+          setReturnCard(null);
+          setDetailError(true);
+        }
       })
       .finally(() => {
         if (version === detailVersion.current) setDetailLoading(false);
@@ -466,7 +484,7 @@ function DashboardPage({ prospects = [] }) {
     return () => {
       detailVersion.current++;
     };
-  }, [owner, selectedPlayerId, selectedPlayerDetail, retry]);
+  }, [owner, token, selectedPlayerId, selectedPlayerDetail, retry]);
 
   useEffect(() => {
     if (
@@ -801,7 +819,7 @@ function DashboardPage({ prospects = [] }) {
         )}
       </section>
 
-      {detailLoading && (
+      {detailLoading && !showingReturnCard && (
         <section className="dashboard-card">
           <p>Loading player details…</p>
         </section>
@@ -866,7 +884,7 @@ function DashboardPage({ prospects = [] }) {
                 className="button-link"
                 type="button"
                 onClick={handleEnrich}
-                disabled={enrichLoading || searchLoading || detailLoading}
+                disabled={enrichLoading || searchLoading || detailLoading || showingReturnCard}
               >
                 {enrichLoading ? "Enriching..." : "Enrich Player"}
               </button>
@@ -874,6 +892,7 @@ function DashboardPage({ prospects = [] }) {
               <button
                 className="button-link publish-button"
                 type="button"
+                disabled={showingReturnCard}
                 onClick={() =>
                   publishPlayerCard(displayPlayer, {
                     totalProspects: dbStats?.total ?? "226,000+",
@@ -971,8 +990,9 @@ function DashboardPage({ prospects = [] }) {
 
           <div className="hockey-card-frame">
             <ProspectCard
-              key={selectedPlayerId}
+              key={showingReturnCard ? selectedPlayerId + ":preview" : selectedPlayerId}
               player={displayPlayer}
+              showScoutIntel={showingReturnCard ? false : undefined}
               getProspectScore={getProspectScore}
               showEnrich={false}
             />

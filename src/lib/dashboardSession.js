@@ -1,4 +1,6 @@
-// Store aggregate counts only. Individual profiles and scout notes always come
+import { resetReturnPreviews } from "./returnPreview.js";
+
+// Store aggregate counts only in session storage. Fresh individual profiles and scout notes always come
 // from the API. Remember just the selection for this account in this tab.
 const totalsKey = "usp:dashboard:totals:v1";
 const selectionKey = "usp:dashboard:selection:v1";
@@ -22,11 +24,12 @@ function write(key, value) {
 }
 
 export function clearSelection() {
+  resetReturnPreviews();
   write(selectionKey, null);
 }
 
 export function rememberPlayer(owner, id) {
-  if (!owner || !id) return clearSelection();
+  if (!owner || !id) return write(selectionKey, null);
   write(selectionKey, { owner, id: String(id) });
 }
 

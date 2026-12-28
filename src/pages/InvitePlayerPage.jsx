@@ -17,7 +17,7 @@ const ROLE_CHOICES = [
   { value: "MEDIA", title: "Media", detail: "Tell the stories behind the game", image: "media" },
 ];
 const STEPS = ["Choose recipient", "Invitation details", "Review & send"];
-const EMPTY = { playerName: "", recipientEmail: "", recipientRole: "", permission: false, guardianRecipient: false, creditRequested: true, photo: null, photoPermission: false };
+const EMPTY = { playerName: "", recipientEmail: "", recipientRole: "", guardianRecipient: false, creditRequested: true, photo: null, photoPermission: false };
 
 async function request(path, token, body) {
   const response = await fetch(API + "/api/player-invitations/" + path, {
@@ -296,8 +296,7 @@ export default function InvitePlayerPage() {
               </div>
               {youthDraft && <label className="invite-check"><input type="checkbox" name="guardianRecipient" checked={form.guardianRecipient} onChange={change} required /> Confirm this invitation goes to the parent or legal guardian, not the youth player.</label>}
               <label className="invite-check"><input type="checkbox" name="creditRequested" checked={form.creditRequested} onChange={change} /> Request Genesis contributor recognition, subject to the recipient’s consent and player verification.</label>
-              <label className="invite-check"><input type="checkbox" name="permission" checked={form.permission} onChange={change} required /> I have permission to email this invitation to the recipient.</label>
-              <p className="invite-note">No permission yet? Share the public website or flyer in person instead.</p>
+              <p className="invite-note">Only invite people you may contact. The recipient decides whether to accept.</p>
               {!hasAccess && <div className="invite-trial"><strong>14 days free for new members</strong><p>{user ? "Activate your own membership first." : "Create your own account first."} Your draft stays in this tab during signup and checkout. Return here to review and send with your member ID.</p></div>}
               <div className="invite-action-row"><button className="button-link secondary" type="button" disabled={busy} onClick={() => { setError(""); setStep(2); }}>Edit details</button><button className="button-link" disabled={busy || photoBusy} type="submit">{busy ? "Sending…" : hasAccess ? "Send invitation" : "Start my 14-day trial"}</button></div>
               {!user && <button className="button-link secondary" type="button" onClick={e => { if (e.currentTarget.form.reportValidity()) continueTrial("/login"); }}>Already a member? Sign in</button>}

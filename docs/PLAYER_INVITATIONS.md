@@ -2,7 +2,7 @@
 Adds the public /invite entry point to the rink and classic homepages, app navigation, and empty database search. All five current individual workspace roles can send and accept. No new public profile is created automatically.
 
 ## How it works
-1. A visitor prepares the player's name, recipient email, permission and optional photo.
+1. A visitor prepares the player's name, recipient email and optional photo. A standard invitation does not require a separate email permission checkbox; send only to appropriate recipients. Photo permission and youth guardian confirmation are still required where applicable.
 2. A new member registers (existing Turnstile), selects a role and uses existing Stripe checkout. After the verified webhook activates a trial, the billing success screen returns to /invite. Existing members skip checkout. The draft is held for up to two hours in the same tab's session storage. The user explicitly confirms Send after membership becomes active.
 3. Resend sends a single email with an invitation link, valid 14 days. The link holds a random token in its URL fragment; only its SHA-256 hash is stored server-side. Optional photo attachment is resized/re-encoded in-browser, permission-gated, size-limited and not retained by the application or added to public profiles. The recipient's mailbox retains any delivered attachment.
 4. Recipient signs in with the invited email, starts an existing membership trial if needed, and explicitly accepts. A Player or Family member may also request a profile for verification, attesting that they are the adult player or authorized parent/guardian. Recognition is optional on both sides.
