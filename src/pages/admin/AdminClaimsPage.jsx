@@ -1,3 +1,4 @@
+import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -177,7 +178,7 @@ export default function AdminClaimsPage() {
 
   if (!isAdmin) {
     return (
-      <main className="app-shell">
+      <main className="app-shell editorial-dashboard editorial-admin">
         <section className="dashboard-card">
           <p className="eyebrow">Admin</p>
           <h1>Access Restricted</h1>
@@ -190,8 +191,9 @@ export default function AdminClaimsPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card">
+    <main className="app-shell editorial-dashboard editorial-admin editorial-claims">
+      <EditorialAdminNav />
+      <header className="editorial-operations-header">
         <p className="eyebrow">Admin Dashboard</p>
         <h1>Player Claim Approvals</h1>
 
@@ -203,7 +205,7 @@ export default function AdminClaimsPage() {
         {loading && <p className="muted">Loading player claims...</p>}
         {error && <p className="error-text">{error}</p>}
         {actionMessage && <p className="success-text">{actionMessage}</p>}
-      </section>
+      </header>
 
       <section className="dashboard-card">
         <div className="section-header">
@@ -260,7 +262,7 @@ export default function AdminClaimsPage() {
                 </div>
 
                 {(claim.status === "pending" || approvalNeedsCompletion) && (
-                  <section className="dashboard-card">
+                  <section className="dashboard-card editorial-verification-panel">
                     <h4>Independent verification</h4>
                     {!claim.consent?.consentedAt ? <p className="error-text">Missing updated consent. Ask claimant to resubmit before approval.</p> : <>
                       <p>Applicant: {claim.consent.capacity === "parent_guardian" ? "Legal parent/guardian" : "Adult athlete"}</p>

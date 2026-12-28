@@ -1,0 +1,376 @@
+/* Account and administration pages. Shared editorial tokens are defined in
+   EditorialWorkspace.css; the role dashboards and player cards are unaffected. */
+
+#root:has(main.editorial-dashboard.editorial-admin) {
+  max-width: 1440px;
+}
+.editorial-dashboard.app-shell.editorial-admin {
+  width: min(1280px, calc(100% - 48px));
+}
+
+/* A compact in-context navigation for administrators only. */
+.editorial-admin .editorial-admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--editorial-border);
+}
+.editorial-admin .editorial-admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  color: var(--editorial-muted);
+  border-bottom: 3px solid transparent;
+  font: 650 14px/1.4 system-ui, sans-serif;
+  text-decoration: none;
+  text-align: left;
+}
+.editorial-admin .editorial-admin-nav a[aria-current="page"] {
+  color: var(--editorial-accent);
+  border-bottom-color: var(--editorial-accent);
+}
+.editorial-admin .editorial-admin-nav a:hover {
+  color: #fff;
+  background: #101e2b;
+}
+
+/* Clear document-style headings rather than decorative game banners. */
+.editorial-admin .editorial-operations-header {
+  padding: clamp(22px, 3.5vw, 44px);
+  margin: 0 0 22px;
+  background: #0b1928;
+  border: 1px solid var(--editorial-border);
+  border-bottom: 3px solid var(--editorial-accent);
+  border-radius: 4px;
+  text-align: left;
+}
+.editorial-admin .editorial-operations-header .eyebrow {
+  color: var(--editorial-accent);
+  font: 700 11px/1.4 system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.editorial-admin .editorial-operations-header h1,
+.editorial-dashboard.app-shell.editorial-account .auth-card h1,
+.editorial-dashboard.app-shell.editorial-admin > .dashboard-card h1 {
+  color: #fff;
+  font: italic 900 clamp(30px, 4vw, 50px)/1.08 EditorialRink, Impact, system-ui, sans-serif;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-align: left;
+  margin: 0 0 14px;
+}
+.editorial-admin .editorial-operations-header p:not(.eyebrow) {
+  max-width: 75ch;
+  color: var(--editorial-muted);
+  font: 400 15px/1.65 system-ui, sans-serif;
+  margin: 0 0 12px;
+}
+.editorial-admin .editorial-operations-header p:last-child { margin-bottom: 0; }
+.editorial-admin .editorial-operations-header .button-link { margin-top: 8px; }
+.editorial-admin .editorial-operations-header .error-text { color: #ffbaba; }
+.editorial-admin .editorial-operations-header .success-text { color: #a7e8c3; }
+
+/* Admin review records, explicit verification and action boundaries. */
+.editorial-dashboard.app-shell.editorial-admin .claim-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.editorial-dashboard.app-shell.editorial-admin .claim-card,
+.editorial-dashboard.app-shell.editorial-account .claim-card {
+  display: block;
+  padding: clamp(16px, 2.5vw, 26px);
+  background: #0b1723;
+  border: 1px solid var(--editorial-border);
+  border-radius: 4px;
+  box-shadow: none;
+  margin: 0 0 14px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.editorial-admin .claim-list .claim-card:last-child { margin-bottom: 0; }
+.editorial-admin .claim-card h3 {
+  color: #fff;
+  font: 700 clamp(19px, 2.2vw, 25px)/1.25 system-ui, sans-serif;
+  letter-spacing: -.02em;
+  margin: 0 0 12px;
+}
+.editorial-admin .claim-card p,
+.editorial-account .claim-card p { margin: 6px 0; }
+.editorial-admin .claim-card .dashboard-actions,
+.editorial-account .claim-card .dashboard-actions {
+  padding-top: 16px;
+  margin-top: 12px;
+  border-top: 1px solid var(--editorial-border);
+}
+.editorial-dashboard.app-shell.editorial-admin .editorial-verification-panel {
+  background: #101e2b;
+  border: 1px solid var(--editorial-border);
+  text-align: left;
+  margin: 18px 0 0;
+}
+.editorial-admin .editorial-verification-panel h4 {
+  color: var(--editorial-text);
+  font: 700 17px/1.4 system-ui, sans-serif;
+  margin: 0 0 12px;
+}
+.editorial-admin .editorial-verification-panel label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--editorial-text);
+  font: 400 14px/1.55 system-ui, sans-serif;
+}
+.editorial-admin .editorial-verification-panel label:has(textarea) {
+  display: grid;
+  gap: 8px;
+}
+.editorial-admin .editorial-verification-panel textarea {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+}
+.editorial-admin .editorial-verification-panel input[type="checkbox"],
+.editorial-account input[type="checkbox"],
+.editorial-admin input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--editorial-accent);
+}
+.editorial-dashboard.app-shell.editorial-admin .claim-card .family-player-search {
+  margin-top: 18px;
+}
+.editorial-admin .claim-card .family-player-search label {
+  flex: 1 1 100%;
+  color: var(--editorial-muted);
+  font-size: 14px;
+  text-align: left;
+}
+.editorial-admin .editorial-admin-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.editorial-dashboard.app-shell.editorial-admin .editorial-admin-tools > .dashboard-card { margin-top: 0; }
+.editorial-dashboard.app-shell.editorial-media-admin .dashboard-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+/* Account and payment screens: a calm, readable single-column form. */
+.editorial-dashboard.app-shell.editorial-account {
+  padding-top: 24px;
+}
+.editorial-dashboard.app-shell.editorial-account > .auth-card {
+  width: min(100%, 640px);
+  max-width: 640px;
+  padding: clamp(20px, 4vw, 40px);
+  margin: 0 auto;
+  text-align: left;
+  border-top: 3px solid var(--editorial-accent);
+}
+.editorial-dashboard.app-shell.editorial-sign-in > .auth-card,
+.editorial-dashboard.app-shell.editorial-security > .auth-card {
+  width: min(100%, 560px);
+}
+.editorial-dashboard.app-shell.editorial-registration > .auth-card {
+  width: min(100%, 700px);
+  max-width: 700px;
+}
+.editorial-dashboard.app-shell.editorial-billing > .auth-card {
+  width: min(100%, 840px);
+  max-width: 840px;
+}
+.editorial-dashboard.app-shell.editorial-danger > .auth-card {
+  border-top-color: #df7777;
+}
+.editorial-dashboard.app-shell.editorial-danger > .auth-card .eyebrow {
+  color: #ffb4b4;
+}
+.editorial-dashboard.app-shell.editorial-danger .auth-form button[type="submit"] {
+  color: #fff;
+  background: #8d343e;
+  border-color: #f0a0a7;
+}
+.editorial-dashboard.app-shell.editorial-danger .auth-form button[type="submit"]:not(:disabled):hover {
+  background: #a8414e;
+  border-color: #ffd2d2;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-form,
+.editorial-dashboard.app-shell.editorial-admin .auth-form {
+  text-align: left;
+  margin: 20px 0;
+  gap: 18px;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-form label,
+.editorial-dashboard.app-shell.editorial-admin .auth-form label {
+  color: var(--editorial-text);
+  font: 650 14px/1.4 system-ui, sans-serif;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-form label:has(input[type="checkbox"]),
+.editorial-dashboard.app-shell.editorial-admin .auth-form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-form small,
+.editorial-dashboard.app-shell.editorial-admin .auth-form small {
+  font: 400 12px/1.5 system-ui, sans-serif;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-form button[type="submit"],
+.editorial-dashboard.app-shell.editorial-admin .auth-form button[type="submit"],
+.editorial-dashboard.app-shell.editorial-checkout .auth-card > button,
+.editorial-dashboard.app-shell.editorial-claims .claim-card .dashboard-actions button:not(.secondary),
+.editorial-dashboard.app-shell.editorial-media-admin .dashboard-actions button:not(.secondary) {
+  background: var(--editorial-accent);
+  border-color: var(--editorial-accent);
+  color: #081722;
+}
+.editorial-dashboard.app-shell.editorial-danger .auth-form button[type="submit"] {
+  background: #8d343e;
+  border-color: #f0a0a7;
+  color: #fff;
+}
+.editorial-dashboard.app-shell.editorial-account .auth-card a:not(.button-link) {
+  color: var(--editorial-accent);
+  text-underline-offset: .2em;
+}
+.editorial-account .subscription-price {
+  border-block: 1px solid var(--editorial-border);
+  margin: 22px 0;
+  padding: 18px 0;
+  color: var(--editorial-text);
+  font-variant-numeric: tabular-nums;
+}
+.editorial-account .subscription-price strong {
+  font: 700 clamp(28px, 4vw, 42px)/1.15 system-ui, sans-serif;
+}
+.editorial-account .subscription-price span {
+  color: var(--editorial-muted);
+  margin-left: 5px;
+}
+.editorial-account .subscription-features {
+  color: var(--editorial-muted);
+  text-align: left;
+  list-style: disc;
+  padding-inline-start: 20px;
+  line-height: 1.7;
+  margin: 18px 0 24px;
+}
+
+/* Trial analytics, scoped to this report; all values and filters stay intact. */
+.editorial-admin.trial-analytics [role="status"] {
+  text-align: left;
+  color: var(--editorial-muted);
+  margin-top: 16px;
+}
+.editorial-admin.trial-analytics .trial-filters {
+  gap: 12px;
+  align-items: flex-end;
+}
+.editorial-admin.trial-analytics .trial-filters input,
+.editorial-admin.trial-analytics .trial-filters select {
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid #4c6577;
+  border-radius: 4px;
+  background: #0a1622;
+  color: var(--editorial-text);
+}
+.editorial-admin.trial-analytics .trial-filters button[type="submit"] {
+  background: var(--editorial-accent);
+  border-color: var(--editorial-accent);
+  color: #081722;
+}
+.editorial-admin.trial-analytics .trial-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 1px;
+  border: 1px solid var(--editorial-border);
+  background: var(--editorial-border);
+}
+.editorial-admin.trial-analytics .trial-summary div {
+  padding: 18px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: #0b1723;
+  text-align: left;
+}
+.editorial-admin.trial-analytics .trial-summary strong {
+  color: var(--editorial-text);
+  font: 650 clamp(23px, 2.5vw, 34px)/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+}
+.editorial-admin.trial-analytics .trial-summary span { color: var(--editorial-muted); font-size: 12px; line-height: 1.45; }
+.editorial-admin.trial-analytics .trial-note {
+  color: var(--editorial-muted);
+  font: 400 13px/1.6 system-ui, sans-serif;
+  text-align: left;
+  max-width: 100ch;
+}
+.editorial-admin.trial-analytics .trial-table-wrap {
+  margin-top: 20px;
+  border: 1px solid var(--editorial-border);
+  border-radius: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.editorial-admin.trial-analytics .trial-table-wrap table {
+  background: #0b1723;
+  width: 100%;
+  min-width: 1020px;
+}
+.editorial-admin.trial-analytics .trial-table-wrap caption {
+  background: var(--editorial-surface);
+  font: 700 18px/1.4 system-ui, sans-serif;
+  color: var(--editorial-text);
+}
+.editorial-admin.trial-analytics .trial-table-wrap th {
+  background: #142636;
+  color: var(--editorial-muted);
+  padding: 13px 16px;
+  border-bottom: 2px solid var(--editorial-border);
+  font: 700 11px/1.3 system-ui, sans-serif;
+  letter-spacing: .07em;
+}
+.editorial-admin.trial-analytics .trial-table-wrap td {
+  border-bottom: 1px solid var(--editorial-border);
+  padding: 16px;
+  font: 400 14px/1.5 system-ui, sans-serif;
+}
+.editorial-admin.trial-analytics .trial-table-wrap td span {
+  color: var(--editorial-muted);
+  font: 400 13px/1.5 system-ui, sans-serif;
+}
+.editorial-admin.trial-analytics .trial-table-wrap tbody tr:hover { background: #122535; }
+.editorial-admin.trial-analytics .trial-pagination { color: var(--editorial-muted); }
+
+@media (max-width: 760px) {
+  .editorial-dashboard.app-shell.editorial-admin { width: calc(100% - 24px); }
+  .editorial-admin .editorial-admin-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .editorial-admin .editorial-admin-nav a {
+    flex: 0 0 auto;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .editorial-admin .editorial-admin-tools { grid-template-columns: 1fr; }
+  .editorial-dashboard.app-shell.editorial-account { padding-top: 8px; }
+  .editorial-dashboard.app-shell.editorial-account > .auth-card { padding: 22px 18px; }
+  .editorial-admin.trial-analytics .trial-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editorial-admin.trial-analytics .trial-filters label { flex-basis: 100%; }
+}

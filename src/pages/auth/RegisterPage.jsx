@@ -1,3 +1,5 @@
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialAccount.css";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -336,7 +338,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell editorial-dashboard editorial-account editorial-registration">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">{labels.eyebrow}</p>
         <h1>Register</h1>

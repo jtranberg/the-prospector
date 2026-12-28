@@ -1,3 +1,4 @@
+import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -164,7 +165,7 @@ export default function TrialAnalyticsPage() {
 
   if (!isAdmin) {
     return (
-      <main className="app-shell">
+      <main className="app-shell editorial-dashboard editorial-admin">
         <h1>Trial Activity</h1>
         <p>Administrator access is required.</p>
       </main>
@@ -172,8 +173,9 @@ export default function TrialAnalyticsPage() {
   }
 
   return (
-    <main className="app-shell trial-analytics">
-      <header className="dashboard-card">
+    <main className="app-shell trial-analytics editorial-dashboard editorial-admin editorial-trial-admin">
+      <EditorialAdminNav />
+      <header className="editorial-operations-header">
         <p className="eyebrow">
           Platform administration
         </p>

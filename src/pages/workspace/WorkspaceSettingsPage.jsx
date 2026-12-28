@@ -1,3 +1,5 @@
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialAccount.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -60,8 +62,8 @@ export default function WorkspaceSettingsPage() {
   }
 
   return (
-    <main>
-      <section>
+    <main className="app-shell editorial-dashboard editorial-account editorial-workspace-settings">
+      <section className="dashboard-card auth-card">
         <p className="eyebrow">Workspace Settings</p>
 
         <h1>My Prospector</h1>

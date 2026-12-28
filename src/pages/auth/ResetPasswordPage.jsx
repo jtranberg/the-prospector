@@ -1,3 +1,5 @@
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialAccount.css";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -68,7 +70,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell editorial-dashboard editorial-account editorial-security">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">Account Recovery</p>
 

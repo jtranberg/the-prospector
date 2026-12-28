@@ -1,3 +1,5 @@
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialAccount.css";
 // src/pages/billing/BillingSuccessPage.jsx
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -84,7 +86,7 @@ export default function BillingSuccessPage() {
   if (hasAccess && readInvitationSession()) return <Navigate to="/invite" replace />;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell editorial-dashboard editorial-account editorial-confirmation">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">Trial Confirmed</p>
 

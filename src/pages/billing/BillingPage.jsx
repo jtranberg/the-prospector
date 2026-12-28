@@ -1,3 +1,5 @@
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialAccount.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -242,7 +244,7 @@ export default function BillingPage() {
   );
 
   return (
-    <main className="app-shell">
+    <main className="app-shell editorial-dashboard editorial-account editorial-billing">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">Account Billing</p>
         <h1>Subscription</h1>

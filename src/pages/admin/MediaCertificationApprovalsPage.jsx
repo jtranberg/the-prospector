@@ -1,3 +1,4 @@
+import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -110,7 +111,7 @@ export default function MediaCertificationApprovalsPage() {
 
   if (user?.platformRole !== "ADMIN") {
     return (
-      <main className="app-shell">
+      <main className="app-shell editorial-dashboard editorial-admin">
         <section className="dashboard-card">
           <p className="eyebrow">Admin Dashboard</p>
           <h1>Access Restricted</h1>
@@ -124,15 +125,16 @@ export default function MediaCertificationApprovalsPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card">
+    <main className="app-shell editorial-dashboard editorial-admin editorial-media-admin">
+      <EditorialAdminNav />
+      <header className="editorial-operations-header">
         <p className="eyebrow">Admin Dashboard</p>
         <h1>Media Certification Approvals</h1>
         <p className="muted">
           Review Media membership verification requests and issue a permanent
           Prospector Certified Media ID after approval.
         </p>
-      </section>
+      </header>
 
       <section className="dashboard-card">
         <p className="eyebrow">Pending</p>

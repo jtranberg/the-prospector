@@ -1,3 +1,4 @@
+import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -134,7 +135,7 @@ export default function AdminSubscriptionsPage() {
 
   if (!isAdmin) {
     return (
-      <main className="app-shell">
+      <main className="app-shell editorial-dashboard editorial-admin">
         <section className="dashboard-card">
           <p className="eyebrow">Admin</p>
           <h1>Access Restricted</h1>
@@ -145,106 +146,114 @@ export default function AdminSubscriptionsPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card">
-        <p className="eyebrow">Founder Access</p>
-        <h1>Create Founder Account</h1>
-
-        <p className="muted">
-          Create a full-access founder account without Stripe billing.
-        </p>
-
-        <form className="auth-form" onSubmit={createFounder}>
-          <label>
-            Name
-            <input
-              className="scout-input"
-              type="text"
-              value={founderForm.name}
-              onChange={(event) =>
-                setFounderForm((current) => ({
-                  ...current,
-                  name: event.target.value,
-                }))
-              }
-              placeholder="Dave Hall"
-            />
-          </label>
-
-          <label>
-            Email
-            <input
-              className="scout-input"
-              type="email"
-              value={founderForm.email}
-              onChange={(event) =>
-                setFounderForm((current) => ({
-                  ...current,
-                  email: event.target.value,
-                }))
-              }
-              placeholder="founder@example.com"
-              required
-            />
-          </label>
-
-          <label>
-            Workspace Name
-            <input
-              className="scout-input"
-              type="text"
-              value={founderForm.workspaceName}
-              onChange={(event) =>
-                setFounderForm((current) => ({
-                  ...current,
-                  workspaceName: event.target.value,
-                }))
-              }
-              placeholder="Dave's Prospector"
-            />
-          </label>
-
-          <button className="button-link" type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create Founder"}
-          </button>
-        </form>
-
-        {temporaryPassword && (
-          <p className="success-text">
-            Temporary password: <strong>{temporaryPassword}</strong>
-          </p>
-        )}
-
-        {message && <p className="success-text">{message}</p>}
-        {error && <p className="error-text">{error}</p>}
-      </section>
-
-      <section className="dashboard-card">
-        <p className="eyebrow">Admin Dashboard</p>
+    <main className="app-shell editorial-dashboard editorial-admin editorial-subscriptions-admin">
+      <EditorialAdminNav />
+      <header className="editorial-operations-header">
+        <p className="eyebrow">Platform administration</p>
         <h1>Subscription Manager</h1>
+        <p>Manage member access, founder accounts and subscription status.</p>
+      </header>
+      <div className="editorial-admin-tools">
+        <section className="dashboard-card">
+          <p className="eyebrow">Founder Access</p>
+          <h2>Create Founder Account</h2>
 
-        <p className="muted">
-          Search users and grant Scout, Founder, or lifetime access.
-        </p>
+          <p className="muted">
+            Create a full-access founder account without Stripe billing.
+          </p>
 
-        <form className="auth-form" onSubmit={searchUsers}>
-          <label>
-            Search by email
-            <input
-              className="scout-input"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="user@example.com"
-            />
-          </label>
+          <form className="auth-form" onSubmit={createFounder}>
+            <label>
+              Name
+              <input
+                className="scout-input"
+                type="text"
+                value={founderForm.name}
+                onChange={(event) =>
+                  setFounderForm((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
+                placeholder="Dave Hall"
+              />
+            </label>
 
-          <button className="button-link" type="submit" disabled={loading}>
-            {loading ? "Searching..." : "Search Users"}
-          </button>
-        </form>
-      </section>
+            <label>
+              Email
+              <input
+                className="scout-input"
+                type="email"
+                value={founderForm.email}
+                onChange={(event) =>
+                  setFounderForm((current) => ({
+                    ...current,
+                    email: event.target.value,
+                  }))
+                }
+                placeholder="founder@example.com"
+                required
+              />
+            </label>
 
+            <label>
+              Workspace Name
+              <input
+                className="scout-input"
+                type="text"
+                value={founderForm.workspaceName}
+                onChange={(event) =>
+                  setFounderForm((current) => ({
+                    ...current,
+                    workspaceName: event.target.value,
+                  }))
+                }
+                placeholder="Dave's Prospector"
+              />
+            </label>
+
+            <button className="button-link" type="submit" disabled={loading}>
+              {loading ? "Creating..." : "Create Founder"}
+            </button>
+          </form>
+
+          {temporaryPassword && (
+            <p className="success-text">
+              Temporary password: <strong>{temporaryPassword}</strong>
+            </p>
+          )}
+
+          {message && <p className="success-text">{message}</p>}
+          {error && <p className="error-text">{error}</p>}
+        </section>
+
+        <section className="dashboard-card">
+          <p className="eyebrow">Account access</p>
+          <h2>Find a user</h2>
+
+          <p className="muted">
+            Search users and grant Scout, Founder, or lifetime access.
+          </p>
+
+          <form className="auth-form" onSubmit={searchUsers}>
+            <label>
+              Search by email
+              <input
+                className="scout-input"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="user@example.com"
+              />
+            </label>
+
+            <button className="button-link" type="submit" disabled={loading}>
+              {loading ? "Searching..." : "Search Users"}
+            </button>
+          </form>
+        </section>
+
+      </div>
       <section className="dashboard-card">
         <p className="eyebrow">Users</p>
         <h2>{users.length} Results</h2>
