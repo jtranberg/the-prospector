@@ -76,7 +76,8 @@ function Brand() {
   );
 }
 
-export default function RinkHome({ onClassic, counts }) {
+export default function RinkHome({ onClassic, counts, initialMarkup = false }) {
+  const FindControl = initialMarkup ? "a" : "button";
   const home = useRef(null);
   const nav = useRef(null);
   const finder = useRef(null);
@@ -121,6 +122,7 @@ export default function RinkHome({ onClassic, counts }) {
         <img
           className="rh-photo"
           src="/rink/hero.webp"
+          fetchPriority="high"
           alt="Number 17 celebrates a goal with his dad through the glass."
         />
         <div className="rh-lead">
@@ -130,10 +132,11 @@ export default function RinkHome({ onClassic, counts }) {
             <em>Your play.</em>
           </h1>
           <p>Every player has a story. Follow theirs.</p>
-          <button
+          <FindControl
             className="rh-find"
-            type="button"
-            onClick={() => finder.current.showModal()}
+            {...(initialMarkup
+              ? { href: "/prospects" }
+              : { type: "button", onClick: () => finder.current.showModal() })}
           >
             <svg
               aria-hidden="true"
@@ -147,7 +150,7 @@ export default function RinkHome({ onClassic, counts }) {
               <path d="m15 15 7 7" />
             </svg>
             Find your player<span aria-hidden="true">→</span>
-          </button>
+          </FindControl>
           <Link className="rh-invite" to="/invite">Can’t find your player? Invite them →</Link>
           <small>
             {counts ? (

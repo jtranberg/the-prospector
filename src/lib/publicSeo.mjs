@@ -26,7 +26,7 @@ export const publicSeoPages = {
     definition: "The Prospector is a hockey scouting platform for researching prospects, comparing players, and building watch lists.",
     detail: "Players, families, fans, and media can follow prospects and share player cards. A Scout account starts with a 14-day free trial.",
     related: ["/pricing", "/about", "/trust", "/data-sources", "/blog/"],
-    source: "src/pages/LandingPage.jsx",
+    source: "src/pages/RinkHome.jsx",
   },
   "/about": {
     heading: "About The Prospector",

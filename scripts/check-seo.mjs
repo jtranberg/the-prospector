@@ -4,6 +4,27 @@ import { PNG } from "pngjs";
 import { siteOrigin } from "../src/lib/publicSeo.mjs";
 
 const read = (path) => readFileSync("dist/" + path, "utf8");
+// Initial paint must already be the real rink homepage, not a separate SEO screen.
+const homepage = read("index.html");
+assert.match(homepage, /<main class="rink-home">/);
+assert.match(homepage, /<header class="rh-hero">/);
+assert.match(homepage, /<img[^>]*src="\/rink\/hero\.webp"/);
+assert.match(homepage, /<a class="rh-find" href="\/prospects">/);
+assert.ok(!homepage.includes('class="public-seo-initial"'));
+assert.ok(homepage.includes('href="/invite"'));
+
+const appShell = read("app-shell.html");
+assert.match(appShell, /<div id="root"><\/div>/);
+assert.match(appShell, /name="robots" content="noindex, follow"/);
+assert.ok(!appShell.includes('class="rink-home"'));
+const redirects = read("_redirects");
+for (const path of ["/dashboard", "/prospects", "/invite"]) {
+  assert.ok(redirects.includes(path + " /app-shell.html 200"), path);
+}
+// Existing login metadata and rewrite are preserved.
+assert.ok(redirects.includes("/login /seo-pages/login.html 200"));
+assert.match(read("seo-pages/login.html"), /<div id="root"><\/div>/);
+
 const routes = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => new URL(m[1]).pathname,
 );

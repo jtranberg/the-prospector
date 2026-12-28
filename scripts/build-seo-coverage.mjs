@@ -1,5 +1,6 @@
 import { buildFeatures } from "./build-features.mjs";
 import { buildBlog } from "./blog-seo.mjs";
+import { renderRinkHome } from "./render-rink-home.mjs";
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -23,7 +24,7 @@ const seoFiles = Object.entries(publicSeoPages).map(([path, page]) => [
   path, page, path === "/" ? "index.html" : `seo-pages/${path.slice(1)}.html`,
 ]);
 
-function renderInitialContent(html, path, page) {
+function renderInitialContent(html, path, page, homeMarkup) {
   const parent = parentPath(path);
   const breadcrumb = path === "/" ? "" : `<nav aria-label="Breadcrumb">${links("/", "Home")}${parent === "/" ? "" : ` / ${links(parent, "Trust Center")}`} / <span aria-current="page">${escape(page.label)}</span></nav>`;
   const footer = `<footer class="public-seo-links">${breadcrumb}<nav aria-label="Related pages"><h2>Related pages</h2><ul>${page.related.map((url) => `<li>${links(url)}</li>`).join("")}</ul></nav><nav aria-label="About and contact">${links("/about", "About The Prospector")} · ${links("/contact", "Contact App Intelligence.ca")}</nav></footer>`;
@@ -32,7 +33,7 @@ function renderInitialContent(html, path, page) {
     typeof part === "string" ? escape(part) : links(...part)).join("")}</p>` : "";
   const context = path === "/trust" ? '<p>Before you compare players, <a href="/data-sources">check where their statistics come from</a> and <a href="/responsible-ai">see which details scouts should verify</a>.</p>' : "";
   const contact = path === "/contact" ? '<p><a href="mailto:build@appintelligence.ca">Email build@appintelligence.ca</a></p>' : "";
-  const initial = `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")} · ${links("/blog/")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${context}${nextStep}${contact}</main>${footer}`;
+  const initial = path === "/" ? homeMarkup : `<nav class="public-seo-links public-seo-top" aria-label="Main navigation">${links("/", "Home")} · ${links("/trust", "Trust Center")} · ${links("/blog/")}</nav><main class="public-seo-initial"><h1>${escape(page.heading)}</h1><p>${escape(page.definition)}</p><p>${escape(page.detail)}</p>${context}${nextStep}${contact}</main>${footer}`;
   const root = /<div\s+id=["']root["']\s*>[\s\S]*?<\/div>/i;
   if (!root.test(html)) {
     throw new Error(`Missing React root in the HTML for ${path}.`);
@@ -77,7 +78,7 @@ if (!clientRoutes.includes("/dashboard") || !clientRoutes.includes("/prospects/:
 }
 const fallbackRules = clientRoutes
   .filter((path) => path !== "/" && !path.startsWith("/dev") && !path.startsWith("/preview") && !rewritten.has(path))
-  .map((path) => `${path} /index.html 200`);
+  .map((path) => `${path} /app-shell.html 200`);
 const routeBlock = /^# SEO app routes\r?\n[\s\S]*?^# End SEO app routes\r?\n?/m;
 const originalRedirects = redirects
   .replace(routeBlock, "")
@@ -133,9 +134,18 @@ const nextSitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
     return `  <url><loc>${siteOrigin + path}</loc>${lastmod}</url>`;
   }).join("\n") + "\n</urlset>\n";
 
+const homeMarkup = await renderRinkHome();
+if (!homeMarkup.includes('class="rink-home"') || !homeMarkup.includes('/rink/hero.webp')) {
+  throw new Error("The initial homepage must contain the actual rink landing page.");
+}
+// Capture the blank Vite root before writing the pre-rendered homepage.
+const appShell = (await read("index.html"))
+  .replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, follow" />')
+  .replace(/<meta\s+name=["']googlebot["'][^>]*>/i, '<meta name="googlebot" content="noindex, follow" />');
 const pages = await Promise.all(seoFiles.map(async ([path, page, file]) =>
-  [file, renderInitialContent(await read(file), path, page)],
+  [file, renderInitialContent(await read(file), path, page, homeMarkup)],
 ));
+pages.push(["app-shell.html", appShell]);
 for (const slug of ["elite-prospects", "rinknet"]) {
   const file = `seo-pages/vs-${slug}.html`;
   const path = "/vs/" + slug;
