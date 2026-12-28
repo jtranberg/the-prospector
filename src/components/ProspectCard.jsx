@@ -1,7 +1,8 @@
 import "./ProspectCard.mobile.css";
 import "./ProspectCard.contrast.css";
 import { useState, useEffect } from "react";
-import { getPPG } from "../lib/prospectScoring";
+import { getPPG, getProspectAssessment, getProspectTier, getProspectDecision, isHiddenGem } from "../lib/prospectScoring";
+import { getAthleteAssessment, getAthleteScore, isGoalie } from "../lib/goalieScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
 import { getCountryCode } from "../lib/countryFlags";
 import { trackEvent } from "../lib/analytics";
@@ -96,20 +97,13 @@ function getDataQuality(player) {
   return Math.round((completed / qualityFields.length) * 100);
 }
 
-// Converts the score into a scouting decision bucket.
-function getDecision(score) {
-  if (score >= 80) return "Invite Now";
-  if (score >= 60) return "Watch Closely";
-  if (score >= 40) return "Needs Data";
-  return "Long Shot";
-}
-
 // Creates a simple human-readable scout recommendation.
 function getScoutNote(player, score, ppg) {
   if (isEliteIdPending(player)) {
     return "Prospector profile. Elite Prospects ID pending before enrichment.";
   }
 
+  if (score === null) return getProspectAssessment(player).message;
   if (!player.enriched) return "Basic profile. Enrich before final ranking.";
   if (score >= 80) return "Strong invite signal. Move up the review board.";
   if (ppg >= 1) return "Strong production signal. Worth a deeper look.";
@@ -118,9 +112,10 @@ function getScoutNote(player, score, ppg) {
 }
 
 // Creates a gamified badge for quick scout feedback.
-function getIntelBadge(player, score, ppg) {
+function getIntelBadge(player, score) {
+  if (score === null) return "🧩 Unscored";
   if (score >= 85) return "🏆 Priority Target";
-  if (score >= 70 && ppg >= 1) return "💎 Hidden Gem";
+  if (isHiddenGem(score, player)) return "💎 Hidden Gem";
   if (player.enriched) return "🔎 Intel Verified";
   if ((player.games ?? 0) === 0) return "🧩 Needs Sample";
   return "📈 Tracking";
@@ -154,32 +149,10 @@ function buildManualForm(player) {
   };
 }
 
-// Applies score-based styling classes.
-function getScoreClass(score) {
-  if (score >= 90) return "score-elite";
-  if (score >= 80) return "score-great";
-  if (score >= 60) return "score-good";
-  if (score >= 40) return "score-watch";
-  return "score-low";
-}
-
-// Converts score into the visual card tier class.
-function getCardTier(score) {
-  if (score >= 90) return "platinum";
-  if (score >= 80) return "diamond";
-  if (score >= 60) return "gold";
-  if (score >= 40) return "silver";
-  return "bronze";
-}
-
-// Converts score into a display ribbon.
-function getTierLabel(score) {
-  if (score >= 90) return "👑 Platinum Elite";
-  if (score >= 80) return "💎 Diamond Target";
-  if (score >= 60) return "🏅 Gold Prospect";
-  if (score >= 40) return "🥈 Silver Watch";
-  return "🥉 Bronze File";
-}
+// Styling, ribbon and decision thresholds are owned by the shared score policy.
+const getScoreClass = (score) => getProspectTier(score).scoreClass;
+const getCardTier = (score) => getProspectTier(score).id;
+const getTierLabel = (score) => getProspectTier(score).label;
 
 // Keeps gauge values between 0 and 100.
 function clampGauge(value) {
@@ -205,7 +178,7 @@ function getPositionLabel(position) {
   const pos = String(position || "").toUpperCase();
 
   if (pos === "D") return "🛡 DEFENSEMAN";
-  if (pos === "G") return "🥅 GOALTENDER";
+  if (isGoalie({ position: pos })) return "🥅 GOALTENDER";
   return "🏒 FORWARD";
 }
 
@@ -232,8 +205,11 @@ function getPodcastBrief(player, ppg, score, decision, intelBadge) {
     knownForParts.push(position);
   }
 
-  const knownFor =
-    knownForParts.length > 0
+  const goalie = isGoalie(player);
+  const savePct = player.goalieSavePercentage;
+  const knownFor = goalie
+    ? `Goaltender with ${savePct == null ? "unknown save percentage" : `${savePct}% saves`}.`
+    : knownForParts.length > 0
       ? `${knownForParts.join(" ")} with ${ppg} PPG.`
       : `Developing ${position} with ${ppg} PPG.`;
 
@@ -247,8 +223,10 @@ function getPodcastBrief(player, ppg, score, decision, intelBadge) {
     `Birthplace: ${player.placeOfBirth || "N/A"}`,
     `Size: ${formatHeight(player)}, ${formatWeight(player)}`,
     `Shoots/Catches: ${formatShoots(player)}`,
-    `Production: ${player.points ?? 0} points in ${player.games ?? 0} games`,
-    `Prospect score: ${score}`,
+    goalie
+      ? `Goaltending: ${formatValue(savePct)} SV%, ${formatValue(player.goalieGaa)} GAA, ${formatValue(player.goalieShots)} shots faced`
+      : `Production: ${player.points ?? 0} points in ${player.games ?? 0} games`,
+    `Prospector Score (${goalie ? "goalie, provisional" : "skater"}): ${score ?? "Unscored"}`,
     `Recommendation: ${decision}`,
     `Intel badge: ${intelBadge}`,
   ];
@@ -262,7 +240,6 @@ function getPodcastBrief(player, ppg, score, decision, intelBadge) {
 
 function ProspectCard({
   player,
-  getProspectScore,
 
   cardMode = "SCOUT",
   isSample = false,
@@ -353,23 +330,35 @@ useEffect(() => {
 
   const eliteIdPending = isEliteIdPending(activePlayer);
 
-  const score = getProspectScore(activePlayer);
-  const ppg = Number(getPPG(activePlayer)) || 0;
-  const decision = getDecision(score);
+  const goalie = isGoalie(activePlayer);
+  const assessment = getAthleteAssessment(activePlayer);
+  const score = assessment.score;
+  const ppg = goalie ? 0 : Number(getPPG(activePlayer)) || 0;
+  const decision = goalie && score !== null ? "Goalie Review" : getProspectDecision(score);
+  const goalieSave = assessment.savePercentage ?? activePlayer.goalieSavePercentage;
+  const goalieSaveLabel = goalieSave == null ? "N/A" : `${Number(goalieSave).toFixed(1)}%`;
+  const goalieStats = [
+    ["GP", activePlayer.games], ["SV%", goalieSaveLabel],
+    ["GAA", activePlayer.goalieGaa], ["W", activePlayer.goalieWins], ["SO", activePlayer.goalieShutouts],
+  ];
+  const goalieDetails = [...goalieStats, ["SA", activePlayer.goalieShots],
+    ["SVS", activePlayer.goalieSaves], ["GA", activePlayer.goalieGoalsAgainst],
+    ["L", activePlayer.goalieLosses], ["T", activePlayer.goalieTies], ["TOI", activePlayer.goalieTimeOnIce]];
+
   const scoutNote = isSample
     ? "With 27 assists in 42 games, watch how Mercer creates chances for his wingers."
-    : getScoutNote(activePlayer, score, ppg);
-  const intelBadge = getIntelBadge(activePlayer, score, ppg);
+    : goalie ? assessment.message : getScoutNote(activePlayer, score, ppg);
+  const intelBadge = goalie ? (score === null ? "🧩 Unscored" : "🥅 Goalie Intel") : getIntelBadge(activePlayer, score);
   const cardXP = getCardXP(activePlayer, score, ppg);
   const dataQuality = getDataQuality(activePlayer);
 
   const scoreGauge = clampGauge(score);
-  const productionGauge = getProductionGauge(ppg);
+  const productionGauge = goalie ? clampGauge(goalieSave ?? 0) : getProductionGauge(ppg);
   const qualityGauge = clampGauge(dataQuality);
   const xpLevel = getXPLevel(cardXP);
 
   const cardTier = getCardTier(score);
-  const tierLabel = getTierLabel(score);
+  const tierLabel = goalie && score !== null ? `${getProspectTier(score).rank} Goalie` : getTierLabel(score);
 
   // Builds the podcast brief once per render from the active player data.
   const podcastBrief = getPodcastBrief(
@@ -407,7 +396,7 @@ useEffect(() => {
       
       trackEvent("player_intel_saved", {
         card_mode: normalizedCardMode.toLowerCase(),
-        resulting_tier: getCardTier(getProspectScore(data.prospect)),
+        resulting_tier: getCardTier(getAthleteScore(data.prospect)),
         data_quality: getDataQuality(data.prospect),
       });
 
@@ -534,9 +523,9 @@ useEffect(() => {
             </small>
           </div>
         )}
-        <div className={`hockey-card-score ${getScoreClass(score)}`}>
-          <span>Draft Signal</span>
-          <strong>{score}</strong>
+        <div className={`hockey-card-score ${getScoreClass(score)}`} title={assessment.message}>
+          <span>Prospector Score</span>
+          <strong>{score ?? "N/A"}</strong>
         </div>
 
         <div className="hockey-card-meta">
@@ -556,6 +545,13 @@ useEffect(() => {
           <span>{formatWeight(activePlayer)}</span>
         </div>
 
+        {goalie ? (
+          <div className="hockey-card-stats">
+            {goalieStats.map(([label, value]) => (
+              <div key={label}><span>{label}</span><strong>{formatValue(value)}</strong></div>
+            ))}
+          </div>
+        ) : (
         <div className="hockey-card-stats">
           <div>
             <span>GP</span>
@@ -582,6 +578,7 @@ useEffect(() => {
             <strong>{getPPG(activePlayer)}</strong>
           </div>
         </div>
+        )}
 
         <div className="hockey-card-badges">
           <span>{intelBadge}</span>
@@ -755,7 +752,7 @@ useEffect(() => {
           </span>
 
           <span className="upside-pill">
-            {ppg >= 1 ? "High Production" : "Developing"}
+            {goalie ? "Goalie Model" : ppg >= 1 ? "High Production" : "Developing"}
           </span>
         </div>
 
@@ -777,7 +774,7 @@ useEffect(() => {
 
           <div>
             <span>Signal</span>
-            <strong>{ppg >= 1 ? "Production" : "Tracking"}</strong>
+            <strong>{goalie ? "Save Performance" : ppg >= 1 ? "Production" : "Tracking"}</strong>
           </div>
 
           <div>
@@ -786,6 +783,13 @@ useEffect(() => {
           </div>
         </div>
 
+        {goalie ? (
+          <div className="prospect-stats">
+            {goalieDetails.map(([label, value]) => (
+              <div key={label}><span>{label}</span><strong>{formatValue(value)}</strong></div>
+            ))}
+          </div>
+        ) : (
         <div className="prospect-stats">
           <div>
             <span>GP</span>
@@ -817,6 +821,7 @@ useEffect(() => {
             <strong>{activePlayer.pim ?? 0}</strong>
           </div>
         </div>
+        )}
 
         <div className="prospect-stats">
           <div>
@@ -932,11 +937,11 @@ useEffect(() => {
         <div className="hockey-gauge-grid">
           <div className="hockey-gauge-card">
             <div className="radial-gauge" style={{ "--value": scoreGauge }}>
-              <span>{scoreGauge}</span>
+              <span>{score === null ? "N/A" : scoreGauge}</span>
             </div>
 
-            <strong>Draft Signal</strong>
-            <small>{decision}</small>
+            <strong title={assessment.version}>{goalie ? "Goalie Score (Beta)" : "Prospector Score"}</strong>
+            <small title={assessment.message}>{decision}{score !== null ? ` · ${Math.round(assessment.confidence * 100)}% sample` : ""}</small>
           </div>
 
           <div className="hockey-gauge-card">
@@ -944,11 +949,11 @@ useEffect(() => {
               className="radial-gauge"
               style={{ "--value": productionGauge }}
             >
-              <span>{productionGauge}%</span>
+              <span>{goalie ? goalieSaveLabel : `${productionGauge}%`}</span>
             </div>
 
-            <strong>Production</strong>
-            <small>{getPPG(activePlayer)} PPG</small>
+            <strong>{goalie ? "Save Percentage" : "Production"}</strong>
+            <small>{goalie ? `${formatValue(activePlayer.goalieShots)} shots faced` : `${getPPG(activePlayer)} PPG`}</small>
           </div>
 
           <div className="hockey-gauge-card">

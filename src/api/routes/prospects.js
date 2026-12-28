@@ -7,6 +7,10 @@ import { requireAuth, requireAdmin, optionalAuth, requireActiveMembership } from
 
 import { legacyProspectFilter, prospectVisibilityFilter, redactProspect, isSubmitted, isOwner, isKnownAdult } from "../lib/playerConsent.js";
 
+import { PROSPECT_SCORE_VERSION } from "../../lib/prospectScoring.js";
+import { isGoalie, mapGoalieStats } from "../../lib/goalieScoring.js";
+import { getProspectScoreStages, getProspectSummaryStage } from "../lib/prospectScorePipeline.js";
+
 const router = express.Router();
 
 const ELITE_BASE_URL = "https://api.eliteprospects.com/v1";
@@ -55,6 +59,8 @@ function mapElitePlayer(player) {
       "League unavailable",
 
     position: clean(player.position) || player.detailedPosition?.[0] || "N/A",
+    ...(isGoalie({ position: clean(player.position) || player.detailedPosition?.[0] })
+      ? mapGoalieStats(stats) : {}),
 
     playerType: clean(player.playerType) || null,
     statusText: clean(player.status) || null,
@@ -133,6 +139,8 @@ function toProspectDTO(player, user) {
     team: player.team,
     league: player.league,
     position: player.position,
+    ...(isGoalie(player) && !isSubmitted(player)
+      ? mapGoalieStats(player.rawElite?.latestStats?.regularStats) : {}),
 
     nationality: player.nationality,
     secondaryNationality: player.secondaryNationality,
@@ -1152,173 +1160,8 @@ router.get("/pipeline-summary", async (req, res) => {
   try {
     const results = await Prospect.aggregate([
       { $match: legacyProspectFilter },
-      {
-        $project: {
-          ppg: {
-            $convert: {
-              input: "$ppg",
-              to: "double",
-              onError: 0,
-              onNull: 0,
-            },
-          },
-
-          games: {
-            $convert: {
-              input: "$games",
-              to: "double",
-              onError: 0,
-              onNull: 0,
-            },
-          },
-
-          points: {
-            $convert: {
-              input: "$points",
-              to: "double",
-              onError: 0,
-              onNull: 0,
-            },
-          },
-        },
-      },
-
-      {
-        $addFields: {
-          score: {
-            $min: [
-              100,
-              {
-                $add: [
-                  {
-                    $switch: {
-                      branches: [
-                        {
-                          case: { $gte: ["$ppg", 2] },
-                          then: 50,
-                        },
-                        {
-                          case: { $gte: ["$ppg", 1.5] },
-                          then: 42,
-                        },
-                        {
-                          case: { $gte: ["$ppg", 1] },
-                          then: 34,
-                        },
-                        {
-                          case: { $gte: ["$ppg", 0.5] },
-                          then: 20,
-                        },
-                      ],
-                      default: 0,
-                    },
-                  },
-
-                  {
-                    $switch: {
-                      branches: [
-                        {
-                          case: { $gte: ["$points", 50] },
-                          then: 30,
-                        },
-                        {
-                          case: { $gte: ["$points", 25] },
-                          then: 22,
-                        },
-                        {
-                          case: { $gte: ["$points", 10] },
-                          then: 14,
-                        },
-                      ],
-                      default: 0,
-                    },
-                  },
-
-                  {
-                    $switch: {
-                      branches: [
-                        {
-                          case: { $gte: ["$games", 20] },
-                          then: 20,
-                        },
-                        {
-                          case: { $gte: ["$games", 10] },
-                          then: 12,
-                        },
-                        {
-                          case: { $gt: ["$games", 0] },
-                          then: 6,
-                        },
-                      ],
-                      default: 0,
-                    },
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      },
-
-      {
-        $group: {
-          _id: null,
-
-          totalScored: {
-            $sum: 1,
-          },
-
-          inviteNow: {
-            $sum: {
-              $cond: [
-                { $gte: ["$score", 70] },
-                1,
-                0,
-              ],
-            },
-          },
-
-          watchClosely: {
-            $sum: {
-              $cond: [
-                {
-                  $and: [
-                    { $gte: ["$score", 45] },
-                    { $lt: ["$score", 70] },
-                  ],
-                },
-                1,
-                0,
-              ],
-            },
-          },
-
-          needsData: {
-            $sum: {
-              $cond: [
-                { $lt: ["$score", 45] },
-                1,
-                0,
-              ],
-            },
-          },
-
-          hiddenGems: {
-            $sum: {
-              $cond: [
-                {
-                  $and: [
-                    { $gte: ["$ppg", 1] },
-                    { $gte: ["$score", 70] },
-                  ],
-                },
-                1,
-                0,
-              ],
-            },
-          },
-        },
-      },
+      ...getProspectScoreStages(),
+      getProspectSummaryStage(),
     ]);
 
     const summary = results[0] || {
@@ -1326,16 +1169,19 @@ router.get("/pipeline-summary", async (req, res) => {
       inviteNow: 0,
       watchClosely: 0,
       needsData: 0,
+      belowReview: 0,
       hiddenGems: 0,
     };
 
     res.json({
       success: true,
       source: "mongo",
+      scoreVersion: PROSPECT_SCORE_VERSION,
       totalScored: summary.totalScored,
       inviteNow: summary.inviteNow,
       watchClosely: summary.watchClosely,
       needsData: summary.needsData,
+      belowReview: summary.belowReview,
       hiddenGems: summary.hiddenGems,
     });
   } catch (error) {

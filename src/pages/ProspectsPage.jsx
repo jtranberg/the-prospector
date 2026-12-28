@@ -130,6 +130,7 @@ function ProspectsPage() {
   }, [activeTotal]);
 
   const topProspect = prospects.reduce((best, player) => {
+    if (getProspectScore(player) === null) return best;
     if (!best) return player;
     return getProspectScore(player) > getProspectScore(best) ? player : best;
   }, null);
@@ -330,8 +331,8 @@ function ProspectsPage() {
           />
 
           <StatCard
-            label="Top Loaded Score"
-            value={topProspect ? getProspectScore(topProspect) : 0}
+            label="Top Skater Score"
+            value={topProspect ? getProspectScore(topProspect) : "N/A"}
           />
 
           <StatCard

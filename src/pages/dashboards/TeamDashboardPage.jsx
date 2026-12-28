@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import ProspectCard from "../../components/ProspectCard";
 import WorldProspectMap from "../../components/WorldProspectMap";
-import { getProspectScore } from "../../lib/prospectScoring";
+import { getProspectScore, PROSPECT_SCORE_VERSION } from "../../lib/prospectScoring";
+import { getAthleteAssessment, GOALIE_SCORE_VERSION, isGoalie } from "../../lib/goalieScoring";
 import { loadNationalityStats } from "../../lib/liveProspects";
 import { trackEvent } from "../../lib/analytics";
 
@@ -106,6 +107,7 @@ export default function TeamDashboardPage() {
 
     if (!eliteId) return;
 
+    const assessment = getAthleteAssessment(player);
     const nextWatchlist = [
       {
         name: player.name || "Unknown Player",
@@ -113,7 +115,8 @@ export default function TeamDashboardPage() {
         nationality: player.nationality || "",
         position: player.position || "",
         team: player.team || "",
-        score: getProspectScore(player),
+        score: assessment.score,
+        scoreVersion: assessment.version,
         addedAt: new Date().toISOString(),
       },
       ...watchlist.filter((item) => String(item.eliteId) !== eliteId),
@@ -308,7 +311,7 @@ export default function TeamDashboardPage() {
             {watchlist.map((player) => (
               <article className="dashboard-card" key={player.eliteId}>
                 <p className="eyebrow">
-                  Score {player.score ?? "N/A"} • {player.position || "Player"}
+                  Score {player.scoreVersion === (isGoalie(player) ? GOALIE_SCORE_VERSION : PROSPECT_SCORE_VERSION) ? player.score ?? "N/A" : "Refresh"}{isGoalie(player) ? " (G)" : ""} • {player.position || "Player"}
                 </p>
 
                 <h3>{player.name}</h3>

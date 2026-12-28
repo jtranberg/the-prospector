@@ -28,6 +28,8 @@ function selectScope(owner, token) {
 const fields = [
   "eliteId", "id", "_id", "name", "team", "league", "position", "nationality",
   "secondaryNationality", "games", "goals", "assists", "points", "ppg", "pim",
+  "goalieShots", "goalieSaves", "goalieGoalsAgainst", "goalieSavePercentage",
+  "goalieGaa", "goalieShutouts", "goalieWins", "goalieLosses", "goalieTies", "goalieTimeOnIce",
   "plusMinus", "age", "yearOfBirth", "dateOfBirth", "shoots", "handednessLabel",
   "height", "heightImperial", "weight", "weightImperial", "season",
   "jerseyNumber", "leagueLevel", "leagueType", "teamCountry", "imageUrl",

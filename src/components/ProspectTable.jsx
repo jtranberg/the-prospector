@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { getProspectScore } from "../lib/prospectScoring";
+import { getAthleteScore, isGoalie } from "../lib/goalieScoring";
 
 function getSourceLabel(source) {
   if (source === "elite_prospects") return "Elite";
@@ -18,7 +18,7 @@ function ProspectTable({ prospects = [] }) {
             <th>Pos</th>
             <th>Status</th>
             <th>Source</th>
-            <th>Score</th>
+            <th>Prospector Score</th>
             <th>Profile</th>
           </tr>
         </thead>
@@ -49,7 +49,7 @@ function ProspectTable({ prospects = [] }) {
                 <td>{getSourceLabel(player.source)}</td>
 
                 <td>
-                  <strong>{getProspectScore(player)}</strong>
+                  <strong>{getAthleteScore(player) ?? "N/A"}{isGoalie(player) ? " (G)" : ""}</strong>
                 </td>
 
                 <td>

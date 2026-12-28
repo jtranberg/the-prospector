@@ -16,7 +16,8 @@ import StatCard from "../components/StatCard";
 import ProspectCard from "../components/ProspectCard";
 import ProspectCharts from "../components/ProspectCharts";
 
-import { getProspectScore, getPPG } from "../lib/prospectScoring";
+import { getProspectScore, getPPG, getProspectDecision, isHiddenGem, SCORE_POLICY, PROSPECT_SCORE_VERSION } from "../lib/prospectScoring";
+import { getAthleteScore, isGoalie } from "../lib/goalieScoring";
 import { getScoutXP, getScoutLevel } from "../lib/gamification";
 import { getWorkspaceDescription } from "../lib/workspaceBranding";
 import { trackEvent } from "../lib/analytics";
@@ -170,19 +171,18 @@ function DashboardPage({ prospects = [] }) {
         scoutPPG: ppg,
       };
 
-      result.scoredProspects.push(scoredPlayer);
+      const decision = getProspectDecision(score);
+      if (score !== null) result.scoredProspects.push(scoredPlayer);
 
-      if (score >= 80) {
+      if (decision === "Invite Now") {
         result.inviteNow.push(scoredPlayer);
-      } else if (score >= 60) {
+      } else if (decision === "Watch Closely") {
         result.watchClosely.push(scoredPlayer);
-      }
-
-      if (!player.enriched || player.games === 0) {
+      } else if (score === null) {
         result.needsData.push(scoredPlayer);
       }
 
-      if (ppg >= 1 && score >= 70) {
+      if (isHiddenGem(score, player)) {
         result.hiddenGems.push(scoredPlayer);
       }
 
@@ -190,7 +190,7 @@ function DashboardPage({ prospects = [] }) {
         result.enrichedCount += 1;
       }
 
-      if (!result.topProspect || score > result.topProspect.scoutScore) {
+      if (score !== null && (!result.topProspect || score > result.topProspect.scoutScore)) {
         result.topProspect = scoredPlayer;
       }
     });
@@ -807,12 +807,12 @@ function DashboardPage({ prospects = [] }) {
 
             {selectableProspects.map((player) => {
               const playerId = player.eliteId || player.id;
-              const score = getProspectScore(player);
+              const score = getAthleteScore(player);
 
               return (
                 <option key={playerId} value={String(playerId)}>
                   #{playerId} — {player.name || "Unknown Player"} — Score{" "}
-                  {score} — {player.nationality || "Nationality unavailable"} —{" "}
+                  {score ?? "N/A"}{isGoalie(player) ? " (G)" : ""} — {player.nationality || "Nationality unavailable"} —{" "}
                   {player.position || "N/A"}
                 </option>
               );
@@ -1083,7 +1083,7 @@ function DashboardPage({ prospects = [] }) {
 
         <section className="dashboard-card rink-pipeline-card">
           <div className="section-header">
-            <h2>Recruiting pipeline</h2>
+            <h2>Skater recruiting pipeline</h2>
 
             <p>
               A hockey-first view of the player funnel from global pool to
@@ -1108,14 +1108,14 @@ function DashboardPage({ prospects = [] }) {
 
             <div className="rink-zone">
               <span>Watch Closely</span>
-              <strong>{pipelineSummary?.watchClosely ?? "Loading..."}</strong>
-              <small>DB score 45–69</small>
+              <strong>{pipelineSummary?.scoreVersion === PROSPECT_SCORE_VERSION ? pipelineSummary.watchClosely : "Unavailable"}</strong>
+              <small>Prospector Score {SCORE_POLICY.watchThreshold}–{SCORE_POLICY.inviteThreshold - 1}</small>
             </div>
 
             <div className="rink-zone hot-zone">
               <span>Invite Now</span>
-              <strong>{pipelineSummary?.inviteNow ?? "Loading..."}</strong>
-              <small>DB score 70+</small>
+              <strong>{pipelineSummary?.scoreVersion === PROSPECT_SCORE_VERSION ? pipelineSummary.inviteNow : "Unavailable"}</strong>
+              <small>Prospector Score {SCORE_POLICY.inviteThreshold}+</small>
             </div>
           </div>
         </section>
@@ -1158,7 +1158,7 @@ function DashboardPage({ prospects = [] }) {
           /> */}
 
           <StatCard
-            label="Needs Data"
+            label="Skater Score N/A"
             value={intelligence.needsData.length}
             compact
           />
@@ -1217,11 +1217,11 @@ function DashboardPage({ prospects = [] }) {
             compact
           />
           <StatCard
-            label="Top Loaded Score"
+            label="Top Skater Score"
             value={
               intelligence.topProspect
                 ? getProspectScore(intelligence.topProspect)
-                : 0
+                : "N/A"
             }
             compact
           />

@@ -3,6 +3,8 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 
 import app from "../app.js";
 import Prospect from "../models/Prospect.js";
+import { getProspectScoreStages } from "../lib/prospectScorePipeline.js";
+import { getProspectScore, getProspectDecision, isHiddenGem, PROSPECT_SCORE_VERSION } from "../../lib/prospectScoring.js";
 import {
   connectTestDb,
   clearTestDb,
@@ -128,5 +130,64 @@ describe("Prospects API", () => {
       .expect(200);
 
     expect(response.body.total).toBe(3);
+  });
+});
+describe("Prospector Score pipeline parity", () => {
+  it("matches the card score and decision counts in MongoDB", async () => {
+    const baseline = { position: "C", age: 17, upside: "Medium", games: 20, points: 30, pim: 0 };
+    const rows = [
+      baseline,
+      { ...baseline, games: 1, points: 2 },
+      { ...baseline, games: 5, points: 10 },
+      { ...baseline, games: 10, points: 20 },
+      { ...baseline, games: 20, points: 40 },
+      { ...baseline, position: "D", age: 16, upside: "High", points: 25, pim: 36 },
+      { ...baseline, position: "G" },
+      { ...baseline, position: "N/A" },
+      { ...baseline, points: null },
+      { ...baseline, games: 0 },
+      { ...baseline, points: 0, age: null },
+      { ...baseline, position: " c ", upside: " elite " },
+    ];
+    await Prospect.deleteMany({});
+    await Prospect.create(rows.map((row, i) => ({ ...row, eliteId: String(2000 + i), name: `Fixture ${i}` })));
+    const records = await Prospect.find().sort({ eliteId: 1 }).lean();
+    const mongo = await Prospect.aggregate([...getProspectScoreStages(), { $sort: { _id: 1 } }]);
+    const byId = new Map(records.map(row => [String(row._id), row]));
+    for (const row of mongo) {
+      expect(row.score).toBe(getProspectScore(byId.get(String(row._id))));
+    }
+    const scores = records.map(getProspectScore);
+    const response = await request(app).get("/api/prospects/pipeline-summary").expect(200);
+    expect(response.body).toMatchObject({
+      scoreVersion: PROSPECT_SCORE_VERSION,
+      totalScored: scores.filter(Number.isFinite).length,
+      inviteNow: scores.filter(s => getProspectDecision(s) === "Invite Now").length,
+      watchClosely: scores.filter(s => getProspectDecision(s) === "Watch Closely").length,
+      needsData: scores.filter(s => s === null).length,
+      belowReview: scores.filter(s => Number.isFinite(s) && s < 60).length,
+      hiddenGems: records.filter(row => isHiddenGem(getProspectScore(row), row)).length,
+    });
+  });
+});
+
+describe("Goaltender statistics", () => {
+  it("maps the saved provider payload onto the official goalie DTO without exposing raw fields", async () => {
+    await Prospect.create({
+      eliteId: "4001", name: "Goalie Fixture", yearOfBirth: 1993,
+      position: "G", games: 22, source: "elite_prospects",
+      rawElite: { latestStats: { regularStats: {
+        GP: 22, SA: 545, SVS: 493, GA: 52, SVP: 90.5, GAA: 2.45,
+        SO: 1, W: 16, L: 5, T: 0, TOI: "1271:52", privateField: "not for DTO",
+      } } },
+    });
+    const response = await request(app).get("/api/prospects/4001").expect(200);
+    expect(response.body).toMatchObject({
+      goalieShots: 545, goalieSaves: 493, goalieGoalsAgainst: 52,
+      goalieSavePercentage: 90.5, goalieGaa: 2.45, goalieWins: 16,
+      goalieShutouts: 1, goalieTimeOnIce: "1271:52",
+    });
+    expect(response.body).not.toHaveProperty("rawElite");
+    expect(response.body).not.toHaveProperty("privateField");
   });
 });

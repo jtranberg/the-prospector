@@ -1,9 +1,10 @@
 import { resetReturnPreviews } from "./returnPreview.js";
 import { clearPublicReads, publicReadTime } from "./publicReadCache.js";
+import { PROSPECT_SCORE_VERSION } from "./prospectScoring.js";
 
 // Store aggregate counts only in session storage. Fresh individual profiles and scout notes always come
 // from the API. Remember just the selection for this account in this tab.
-const totalsKey = "usp:dashboard:totals:v1";
+const totalsKey = "usp:dashboard:totals:v2";
 const selectionKey = "usp:dashboard:selection:v1";
 const cacheLife = 5 * 60 * 1000;
 
@@ -49,7 +50,7 @@ export function cachedTotals() {
   if (
     !(age >= 0 && age < cacheLife) ||
     !saved.stats ||
-    !saved.pipeline ||
+    saved.pipeline?.scoreVersion !== PROSPECT_SCORE_VERSION ||
     !Array.isArray(saved.countries) ||
     !Array.isArray(saved.positions)
   )
@@ -97,11 +98,18 @@ export function dashboardTotals(loaders, refresh = false) {
           duplicateCount: stats.duplicateCount,
         },
         pipeline: {
+          scoreVersion: pipeline.scoreVersion,
+          totalScored: pipeline.totalScored,
           inviteNow: pipeline.inviteNow,
           watchClosely: pipeline.watchClosely,
+          needsData: pipeline.needsData,
+          belowReview: pipeline.belowReview,
+          hiddenGems: pipeline.hiddenGems,
         },
       };
-      if (pending === request) write(totalsKey, result);
+      if (pending === request && result.pipeline.scoreVersion === PROSPECT_SCORE_VERSION) {
+        write(totalsKey, result);
+      }
       return result;
     })
     .finally(() => {

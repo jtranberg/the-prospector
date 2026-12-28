@@ -9,6 +9,7 @@ function getTopLoadedProspects(prospects, getProspectScore) {
       score: getProspectScore(player),
       ppg: Number(getPPG(player)) || 0,
     }))
+    .filter((player) => Number.isFinite(player.score))
     .sort((a, b) => b.score - a.score)
     .slice(0, 6);
 }
@@ -59,7 +60,7 @@ function ProspectCharts({
     <section className="charts-grid">
       <div className="chart-card hockey-chart-card">
         <div className="section-header">
-          <h3>Top Loaded Prospects</h3>
+          <h3>Top Loaded Skaters</h3>
           <p>Highest scoring players in the current review set.</p>
         </div>
 
