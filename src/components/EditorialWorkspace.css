@@ -1,0 +1,337 @@
+/* Role workspace design system. Never target the digital card or its internals. */
+@font-face {
+  font-family: EditorialRink;
+  src: url("/rink/display.woff2") format("woff2");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+body:has(main.editorial-dashboard) { background: #07111e; }
+#root:has(main.editorial-dashboard) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+}
+#root:has(main.editorial-dashboard:not(.rink-dashboard)) { max-width: 1126px; }
+#root:has(main.editorial-dashboard) .top-nav {
+  background: #081422f5;
+  border-bottom: 1px solid #334758;
+  box-shadow: none;
+}
+
+.editorial-dashboard.app-shell,
+.editorial-dashboard.rink-dashboard.app-shell {
+  --editorial-surface: #101e2b;
+  --editorial-border: #293d4e;
+  --editorial-text: #f1f5f8;
+  --editorial-muted: #b9c9d4;
+  --editorial-accent: #7ce1ee;
+  width: min(1280px, calc(100% - 48px));
+  max-width: 100%;
+  margin: 18px auto 0;
+  padding: 0 0 48px;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+/* Keep the existing non-scout card content width. */
+.editorial-dashboard.app-shell:not(.rink-dashboard) { width: min(1200px, calc(100% - 32px)); }
+/* The selected player's existing tier still drives the Scout workspace.
+   Keep the animation and tier variables from DashboardRink.css. */
+.editorial-dashboard.rink-dashboard.app-shell {
+  --editorial-accent: var(--rink-light, #7ce1ee);
+}
+@supports (background: color-mix(in srgb, red, blue)) {
+  .editorial-dashboard.rink-dashboard.app-shell {
+    --editorial-border: color-mix(in srgb, var(--rink-edge, #278efb) 27%, #293d4e);
+    --editorial-surface: color-mix(in srgb, var(--rink-edge, #278efb) 7%, #101e2b);
+  }
+}
+
+.editorial-dashboard .editorial-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 250px;
+  background: #0b1928;
+  border: 1px solid var(--editorial-border);
+  border-bottom: 3px solid var(--editorial-accent);
+  overflow: hidden;
+  margin: 0 0 24px;
+  text-align: left;
+}
+.editorial-dashboard .editorial-masthead-copy {
+  min-width: 0;
+  align-self: center;
+  padding: clamp(24px, 4vw, 54px);
+}
+.editorial-dashboard .editorial-kicker {
+  color: var(--editorial-accent);
+  font: 700 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.editorial-dashboard .editorial-masthead h1 {
+  color: #fff;
+  font: italic 900 clamp(32px, 4.3vw, 62px)/1.02 EditorialRink, Impact, system-ui, sans-serif;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.editorial-dashboard .editorial-intro {
+  font: 400 clamp(15px, 1.35vw, 18px)/1.55 system-ui, sans-serif;
+  color: var(--editorial-muted);
+  max-width: 42ch;
+  margin: 0;
+}
+.editorial-dashboard .editorial-masthead-photo {
+  position: relative;
+  min-width: 0;
+  min-height: 250px;
+  overflow: hidden;
+}
+.editorial-dashboard .editorial-masthead-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.editorial-dashboard .rink-overview { display: block; }
+.editorial-dashboard.app-shell .rink-numbers .stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr));
+  gap: 1px;
+  margin: 0;
+  border-block: 1px solid var(--editorial-border);
+}
+
+.editorial-dashboard.app-shell :is(.dashboard-card, .chart-card, .selected-player-stage, .hockey-card-toolbar):not(.prospect-card, .prospect-card *) {
+  min-width: 0;
+  border: 1px solid var(--editorial-border);
+  border-radius: 4px;
+  background: var(--editorial-surface);
+  box-shadow: none;
+  padding: clamp(18px, 2.5vw, 32px);
+}
+.editorial-dashboard.app-shell .dashboard-card:not(.prospect-card, .prospect-card *) { margin-top: 24px; }
+.editorial-dashboard #editorial-player-search { scroll-margin-top: 110px; }
+.editorial-dashboard.app-shell .editorial-section-title {
+  margin: 40px 0 14px;
+  padding-bottom: 12px;
+  color: var(--editorial-text);
+  border-bottom: 1px solid var(--editorial-border);
+  font: 700 clamp(25px, 3vw, 36px)/1.15 system-ui, sans-serif;
+  letter-spacing: -.03em;
+  text-align: left;
+}
+.editorial-dashboard.app-shell :is(.dashboard-card, .chart-card, .hockey-card-toolbar) :is(h2, h3):not(.prospect-card, .prospect-card *) {
+  color: var(--editorial-text);
+  font: 700 clamp(21px, 2.35vw, 31px)/1.2 system-ui, sans-serif;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+  text-align: left;
+  margin: 0 0 10px;
+}
+.editorial-dashboard.app-shell :is(.dashboard-card, .chart-card, .hockey-card-toolbar, .dashboard-footer) :is(p, small, .muted):not(.prospect-card *) {
+  color: var(--editorial-muted);
+  font: 400 15px/1.6 system-ui, sans-serif;
+}
+.editorial-dashboard.app-shell :is(.dashboard-card, .chart-card, .hockey-card-toolbar) > p:not(.prospect-card *) { text-align: left; }
+.editorial-dashboard.app-shell :is(.dashboard-card, .chart-card, .hockey-card-toolbar) p.eyebrow:not(.prospect-card *) {
+  color: var(--editorial-accent);
+  font: 700 11px/1.4 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin: 0 0 10px;
+}
+.editorial-dashboard.app-shell .section-header:not(.prospect-card *) {
+  text-align: left;
+  align-items: flex-start;
+  margin: 0 0 18px;
+}
+.editorial-dashboard.app-shell :is(.stats-grid, .selected-stat-grid, .rink-pipeline):not(.prospect-card *) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 1px;
+  background: var(--editorial-border);
+  border: 1px solid var(--editorial-border);
+}
+.editorial-dashboard.app-shell :is(.stat-card, .rink-zone):not(.prospect-card *) {
+  min-width: 0;
+  min-height: 90px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #0b1723;
+  text-align: left;
+  align-items: flex-start;
+  justify-content: center;
+}
+.editorial-dashboard.app-shell .rink-zone::after { content: none; }
+.editorial-dashboard.app-shell :is(.stat-card, .rink-zone) span:not(.prospect-card *) {
+  color: var(--editorial-muted);
+  font: 600 12px/1.4 system-ui, sans-serif;
+  margin: 0;
+  text-transform: none;
+}
+.editorial-dashboard.app-shell :is(.stat-card, .rink-zone) strong:not(.prospect-card *) {
+  color: var(--editorial-text);
+  font: 650 clamp(20px, 2.35vw, 30px)/1.18 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  margin: 7px 0 0;
+  overflow-wrap: anywhere;
+}
+.editorial-dashboard.app-shell .rink-numbers .stat-card { min-height: 90px; }
+.editorial-dashboard.app-shell .rink-update {
+  color: var(--editorial-muted);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.editorial-dashboard.app-shell .war-room-card::before { content: none; }
+.editorial-dashboard.app-shell .war-room-ring {
+  width: auto;
+  height: auto;
+  margin: 0 0 8px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  display: block;
+  text-align: right;
+  border-bottom: 1px solid var(--editorial-border);
+}
+.editorial-dashboard.app-shell .war-room-ring span {
+  font: 650 38px/1.3 system-ui, sans-serif;
+  color: var(--editorial-text);
+}
+.editorial-dashboard.app-shell .war-room-meter { text-align: right; }
+.editorial-dashboard.app-shell .editorial-activity summary {
+  cursor: pointer;
+  color: var(--editorial-text);
+  font: 700 17px/1.4 system-ui, sans-serif;
+  padding: 4px 0;
+  text-align: left;
+}
+.editorial-dashboard.app-shell :is(.button-link, .rink-update button):not(.prospect-card *) {
+  min-height: 42px;
+  padding: 10px 16px;
+  margin: 0;
+  border: 1px solid #597383;
+  border-radius: 4px;
+  background: #142a39;
+  color: var(--editorial-text);
+  font: 650 14px/1.3 system-ui, sans-serif;
+  box-shadow: none;
+  transform: none;
+}
+.editorial-dashboard.app-shell :is(.player-selector-card .button-link, .family-player-search .button-link, .hockey-card-actions .publish-button):not(.secondary, .prospect-card *) {
+  background: var(--editorial-accent);
+  border-color: var(--editorial-accent);
+  color: #081722;
+}
+.editorial-dashboard.app-shell :is(.button-link, .rink-update button):not(:disabled, .prospect-card *):hover {
+  border-color: var(--editorial-accent);
+  filter: brightness(1.12);
+  transform: none;
+  box-shadow: none;
+}
+.editorial-dashboard.app-shell :is(.scout-input, .scout-textarea):not(.prospect-card *) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #4c6577;
+  border-radius: 4px;
+  background: #0a1622;
+  color: #fff;
+  padding: 12px;
+  box-shadow: none;
+}
+.editorial-dashboard.app-shell :is(.scout-input, .scout-textarea):not(.prospect-card *)::placeholder { color: #9eb1bf; }
+.editorial-dashboard.app-shell :is(.family-player-search, .search-row):not(.prospect-card *) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.editorial-dashboard.app-shell :is(.family-player-search, .search-row) .scout-input:not(.prospect-card *) {
+  flex: 1 1 240px;
+  width: auto;
+}
+.editorial-dashboard.app-shell .dashboard-grid:not(.prospect-card *) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+.editorial-dashboard.app-shell .dashboard-grid > .dashboard-card:not(.prospect-card *) { margin: 0; }
+.editorial-dashboard.app-shell .dashboard-actions:not(.prospect-card *) {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.editorial-dashboard.app-shell .status-pill:not(.prospect-card *) {
+  margin-top: 8px;
+  color: #d8e6ef;
+  border: 1px solid #506678;
+  background: #172938;
+  border-radius: 4px;
+  white-space: normal;
+}
+.editorial-dashboard.app-shell .hockey-card-toolbar:not(.prospect-card *) {
+  background: #0b1723;
+  border-inline-start: 3px solid var(--editorial-accent);
+}
+.editorial-dashboard.app-shell .selected-player-stage:not(.prospect-card *) {
+  background: var(--editorial-surface);
+  border-color: var(--editorial-border);
+  padding: clamp(10px, 2.2vw, 28px);
+}
+.editorial-dashboard.app-shell .dashboard-card .error-text:not(.prospect-card *) { color: #ffbaba; }
+.editorial-dashboard.app-shell .dashboard-card .success-text:not(.prospect-card *) { color: #a7e8c3; }
+.editorial-dashboard.app-shell :focus-visible:not(.prospect-card *) {
+  outline: 2px solid #ffdc8b;
+  outline-offset: 3px;
+}
+@media (min-width: 1100px) {
+  .editorial-dashboard.rink-dashboard .intelligence-card > .selected-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .editorial-dashboard.app-shell,
+  .editorial-dashboard.rink-dashboard.app-shell,
+  .editorial-dashboard.app-shell:not(.rink-dashboard) {
+    width: calc(100% - 24px);
+    margin-block-start: 12px;
+  }
+  .editorial-dashboard .editorial-masthead {
+    grid-template-columns: 1fr;
+    margin-bottom: 18px;
+  }
+  .editorial-dashboard .editorial-masthead-copy { padding: 22px; }
+  .editorial-dashboard .editorial-masthead-photo {
+    min-height: 160px;
+    height: 37vw;
+    max-height: 250px;
+  }
+  .editorial-dashboard.app-shell :is(.stats-grid, .selected-stat-grid, .rink-pipeline):not(.prospect-card *) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .editorial-dashboard.app-shell .stat-card:not(.prospect-card *) { padding: 12px; }
+  .editorial-dashboard.app-shell :is(.search-row, .family-player-search):not(.prospect-card *) { flex-direction: column; }
+  .editorial-dashboard.app-shell :is(.search-row, .family-player-search) .scout-input:not(.prospect-card *) {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+  .editorial-dashboard.app-shell .war-room-meter,
+  .editorial-dashboard.app-shell .war-room-ring { text-align: left; }
+}

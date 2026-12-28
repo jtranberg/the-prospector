@@ -83,9 +83,12 @@
   gap: clamp(16px, 2.4vw, 48px);
 }
 .rink-home nav {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   padding: 20px var(--edge);
-  background: linear-gradient(#010b1ef2, transparent);
+  background: #031020f2;
+  backdrop-filter: blur(12px);
   font-size: clamp(14px, 1.2vw, 20px);
 }
 .rink-home .rh-brand {
@@ -95,6 +98,12 @@
   font-size: clamp(21px, 2.3vw, 42px);
   text-transform: uppercase;
   white-space: nowrap;
+}
+.rink-home :is(#players, #family, #fans, #scout, #media) {
+  scroll-margin-top: calc(var(--rh-nav-height, 96px) + 12px);
+}
+.rh-hero {
+  margin-top: calc(-1 * var(--rh-nav-height, 0px));
 }
 .rh-hero,
 .rh-story {
@@ -122,6 +131,7 @@
 }
 .rh-lead {
   padding: clamp(40px, 6vw, 110px) var(--edge) 5vw;
+  padding-top: calc(clamp(40px, 6vw, 110px) + var(--rh-nav-height, 0px));
 }
 .rh-lead h1 {
   font-size: clamp(78px, 9.2vw, 180px);
@@ -366,8 +376,11 @@ body:has(.rh-sample[open]) {overflow: hidden;}
   .rh-roles a {
     min-height: 34px;
   }
+  .rh-hero {
+    margin-top: 0;
+  }
   .rh-hero .rh-photo {
-    top: 90px;
+    top: 0;
     object-position: 100% center;
     height: 78vw;
   }
@@ -460,7 +473,7 @@ body:has(.rh-sample[open]) {overflow: hidden;}
     font-size: 8.7vw;
   }
   .rh-lead {
-    padding-top: 7vw;
+    padding-top: calc(7vw + var(--rh-nav-height, 0px));
   }
   .rh-lead p {
     max-width: 26ch;

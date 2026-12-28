@@ -1,3 +1,4 @@
+import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -232,26 +233,11 @@ export default function TeamDashboardPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card team-hero-card">
-  <img
-    src="/teamHero.png" width="1535" height="1024"
-    alt="Team Dashboard"
-    className="hero-image"
-  />
-
-  <div className="hero-overlay">
-    <h1>{workspaceName}</h1>
-  </div>
-</section>
+    <main className="app-shell editorial-dashboard">
+      <EditorialWorkspaceHeader role="TEAM" workspaceName={workspaceName} />
 
 <section className="dashboard-card">
-  <p className="eyebrow">Team Dashboard</p>
-
-  <p className="muted">
-    Build organizational intelligence through scouting, evaluations,
-    watchlists, and long-term player development tracking.
-  </p>
+  <h2>Find an evaluation target</h2>
 
   <form className="family-player-search" onSubmit={handlePlayerSearch}>
     <input
@@ -276,20 +262,6 @@ export default function TeamDashboardPage() {
   {searchError && <p className="error-text">{searchError}</p>}
 </section>
 
-      <section className="dashboard-card intelligence-card">
-        <div className="section-header">
-          <div>
-            <p className="eyebrow">Team Territory</p>
-            <h2>Global Scouting Map</h2>
-            <p>
-              Explore where talent is developing and identify countries worth
-              deeper organizational attention.
-            </p>
-          </div>
-        </div>
-
-        <WorldProspectMap countries={nationalityStats} />
-      </section>
 
       {selectedPlayer && (
         <section className="dashboard-card">
@@ -385,6 +357,21 @@ export default function TeamDashboardPage() {
           </div>
         </section>
       )}
+
+      <section className="dashboard-card intelligence-card">
+        <div className="section-header">
+          <div>
+            <p className="eyebrow">Team Territory</p>
+            <h2>Global Scouting Map</h2>
+            <p>
+              Explore where talent is developing and identify countries worth
+              deeper organizational attention.
+            </p>
+          </div>
+        </div>
+
+        <WorldProspectMap countries={nationalityStats} />
+      </section>
 
       <section className="dashboard-grid">
         <article className="dashboard-card">

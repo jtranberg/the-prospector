@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import ProspectTable from "../components/ProspectTable";
+import EditorialWorkspaceHeader from "../components/EditorialWorkspaceHeader";
+import "../styles/EditorialPages.css";
 import StatCard from "../components/StatCard";
 import { getProspectScore, getPPG } from "../lib/prospectScoring";
 import { loadProspectStats, loadProspectPage } from "../lib/liveProspects";
@@ -153,26 +155,16 @@ function ProspectsPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card database-hero-card">
-        <img
-          src="/databaseHero.png"
-          alt="Prospect Database"
-          className="hero-image"
-        />
+    <main className="app-shell editorial-dashboard editorial-database">
+      <EditorialWorkspaceHeader
+        role="DATABASE"
+        workspaceName={workspaceName}
+        title="Prospect Database"
+        kicker={workspaceName === "Prospect Database" ? undefined : workspaceName}
+      />
 
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
-        </div>
-      </section>
-
-      <section className="dashboard-card">
-        <h1>Prospect Database</h1>
-
-        <p className="muted">
-          Global prospect database with paginated browsing, search, scoring, and
-          selected player enrichment.
-        </p>
+      <section className="dashboard-card editorial-database-search">
+        <h2>Find a prospect</h2>
 
         <form className="family-player-search" onSubmit={handleSearch}>
           <input
@@ -180,6 +172,7 @@ function ProspectsPage() {
             type="text"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
+            aria-label="Search by player, country, team, league, position, or Elite ID"
             placeholder="Search by player, country, team, league, position, or Elite ID"
           />
 
@@ -208,7 +201,7 @@ function ProspectsPage() {
         )}
       </section>
 
-      <section className="stats-grid">
+      <section className="stats-grid editorial-database-totals" aria-label="Database totals">
         <StatCard label="Prospects" value={dbStats?.total ?? "Loading..."} />
 
         <StatCard
@@ -217,26 +210,9 @@ function ProspectsPage() {
         />
 
         <StatCard label="Preserved" value={dbStats?.enriched ?? "Loading..."} />
-
-        <StatCard label="Loaded Page" value={prospects.length} />
-
-        <StatCard
-          label="Top Points"
-          value={topScorer ? (topScorer.points ?? 0) : 0}
-        />
-
-        <StatCard
-          label="Top Loaded Score"
-          value={topProspect ? getProspectScore(topProspect) : 0}
-        />
-
-        <StatCard
-          label="Best Loaded PPG"
-          value={topPPG ? getPPG(topPPG) : "0.00"}
-        />
       </section>
 
-      <section className="dashboard-card">
+      <section className="dashboard-card editorial-database-results">
         <div className="section-header">
           <div>
             <h2>
@@ -244,7 +220,7 @@ function ProspectsPage() {
             </h2>
 
             <p>
-              Showing {(page - 1) * PAGE_SIZE + 1}–
+              Showing {activeTotal ? (page - 1) * PAGE_SIZE + 1 : 0}–
               {Math.min(page * PAGE_SIZE, activeTotal || 0)}
               {" • "}
               Page {page} of {totalPages}
@@ -295,13 +271,41 @@ function ProspectsPage() {
         {loadingPage ? (
           <p className="muted">Loading prospects...</p>
         ) : prospects.length > 0 ? (
-          <ProspectTable prospects={prospects} />
+          <div
+            className="editorial-results-scroll"
+            role="region"
+            aria-label="Prospect results"
+            tabIndex={0}
+          >
+            <ProspectTable prospects={prospects} />
+          </div>
         ) : (
           <div>
             <p className="muted">No prospects found.</p>
             <Link className="button-link secondary" to="/invite">Can’t find your player? Invite them</Link>
           </div>
         )}
+      </section>
+      <section className="dashboard-card editorial-page-summary">
+        <h2>Current page statistics</h2>
+        <div className="stats-grid">
+          <StatCard label="Loaded Page" value={prospects.length} />
+
+          <StatCard
+            label="Top Points"
+            value={topScorer ? (topScorer.points ?? 0) : 0}
+          />
+
+          <StatCard
+            label="Top Loaded Score"
+            value={topProspect ? getProspectScore(topProspect) : 0}
+          />
+
+          <StatCard
+            label="Best Loaded PPG"
+            value={topPPG ? getPPG(topPPG) : "0.00"}
+          />
+        </div>
       </section>
     </main>
   );

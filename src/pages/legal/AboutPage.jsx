@@ -62,9 +62,9 @@ export default function AboutPage() {
         to make meaningful evaluations.
       </p>
 
-      <h2>Built by App Intelligence</h2>
+      <h2>Built by App Intelligence.ca</h2>
       <p>
-        The Prospector is developed by App Intelligence as a modern
+        The Prospector is developed by App Intelligence.ca as a modern
         hockey intelligence system combining software engineering, data
         visualization, practical scouting workflows, and responsible AI.
       </p>

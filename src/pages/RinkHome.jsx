@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { linkLabels, publicSeoPages } from "../lib/publicSeo.mjs";
 import ProductTestimonials from "../components/common/ProductTestimonials";
@@ -49,14 +49,14 @@ const stories = [
     "scout",
     "Scouts",
     "Who’s next?",
-    "Compare prospects and build a watch list before you head to the rink.",
+    "Research a player’s path through the leagues and explore the latest Google search results. Compare prospects, record scouting notes and build your watch list.",
     "Explore scouting plans",
   ],
   [
     "media",
     "Media",
-    "Behind the mic.",
-    "Research a player’s path through the leagues. Build a podcast brief and take your next interview beyond the box score.",
+    "Behind the shot.",
+    "Get your shot seen! Document player careers with credited photography, interviews and articles. Prepare for your next podcast or broadcast with player briefs.",
     "Explore media plans",
   ],
 ];
@@ -77,34 +77,52 @@ function Brand() {
 }
 
 export default function RinkHome({ onClassic, counts }) {
+  const home = useRef(null);
+  const nav = useRef(null);
   const finder = useRef(null);
   const sample = useRef(null);
   const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    const root = home.current;
+    const navbar = nav.current;
+    if (!root || !navbar) return;
+    const update = () => {
+      root.style.setProperty("--rh-nav-height", `${navbar.offsetHeight}px`);
+    };
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(update);
+      observer.observe(navbar);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   function openSample() {
     setPreview(true);
     sample.current.showModal();
     sample.current.scrollTop = 0;
   }
   return (
-    <main className="rink-home">
+    <main className="rink-home" ref={home}>
+      <nav ref={nav} aria-label="Main">
+        <Brand />
+        <div className="rh-roles">
+          <a href="#players">Players</a>
+          <a href="#family">Families</a>
+          <a href="#fans">Fans</a>
+          <a href="#scout">Scouts</a>
+          <a href="#media">Media</a>
+        </div>
+        <Link to="/pricing">Pricing</Link>
+        <Link to="/login">Sign in</Link>
+      </nav>
       <header className="rh-hero">
         <img
           className="rh-photo"
           src="/rink/hero.webp"
           alt="Number 17 celebrates a goal with his dad through the glass."
         />
-        <nav aria-label="Main">
-          <Brand />
-          <div className="rh-roles">
-            <a href="#players">Players</a>
-            <a href="#family">Families</a>
-            <a href="#fans">Fans</a>
-            <a href="#scout">Scouts</a>
-            <a href="#media">Media</a>
-          </div>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/login">Sign in</Link>
-        </nav>
         <div className="rh-lead">
           <h1>
             Your player.
@@ -210,10 +228,9 @@ export default function RinkHome({ onClassic, counts }) {
           loading="lazy"
           alt=""
         />
-        <h2 id="intelligence">
-          Global Hockey Scouting and Player Intelligence
-        </h2>
-        <p>{publicSeoPages["/"].definition}</p>
+        <h2 id="intelligence">{publicSeoPages["/"].heading}</h2>
+        <p>{publicSeoPages["/"].tagline}</p>
+        <p><strong>{publicSeoPages["/"].editorialNote}</strong></p>
         <Link className="rh-action" to="/register">
           Start your 14-day free trial →
         </Link>
@@ -269,6 +286,10 @@ export default function RinkHome({ onClassic, counts }) {
           </button>
         </div>
         © United Sports Prospects
+        {" · "}
+        <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
+          Powered by App Intelligence.ca
+        </a>
       </footer>
       <dialog ref={finder} aria-labelledby="rh-lookup">
         <form method="dialog">

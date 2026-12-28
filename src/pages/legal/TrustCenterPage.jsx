@@ -1,5 +1,7 @@
 import { publicSeoPages } from "../../lib/publicSeo.mjs";
 import "../../styles/trust.css";
+import "../../components/EditorialWorkspace.css";
+import "../../styles/EditorialPages.css";
 
 import TrustCard from "../../components/trust/TrustCard";
 import TrustMetric from "../../components/trust/TrustMetric";
@@ -70,10 +72,8 @@ const trustItems = [
 
 export default function TrustCenterPage() {
   return (
-    <main className="trust-page">
-      <section className="trust-hero">
-        <p className="eyebrow">Trust Center</p>
-
+    <main className="trust-page app-shell editorial-dashboard editorial-trust">
+      <section className="trust-hero editorial-document-header">
         <h1>Trust Center</h1>
         <p>{publicSeoPages["/trust"].definition}</p>
 
@@ -85,7 +85,20 @@ export default function TrustCenterPage() {
         </p>
       </section>
 
-      <section className="trust-metrics" aria-label="Platform trust metrics">
+      <h2 className="editorial-section-title">Policies and platform information</h2>
+      <section className="trust-grid" aria-label="Trust Center sections">
+        {trustItems.map((item) => (
+          <TrustCard
+            key={item.title}
+            title={item.title}
+            description={item.description}
+            to={item.to}
+          />
+        ))}
+      </section>
+
+      <h2 className="editorial-section-title">Published platform overview</h2>
+      <section className="trust-metrics" aria-label="Published platform trust metrics">
         <TrustMetric
           label="Database"
           value="261,556+"
@@ -112,7 +125,8 @@ export default function TrustCenterPage() {
       </section>
 
       <section className="status-section">
-        <p className="eyebrow">Platform Status</p>
+        <h2>Published service status</h2>
+        <p className="editorial-status-note">This is a published status summary, not a live service monitor.</p>
 
         <div className="status-grid">
           <StatusBadge
@@ -139,17 +153,6 @@ export default function TrustCenterPage() {
             description="AI-assisted platform features are available."
           />
         </div>
-      </section>
-
-      <section className="trust-grid" aria-label="Trust Center sections">
-        {trustItems.map((item) => (
-          <TrustCard
-            key={item.title}
-            title={item.title}
-            description={item.description}
-            to={item.to}
-          />
-        ))}
       </section>
 
       <section className="trust-statement">

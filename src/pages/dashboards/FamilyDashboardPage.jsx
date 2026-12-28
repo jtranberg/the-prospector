@@ -1,3 +1,4 @@
+import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -180,26 +181,11 @@ export default function FamilyDashboardPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card family-hero-card">
-        <img
-          src="/familyHero.png" width="1536" height="1024"
-          alt="Family Dashboard"
-          className="hero-image"
-        />
-
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
-        </div>
-      </section>
+    <main className="app-shell editorial-dashboard">
+      <EditorialWorkspaceHeader role="FAMILY" workspaceName={workspaceName} />
 
       <section className="dashboard-card">
-        <p className="eyebrow">Family Dashboard</p>
-
-        <p className="muted">
-          Preserve your athlete&apos;s journey, follow milestones, and build a
-          lasting digital timeline of their career.
-        </p>
+        <h2>Find your athlete</h2>
 
         <form className="family-player-search" onSubmit={handlePlayerSearch}>
           <input

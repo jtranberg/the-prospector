@@ -1,3 +1,4 @@
+import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -499,26 +500,11 @@ export default function PlayerDashboardPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card player-hero-card">
-        <img
-          src="/playerHero.png" width="1536" height="1024"
-          alt="Player Dashboard"
-          className="hero-image"
-        />
-
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
-        </div>
-      </section>
+    <main className="app-shell editorial-dashboard">
+      <EditorialWorkspaceHeader role="PLAYER" workspaceName={workspaceName} />
 
       <section className="dashboard-card">
-        <p className="eyebrow">Player Dashboard</p>
-
-        <p className="muted">
-          Claim your profile, build your career timeline, preserve milestones,
-          and showcase your hockey journey.
-        </p>
+        <h2>Find your profile</h2>
 
         <form className="family-player-search" onSubmit={handlePlayerSearch}>
           <input

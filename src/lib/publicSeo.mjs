@@ -1,7 +1,7 @@
 export const siteOrigin = "https://unitedsportsprospects.com";
 export const indexNowKey = "1e639fd8e6c527ab77de203d23a0a150";
 
-// Only United Sports Prospects profiles belong here. App Intelligence has its own identity.
+// Only United Sports Prospects profiles belong here. App Intelligence.ca has its own identity.
 // Append additional verified profile URLs as they become available.
 export const organizationProfiles = [
   "https://www.youtube.com/@UnitedSportsProspects",
@@ -19,7 +19,9 @@ export const publicSeoPages = {
     related: ["/refund-policy", "/vs/elite-prospects", "/vs/rinknet", "/contact"],
   },
   "/": {
-    heading: "Global Hockey Scouting and Player Intelligence",
+    heading: "From local rinks to the world stage.",
+    tagline: "Support your player, follow their career and be a part of preserving those memories.",
+    editorialNote: "Athletic careers move quickly. Those moments happen once, and they deserve to be captured.",
     label: "The Prospector hockey scouting platform",
     definition: "The Prospector is a hockey scouting platform for researching prospects, comparing players, and building watch lists.",
     detail: "Players, families, fans, and media can follow prospects and share player cards. A Scout account starts with a 14-day free trial.",
@@ -29,7 +31,7 @@ export const publicSeoPages = {
   "/about": {
     heading: "About The Prospector",
     label: "Who builds The Prospector",
-    definition: "The Prospector is a hockey scouting and player research platform built by Jay Tranberg at App Intelligence.",
+    definition: "The Prospector is a hockey scouting and player research platform built by Jay Tranberg at App Intelligence.ca.",
     detail: "It brings player profiles, scouting notes, and watch lists into one workspace for hockey scouts.",
     related: ["/", "/contact", "/data-sources", "/trust", "/blog/"],
     source: "src/pages/legal/AboutPage.jsx",
@@ -37,8 +39,8 @@ export const publicSeoPages = {
   },
   "/contact": {
     heading: "Contact",
-    label: "Contact App Intelligence",
-    definition: "The contact page is where you can reach App Intelligence about The Prospector, your account, or a billing question.",
+    label: "Contact App Intelligence.ca",
+    definition: "The contact page is where you can reach App Intelligence.ca about The Prospector, your account, or a billing question.",
     detail: "Email build@appintelligence.ca to reach the team that builds and maintains United Sports Prospects.",
     related: ["/about", "/trust", "/refund-policy", "/accessibility"],
     source: "src/pages/ContactPage.tsx",
@@ -64,7 +66,7 @@ export const publicSeoPages = {
     heading: "Accessibility",
     label: "Accessibility and keyboard navigation",
     definition: "Accessibility is making The Prospector usable for people who navigate with a keyboard, a screen reader, or a different screen size.",
-    detail: "Contact App Intelligence if you encounter an accessibility barrier while researching a player or using your workspace.",
+    detail: "Contact App Intelligence.ca if you encounter an accessibility barrier while researching a player or using your workspace.",
     related: ["/trust", "/contact", "/about", "/blog/"],
     source: "src/pages/legal/AccessibilityPage.jsx",
     replaceIntro: true,

@@ -185,11 +185,12 @@ function OriginalLanding({ counts }) {
         <div className="usp-hero-glow usp-hero-glow-two" />
 
         <div className="usp-hero-content">
-          <p className="usp-eyebrow">For hockey scouts</p>
+          <p className="usp-eyebrow">For the hockey community</p>
 
-          <h1>Global Hockey Scouting and Player Intelligence</h1>
+          <h1>{publicSeoPages["/"].heading}</h1>
 
-          <p className="usp-hero-copy">{publicSeoPages["/"].definition}</p>
+          <p className="usp-hero-copy">{publicSeoPages["/"].tagline}</p>
+          <p className="usp-hero-copy"><strong>{publicSeoPages["/"].editorialNote}</strong></p>
 
           <div className="usp-hero-trial">
             <Link to="/register" className="usp-button usp-trial-button">
@@ -545,7 +546,7 @@ function OriginalLanding({ counts }) {
           <Link to="/release-notes">Release Notes</Link>
 
           <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
-            App Intelligence
+            App Intelligence.ca
           </a>
         </div>
 
@@ -562,7 +563,7 @@ function OriginalLanding({ counts }) {
 
         <div className="usp-footer-bottom">
           <span>© 2026 United Sports Prospects. All rights reserved.</span>
-          <Link to="/about">Built by Jay Tranberg, App Intelligence</Link>
+          <Link to="/about">Built by Jay Tranberg, App Intelligence.ca</Link>
         </div>
       </footer>
     </main>

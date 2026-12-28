@@ -1,4 +1,5 @@
 import "./DashboardRink.css";
+import EditorialWorkspaceHeader from "../components/EditorialWorkspaceHeader";
 import { getCountryCode } from "../lib/countryFlags";
 import {
   cachedTotals,
@@ -612,21 +613,9 @@ function DashboardPage({ prospects = [] }) {
   }
 
   return (
-    <main className="app-shell rink-dashboard">
+    <main className="app-shell rink-dashboard editorial-dashboard">
       <div className="rink-overview">
-        <section className="hero">
-          <img
-            src="/prospectorHero.png"
-            alt="The Prospector"
-            className="hero-banner"
-          />
-
-          <div className="hero-overlay">
-            <h1>{workspaceName}</h1>
-
-            <p>Global Hockey Intelligence Platform</p>
-          </div>
-        </section>
+        <EditorialWorkspaceHeader role="SCOUT" workspaceName={workspaceName} />
 
         <div className="rink-numbers">
           <div className="rink-update">
@@ -663,7 +652,6 @@ function DashboardPage({ prospects = [] }) {
             />
             <StatCard label="Loaded List" value={loadedPlayerCount} />
             <StatCard label="Search Results" value={searchResultCount} />
-            <StatCard label="Scout Level" value={scoutLevel} compact />
           </section>
         </div>
       </div>
@@ -687,233 +675,9 @@ function DashboardPage({ prospects = [] }) {
         </section>
       )}
 
-      <section className="dashboard-card war-room-card">
-        <div className="war-room-content">
-          <div>
-            <p className="eyebrow">Prospector War Room</p>
-
-            <h2>{databaseMilestone}</h2>
-
-            <p>
-              {playerCountDisplay} prospects across{" "}
-              {statsError && !updated ? "multiple" : dbCountries} countries. The
-              board is now built for finding today&apos;s best hockey decisions,
-              not just storing names.
-            </p>
-          </div>
-
-          <div className="war-room-meter">
-            <div
-              className="war-room-ring"
-              style={{ "--value": globalProgress }}
-            >
-              <span>{globalProgress}%</span>
-            </div>
-
-            <strong>250k Target</strong>
-            <small>{pipelineHealth}</small>
-          </div>
-        </div>
-      </section>
-
-      <section className="dashboard-card intelligence-card">
+      <section id="editorial-player-search" className="dashboard-card player-selector-card">
         <div className="section-header">
-          <h2>Global Database Status</h2>
-          <p>{decisionMessage}</p>
-        </div>
-
-        <WorldProspectMap
-          countries={nationalityStats}
-          onCountryClick={(country) => {
-            setSearchTerm(country);
-            handleSearch(1, country);
-          }}
-        />
-
-        <div className="selected-stat-grid">
-          <StatCard label="Players" value={playerCountDisplay} compact />
-          <StatCard
-            label="Countries"
-            value={statsError && !updated ? "Unavailable" : dbCountries}
-            compact
-          />
-          <StatCard
-            label="Enriched"
-            value={statsError && !updated ? "Unavailable" : dbEnriched}
-            compact
-          />
-          {/* <StatCard
-            label="DB Coverage"
-            value={`${dbCoveragePercent}%`}
-            compact
-          /> */}
-          <StatCard
-            label="Duplicates"
-            value={statsError && !updated ? "Unavailable" : dbDuplicates}
-            compact
-          />
-        </div>
-      </section>
-
-      <section className="dashboard-card scout-mission-card">
-        <div className="section-header">
-          <h2>Prospect Pipeline</h2>
-          <p>
-            The goal is no longer volume. The goal is finding who deserves a
-            scout’s attention today.
-          </p>
-        </div>
-
-        <section className="dashboard-card rink-pipeline-card">
-          <div className="section-header">
-            <h2>Recruiting Rink</h2>
-
-            <p>
-              A hockey-first view of the player funnel from global pool to
-              action-ready targets.
-            </p>
-          </div>
-
-          <div className="rink-pipeline">
-            <div className="rink-zone">
-              <span>Total Pool</span>
-              <strong>{playerCountDisplay}</strong>
-              <small>Global database</small>
-            </div>
-
-            <div className="rink-zone">
-              <span>Enriched</span>
-              <strong>
-                {statsError && !updated ? "Unavailable" : dbEnriched}
-              </strong>
-              <small>Elite detail files</small>
-            </div>
-
-            <div className="rink-zone">
-              <span>Watch Closely</span>
-              <strong>{pipelineSummary?.watchClosely ?? "Loading..."}</strong>
-              <small>DB score 45–69</small>
-            </div>
-
-            <div className="rink-zone hot-zone">
-              <span>Invite Now</span>
-              <strong>{pipelineSummary?.inviteNow ?? "Loading..."}</strong>
-              <small>DB score 70+</small>
-            </div>
-          </div>
-        </section>
-
-        <div className="selected-stat-grid">
-          <StatCard label="Total Pool" value={playerCountDisplay} compact />
-          <StatCard
-            label="Loaded Review Set"
-            value={loadedPlayerCount}
-            compact
-          />
-          <StatCard
-            label="Global"
-            value={`${dbCountries} Countries`}
-            compact
-            valueStyle={{
-              fontSize: "1rem",
-              lineHeight: "1.2",
-            }}
-          />
-
-          <StatCard
-            label="Database Tier"
-            value={databaseMilestone}
-            compact
-            valueStyle={{
-              fontSize: "0.95rem",
-              lineHeight: "1.2",
-            }}
-          />
-          {/* <StatCard
-            label="Watch Closely"
-            value={pipelineSummary?.watchClosely ?? "Loading..."}
-            compact
-          />
-          <StatCard
-            label="Invite Now"
-            value={pipelineSummary?.inviteNow ?? "Loading..."}
-            compact
-          /> */}
-
-          <StatCard
-            label="Needs Data"
-            value={intelligence.needsData.length}
-            compact
-          />
-          <StatCard
-            label="Hidden Gems"
-            value={intelligence.hiddenGems.length}
-            compact
-          />
-        </div>
-      </section>
-
-      <section className="dashboard-card scout-mission-card">
-        <div className="section-header">
-          <h2>Scout Mission</h2>
-          <p>{missionMessage}</p>
-        </div>
-
-        <div className="selected-stat-grid">
-          <StatCard label="Scout XP" value={scoutXP} compact />
-          <StatCard label="Scout Level" value={scoutLevel} compact />
-          <StatCard
-            label="Loaded Intel Coverage"
-            value={`${intelligence.coveragePercent}%`}
-            compact
-          />
-          <StatCard
-            label="Enriched Loaded"
-            value={intelligence.enrichedCount}
-            compact
-          />
-          <StatCard
-            label="Top Loaded Score"
-            value={
-              intelligence.topProspect
-                ? getProspectScore(intelligence.topProspect)
-                : 0
-            }
-            compact
-          />
-        </div>
-      </section>
-
-      <section className="dashboard-card">
-        <div className="section-header">
-          <h2>Position Distribution</h2>
-          <p>Player makeup across the global scouting database.</p>
-        </div>
-
-        <div className="selected-stat-grid">
-          <StatCard
-            label="Forwards"
-            value={positionSummary.Forwards.toLocaleString()}
-            compact
-          />
-
-          <StatCard
-            label="Defensemen"
-            value={positionSummary.Defensemen.toLocaleString()}
-            compact
-          />
-
-          <StatCard
-            label="Goalies"
-            value={positionSummary.Goalies.toLocaleString()}
-            compact
-          />
-        </div>
-      </section>
-
-      <section className="dashboard-card player-selector-card">
-        <div className="section-header">
-          <h2>Scouting Intelligence Center</h2>
+          <h2>Find a prospect</h2>
 
           <p>
             Search the database, select a prospect, enrich the profile, or
@@ -941,7 +705,7 @@ function DashboardPage({ prospects = [] }) {
             disabled={enrichLoading || searchLoading}
             onClick={() => handleSearch(1)}
           >
-            🔍 Find Prospect
+            Find Prospect
           </button>
         </div>
 
@@ -1216,6 +980,232 @@ function DashboardPage({ prospects = [] }) {
         </section>
       )}
 
+      <h2 className="editorial-section-title">Database and scouting analytics</h2>
+      <section className="dashboard-card war-room-card">
+        <div className="war-room-content">
+          <div>
+            <p className="eyebrow">Database coverage</p>
+
+            <h2>{databaseMilestone}</h2>
+
+            <p>
+              {playerCountDisplay} prospects across{" "}
+              {statsError && !updated ? "multiple" : dbCountries} countries. The
+              board is now built for finding today&apos;s best hockey decisions,
+              not just storing names.
+            </p>
+          </div>
+
+          <div className="war-room-meter">
+            <div
+              className="war-room-ring"
+              style={{ "--value": globalProgress }}
+            >
+              <span>{globalProgress}%</span>
+            </div>
+
+            <strong>250k Target</strong>
+            <small>{pipelineHealth}</small>
+          </div>
+        </div>
+      </section>
+
+      <section className="dashboard-card intelligence-card">
+        <div className="section-header">
+          <h2>Global Database Status</h2>
+          <p>{decisionMessage}</p>
+        </div>
+
+        <WorldProspectMap
+          countries={nationalityStats}
+          onCountryClick={(country) => {
+            setSearchTerm(country);
+            handleSearch(1, country);
+            document.getElementById("editorial-player-search")?.scrollIntoView({ block: "start" });
+          }}
+        />
+
+        <div className="selected-stat-grid">
+          <StatCard label="Players" value={playerCountDisplay} compact />
+          <StatCard
+            label="Countries"
+            value={statsError && !updated ? "Unavailable" : dbCountries}
+            compact
+          />
+          <StatCard
+            label="Enriched"
+            value={statsError && !updated ? "Unavailable" : dbEnriched}
+            compact
+          />
+          {/* <StatCard
+            label="DB Coverage"
+            value={`${dbCoveragePercent}%`}
+            compact
+          /> */}
+          <StatCard
+            label="Duplicates"
+            value={statsError && !updated ? "Unavailable" : dbDuplicates}
+            compact
+          />
+        </div>
+      </section>
+
+      <section className="dashboard-card scout-mission-card">
+        <div className="section-header">
+          <h2>Prospect Pipeline</h2>
+          <p>
+            The goal is no longer volume. The goal is finding who deserves a
+            scout’s attention today.
+          </p>
+        </div>
+
+        <section className="dashboard-card rink-pipeline-card">
+          <div className="section-header">
+            <h2>Recruiting pipeline</h2>
+
+            <p>
+              A hockey-first view of the player funnel from global pool to
+              action-ready targets.
+            </p>
+          </div>
+
+          <div className="rink-pipeline">
+            <div className="rink-zone">
+              <span>Total Pool</span>
+              <strong>{playerCountDisplay}</strong>
+              <small>Global database</small>
+            </div>
+
+            <div className="rink-zone">
+              <span>Enriched</span>
+              <strong>
+                {statsError && !updated ? "Unavailable" : dbEnriched}
+              </strong>
+              <small>Elite detail files</small>
+            </div>
+
+            <div className="rink-zone">
+              <span>Watch Closely</span>
+              <strong>{pipelineSummary?.watchClosely ?? "Loading..."}</strong>
+              <small>DB score 45–69</small>
+            </div>
+
+            <div className="rink-zone hot-zone">
+              <span>Invite Now</span>
+              <strong>{pipelineSummary?.inviteNow ?? "Loading..."}</strong>
+              <small>DB score 70+</small>
+            </div>
+          </div>
+        </section>
+
+        <div className="selected-stat-grid">
+          <StatCard label="Total Pool" value={playerCountDisplay} compact />
+          <StatCard
+            label="Loaded Review Set"
+            value={loadedPlayerCount}
+            compact
+          />
+          <StatCard
+            label="Global"
+            value={`${dbCountries} Countries`}
+            compact
+            valueStyle={{
+              fontSize: "1rem",
+              lineHeight: "1.2",
+            }}
+          />
+
+          <StatCard
+            label="Database Tier"
+            value={databaseMilestone}
+            compact
+            valueStyle={{
+              fontSize: "0.95rem",
+              lineHeight: "1.2",
+            }}
+          />
+          {/* <StatCard
+            label="Watch Closely"
+            value={pipelineSummary?.watchClosely ?? "Loading..."}
+            compact
+          />
+          <StatCard
+            label="Invite Now"
+            value={pipelineSummary?.inviteNow ?? "Loading..."}
+            compact
+          /> */}
+
+          <StatCard
+            label="Needs Data"
+            value={intelligence.needsData.length}
+            compact
+          />
+          <StatCard
+            label="Hidden Gems"
+            value={intelligence.hiddenGems.length}
+            compact
+          />
+        </div>
+      </section>
+
+
+
+      <section className="dashboard-card">
+        <div className="section-header">
+          <h2>Position Distribution</h2>
+          <p>Player makeup across the global scouting database.</p>
+        </div>
+
+        <div className="selected-stat-grid">
+          <StatCard
+            label="Forwards"
+            value={positionSummary.Forwards.toLocaleString()}
+            compact
+          />
+
+          <StatCard
+            label="Defensemen"
+            value={positionSummary.Defensemen.toLocaleString()}
+            compact
+          />
+
+          <StatCard
+            label="Goalies"
+            value={positionSummary.Goalies.toLocaleString()}
+            compact
+          />
+        </div>
+      </section>
+
+      <details className="dashboard-card editorial-activity">
+        <summary>Scouting activity and account progression</summary>
+        <p>{missionMessage}</p>
+
+        <div className="selected-stat-grid">
+          <StatCard label="Scout XP" value={scoutXP} compact />
+          <StatCard label="Scout Level" value={scoutLevel} compact />
+          <StatCard
+            label="Loaded Intel Coverage"
+            value={`${intelligence.coveragePercent}%`}
+            compact
+          />
+          <StatCard
+            label="Enriched Loaded"
+            value={intelligence.enrichedCount}
+            compact
+          />
+          <StatCard
+            label="Top Loaded Score"
+            value={
+              intelligence.topProspect
+                ? getProspectScore(intelligence.topProspect)
+                : 0
+            }
+            compact
+          />
+        </div>
+      </details>
+
       <ProspectCharts
         prospects={prospects}
         nationalityStats={nationalityStats}
@@ -1248,7 +1238,7 @@ function DashboardPage({ prospects = [] }) {
           <span>Version 1.0 © 2026</span>
 
           <a href="https://appintelligence.ca" target="_blank" rel="noreferrer">
-            Powered by App Intelligence
+            Powered by App Intelligence.ca
           </a>
           <a href="mailto:support@appintelligence.ca">
             support@appintelligence.ca

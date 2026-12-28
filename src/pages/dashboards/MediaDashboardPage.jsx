@@ -1,3 +1,4 @@
+import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useEffect, useState } from "react";
 // import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -206,7 +207,7 @@ export default function MediaDashboardPage() {
     const emailSubject = "Prospector Media Certification Request";
 
     const emailBody = [
-      "Hello App Intelligence,",
+      "Hello App Intelligence.ca,",
       "",
       "I am requesting Prospector Certified Media approval.",
       "",
@@ -378,26 +379,11 @@ export default function MediaDashboardPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card media-hero-card">
-        <img
-          src="/mediaHero.png" width="1536" height="1024"
-          alt="Media Dashboard"
-          className="hero-image"
-        />
-
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
-        </div>
-      </section>
+    <main className="app-shell editorial-dashboard">
+      <EditorialWorkspaceHeader role="MEDIA" workspaceName={workspaceName} />
 
       <section className="dashboard-card">
-        <p className="eyebrow">Media Dashboard</p>
-
-        <p className="muted">
-          Help preserve athletic careers through verified media, professional
-          photography, articles, interviews, and historical documentation.
-        </p>
+        <h2>Research a player</h2>
 
         {isCertifiedMedia && (
           <div
@@ -477,20 +463,6 @@ export default function MediaDashboardPage() {
         {searchError && <p className="error-text">{searchError}</p>}
       </section>
 
-      <section className="dashboard-card intelligence-card">
-        <div className="section-header">
-          <div>
-            <p className="eyebrow">Media Coverage Map</p>
-            <h2>Global Hockey Storylines</h2>
-            <p>
-              Explore countries, find players, and identify where verified media
-              can help preserve more hockey journeys.
-            </p>
-          </div>
-        </div>
-
-        <WorldProspectMap countries={nationalityStats} />
-      </section>
 
       {selectedPlayer && (
         <section className="dashboard-card">
@@ -636,6 +608,21 @@ export default function MediaDashboardPage() {
           </div>
         </section>
       )}
+
+      <section className="dashboard-card intelligence-card">
+        <div className="section-header">
+          <div>
+            <p className="eyebrow">Media Coverage Map</p>
+            <h2>Global Hockey Storylines</h2>
+            <p>
+              Explore countries, find players, and identify where verified media
+              can help preserve more hockey journeys.
+            </p>
+          </div>
+        </div>
+
+        <WorldProspectMap countries={nationalityStats} />
+      </section>
 
       <section className="dashboard-grid">
         <article className="dashboard-card">

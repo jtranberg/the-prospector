@@ -26,7 +26,7 @@ const seoFiles = Object.entries(publicSeoPages).map(([path, page]) => [
 function renderInitialContent(html, path, page) {
   const parent = parentPath(path);
   const breadcrumb = path === "/" ? "" : `<nav aria-label="Breadcrumb">${links("/", "Home")}${parent === "/" ? "" : ` / ${links(parent, "Trust Center")}`} / <span aria-current="page">${escape(page.label)}</span></nav>`;
-  const footer = `<footer class="public-seo-links">${breadcrumb}<nav aria-label="Related pages"><h2>Related pages</h2><ul>${page.related.map((url) => `<li>${links(url)}</li>`).join("")}</ul></nav><nav aria-label="About and contact">${links("/about", "About The Prospector")} · ${links("/contact", "Contact App Intelligence")}</nav></footer>`;
+  const footer = `<footer class="public-seo-links">${breadcrumb}<nav aria-label="Related pages"><h2>Related pages</h2><ul>${page.related.map((url) => `<li>${links(url)}</li>`).join("")}</ul></nav><nav aria-label="About and contact">${links("/about", "About The Prospector")} · ${links("/contact", "Contact App Intelligence.ca")}</nav></footer>`;
   const reading = readingPaths[path];
   const nextStep = reading ? `<p class="reading-path">${reading.map(part =>
     typeof part === "string" ? escape(part) : links(...part)).join("")}</p>` : "";
@@ -143,7 +143,7 @@ for (const slug of ["elite-prospects", "rinknet"]) {
     name:linkLabels[path], publisher:{ "@type":"Organization", name:"United Sports Prospects", url:siteOrigin+"/" } };
   const html = (await read(file)).replace("</head>", `<script type="application/ld+json">${json(schema)}</script></head>`);
   if (!html.includes('aria-label="About and contact"')) {
-    pages.push([file, html.replace("</body>", '<footer><nav aria-label="About and contact"><a href="/about">About The Prospector</a> · <a href="/contact">Contact App Intelligence</a></nav></footer>\n</body>')]);
+    pages.push([file, html.replace("</body>", '<footer><nav aria-label="About and contact"><a href="/about">About The Prospector</a> · <a href="/contact">Contact App Intelligence.ca</a></nav></footer>\n</body>')]);
   }
 }
 await Promise.all([

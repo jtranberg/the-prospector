@@ -1,3 +1,4 @@
+import EditorialWorkspaceHeader from "../../components/EditorialWorkspaceHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -240,22 +241,11 @@ export default function FanDashboardPage() {
   }
 
   return (
-    <main className="app-shell">
-      <section className="dashboard-card fan-hero-card">
-        <img src="/fanHero.png" width="1536" height="1024" alt="Fan Dashboard" className="hero-image" />
-
-        <div className="hero-overlay">
-          <h1>{workspaceName}</h1>
-        </div>
-      </section>
+    <main className="app-shell editorial-dashboard">
+      <EditorialWorkspaceHeader role="FAN" workspaceName={workspaceName} />
 
       <section className="dashboard-card">
-        <p className="eyebrow">Fan Dashboard</p>
-
-        <p className="muted">
-          Discover players, follow career journeys, save favorite cards, and
-          explore the global hockey community.
-        </p>
+        <h2>Find a player</h2>
 
         <form className="family-player-search" onSubmit={handlePlayerSearch}>
           <input
@@ -274,20 +264,6 @@ export default function FanDashboardPage() {
         {searchError && <p className="error-text">{searchError}</p>}
       </section>
 
-      <section className="dashboard-card intelligence-card">
-        <div className="section-header">
-          <div>
-            <p className="eyebrow">World Map</p>
-            <h2>Explore Global Hockey Talent</h2>
-            <p>
-              Browse global hockey talent by country and discover where
-              prospects are coming from.
-            </p>
-          </div>
-        </div>
-
-        <WorldProspectMap countries={nationalityStats} />
-      </section>
 
       {recentSearches.length > 0 && (
         <section className="dashboard-card">
@@ -375,6 +351,21 @@ export default function FanDashboardPage() {
           </div>
         </section>
       )}
+
+      <section className="dashboard-card intelligence-card">
+        <div className="section-header">
+          <div>
+            <p className="eyebrow">World Map</p>
+            <h2>Explore Global Hockey Talent</h2>
+            <p>
+              Browse global hockey talent by country and discover where
+              prospects are coming from.
+            </p>
+          </div>
+        </div>
+
+        <WorldProspectMap countries={nationalityStats} />
+      </section>
 
       <section className="dashboard-grid">
         <article className="dashboard-card">

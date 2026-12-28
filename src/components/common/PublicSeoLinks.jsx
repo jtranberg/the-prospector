@@ -34,7 +34,7 @@ export default function PublicSeoLinks({ path }) {
       <nav aria-label="About and contact">
         <Link to="/about">About The Prospector</Link>
         {" · "}
-        <Link to="/contact">Contact App Intelligence</Link>
+        <Link to="/contact">Contact App Intelligence.ca</Link>
       </nav>
     </footer>
   );
