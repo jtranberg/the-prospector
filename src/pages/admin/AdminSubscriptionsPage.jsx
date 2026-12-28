@@ -10,7 +10,9 @@ const statuses = ["inactive", "active", "past_due", "canceled"];
 export default function AdminSubscriptionsPage() {
   const { token, user } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [planFilter, setPlanFilter] = useState("all");
+  const [result, setResult] = useState(null);
   const [users, setUsers] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -61,14 +63,18 @@ export default function AdminSubscriptionsPage() {
 
   async function searchUsers(event) {
     event.preventDefault();
+    await loadUsers(searchTerm.trim(), planFilter, 1);
+  }
 
+  async function loadUsers(search, plan, page) {
     try {
       setLoading(true);
       setMessage("");
       setError("");
 
+      const params = new URLSearchParams({ search, plan, page: String(page) });
       const response = await fetch(
-        `${API_BASE}/api/admin/users?email=${encodeURIComponent(email)}`,
+        `${API_BASE}/api/admin/users?${params}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -82,7 +88,12 @@ export default function AdminSubscriptionsPage() {
         throw new Error(data.error || "Could not load users.");
       }
 
+      if (!Number.isInteger(data.total) || !Number.isInteger(data.page) || !Number.isInteger(data.pages)) {
+        throw new Error("Update the API to enable name and membership search.");
+      }
+
       setUsers(data.users || []);
+      setResult({ search, plan, total: data.total, page: data.page, pages: data.pages });
     } catch (err) {
       setError(err.message || "Could not load users.");
     } finally {
@@ -232,20 +243,40 @@ export default function AdminSubscriptionsPage() {
           <h2>Find a user</h2>
 
           <p className="muted">
-            Search users and grant Scout, Founder, or lifetime access.
+            Find members by name or email, or browse by membership.
           </p>
 
           <form className="auth-form" onSubmit={searchUsers}>
             <label>
-              Search by email
+              Name or email
               <input
                 className="scout-input"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="user@example.com"
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="First name, last name, or part of an email"
+                maxLength={254}
               />
             </label>
+
+            <label>
+              Membership
+              <select
+                className="scout-input"
+                value={planFilter}
+                onChange={(event) => setPlanFilter(event.target.value)}
+              >
+                <option value="all">All memberships</option>
+                <option value="founder">Founders</option>
+                <option value="lifetime">Lifetime access</option>
+                {plans.filter((plan) => plan !== "founder").map((plan) => (
+                  <option key={plan} value={plan}>
+                    {plan.charAt(0).toUpperCase() + plan.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">Leave the name or email blank to browse a membership.</p>
 
             <button className="button-link" type="submit" disabled={loading}>
               {loading ? "Searching..." : "Search Users"}
@@ -256,10 +287,10 @@ export default function AdminSubscriptionsPage() {
       </div>
       <section className="dashboard-card">
         <p className="eyebrow">Users</p>
-        <h2>{users.length} Results</h2>
+        <h2>{result ? `${result.total} ${result.total === 1 ? "Result" : "Results"}` : "Find members"}</h2>
 
         {users.length === 0 && (
-          <p className="muted">Search for a user to manage access.</p>
+          <p className="muted">{result ? "No members match your search." : "Search for a user to manage access."}</p>
         )}
 
         <div className="claim-list">
@@ -346,6 +377,27 @@ export default function AdminSubscriptionsPage() {
             </article>
           ))}
         </div>
+        {result && result.pages > 1 && (
+          <nav aria-label="User search pages">
+            <button
+              className="button-link secondary"
+              type="button"
+              disabled={loading || result.page <= 1}
+              onClick={() => loadUsers(result.search, result.plan, result.page - 1)}
+            >
+              Previous
+            </button>
+            <span className="muted"> Page {result.page} of {result.pages} </span>
+            <button
+              className="button-link secondary"
+              type="button"
+              disabled={loading || result.page >= result.pages}
+              onClick={() => loadUsers(result.search, result.plan, result.page + 1)}
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </section>
     </main>
   );

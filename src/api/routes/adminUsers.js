@@ -3,6 +3,7 @@ import express from "express";
 import { getAuthConnection } from "../db/authDb.js";
 import getUserModel from "../models/User.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { parseAdminUserSearch } from "../utils/adminUserSearch.js";
 
 const router = express.Router();
 
@@ -16,23 +17,29 @@ function requireAdmin(req, res, next) {
 
 router.get("/users", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const { email = "" } = req.query;
+    const search = parseAdminUserSearch(req.query);
+    if (!search) {
+      return res.status(400).json({ error: "Invalid user search parameters." });
+    }
 
     const authConnection = getAuthConnection();
     const User = getUserModel(authConnection);
 
-    const filter = email.trim()
-      ? { email: new RegExp(email.trim(), "i") }
-      : {};
+    const { filter } = search;
+    const pageSize = 25;
+    const total = await User.countDocuments(filter);
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(search.page, pages);
 
     const users = await User.find(filter)
       .select(
         "name email platformRole plan subscriptionStatus lifetimeAccess stripeCustomerId stripeSubscriptionId createdAt",
       )
-      .sort({ createdAt: -1 })
-      .limit(25);
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize);
 
-    res.json({ users });
+    res.json({ users, total, page, pages, pageSize });
   } catch (error) {
     console.error("Admin user search error:", error);
     res.status(500).json({ error: "Could not load users." });
