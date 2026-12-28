@@ -51,11 +51,12 @@ async function register(email, workspaceType = "FAN", status = "trialing", platf
   return { ...response.body.user, authToken: response.body.token };
 }
 const auth = (req, user) => req.set("Authorization", "Bearer " + user.authToken);
-async function seed(sender, recipient, creditRequested = true) {
+async function seed(sender, recipient, creditRequested = true, recipientRole = "FAMILY") {
   const raw = makeInvitationToken();
   const invite = await PlayerInvitation.create({
     inviterId: sender.id, inviterName: sender.name, inviterRole: "FAN",
-    playerName: "Test Athlete", playerKey: "test athlete", recipientEmail: recipient.email,
+    playerName: "Test Athlete", playerKey: "test athlete", recipientEmail: recipient.email, recipientRole,
+    ...(recipientRole === "YOUTH_PLAYER" ? { guardianRecipient: true } : {}),
     creditRequested, tokenHash: hashInvitationToken(raw), status: "sent", expiresAt: new Date(Date.now() + 60000),
   });
   return { raw, invite };
@@ -76,16 +77,37 @@ describe("Player invitation API", () => {
     expect(await PlayerInvitation.countDocuments()).toBe(0);
   });
 
+  it("requires a guardian-addressed youth invite and a Family account before acceptance", async () => {
+    const sender = await register("sender@example.com");
+    const fan = await register("youthfan@example.com", "FAN");
+    const parent = await register("youthparent@example.com", "FAMILY");
+    await auth(request(app).post("/api/player-invitations/send"), sender)
+      .send({...inviteBody, recipientRole:"YOUTH_PLAYER", recipientEmail:parent.email}).expect(400);
+    await auth(request(app).post("/api/player-invitations/send"), sender)
+      .send({...inviteBody, recipientRole:"YOUTH_PLAYER", guardianRecipient:true, recipientEmail:"another-parent@example.com"}).expect(201);
+    const saved = await PlayerInvitation.findOne({recipientEmail:"another-parent@example.com"});
+    expect(saved.recipientRole).toBe("YOUTH_PLAYER");
+    expect(saved.guardianRecipient).toBe(true);
+    const wrong = await seed(sender, fan, true, "YOUTH_PLAYER");
+    await auth(request(app).post("/api/player-invitations/accept"), fan).send({token:wrong.raw}).expect(403);
+    const right = await seed(sender, parent, true, "YOUTH_PLAYER");
+    await auth(request(app).post("/api/player-invitations/preview"), parent).send({token:right.raw}).expect(200);
+    await auth(request(app).post("/api/player-invitations/accept"), parent).send({token:right.raw}).expect(200);
+  });
+
   it("records one invitation, never storing the attachment or raw token", async () => {
     const sender = await register("sender@example.com");
     const photo = { type: "image/jpeg", base64: Buffer.from([255,216,255,224,0,255,217]).toString("base64") };
     await auth(request(app).post("/api/player-invitations/send"), sender)
       .send({ ...inviteBody, photo, photoPermission: false }).expect(400);
     await auth(request(app).post("/api/player-invitations/send"), sender)
-      .send({ ...inviteBody, photo, photoPermission: true }).expect(201);
+      .send({ ...inviteBody, recipientRole: "FAMILY", inviterId: "spoofed-id", photo, photoPermission: true }).expect(201);
     await auth(request(app).post("/api/player-invitations/send"), sender).send(inviteBody).expect(409);
     const saved = await PlayerInvitation.findOne().lean();
     expect(saved.status).toBe("sent");
+    expect(saved.recipientRole).toBe("FAMILY");
+    expect(saved.inviterRole).toBe("FAN");
+    expect(saved.inviterId).toBe(sender.id);
     expect(saved.tokenHash).toMatch(/^[a-f0-9]{64}$/);
     expect(saved.photo).toBeUndefined();
     expect(saved.token).toBeUndefined();
@@ -97,6 +119,8 @@ describe("Player invitation API", () => {
     const wrong = await register("wrong@example.com");
     const { raw, invite } = await seed(sender, recipient);
     await auth(request(app).post("/api/player-invitations/preview"), wrong).send({ token: raw }).expect(404);
+    const preview = await auth(request(app).post("/api/player-invitations/preview"), recipient).send({ token: raw }).expect(200);
+    expect(preview.body.recipientRole).toBe("FAMILY");
     await auth(request(app).post("/api/player-invitations/accept"), recipient).send({ token: raw }).expect(403);
     await getUserModel(getAuthConnection()).findByIdAndUpdate(recipient.id, { subscriptionStatus: "trialing" });
     await auth(request(app).post("/api/player-invitations/accept"), recipient).send({ token: raw, requestProfile: true }).expect(400);

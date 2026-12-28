@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
 
 export const INVITE_ROLES = new Set(["SCOUT", "PLAYER", "FAMILY", "MEDIA", "FAN"]);
+export const INVITE_RECIPIENT_ROLES = new Set([...INVITE_ROLES, "YOUTH_PLAYER"]);
 export const INVITE_LIMIT = 5;
 export const INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,8 +26,23 @@ export function validateInvitation(body, senderEmail) {
     throw new Error("Enter a valid recipient email address.");
   }
   if (recipientEmail === normalizeEmail(senderEmail)) throw new Error("You cannot invite your own email address.");
-  if (body?.permission !== true) throw new Error("Confirm the recipient expects this invitation. For minors, invite their parent or guardian.");
-  return { playerName, playerKey: playerName.toLowerCase(), recipientEmail, creditRequested: body?.creditRequested === true };
+  if (body?.permission !== true) throw new Error("Confirm you have permission to email this invitation. For minors, invite their parent or guardian.");
+  const recipientRole = body?.recipientRole;
+  if (recipientRole !== undefined && !INVITE_RECIPIENT_ROLES.has(recipientRole)) {
+    throw new Error("Choose a valid intended recipient role.");
+  }
+  if (recipientRole === "YOUTH_PLAYER") {
+    if (body.guardianRecipient !== true) throw new Error("Confirm this invitation is addressed to the parent or legal guardian, not the youth player.");
+    if (body.photo) throw new Error("Youth invitations cannot include player photos. The guardian can manage the profile after verification.");
+  }
+  return { playerName, playerKey: playerName.toLowerCase(), recipientEmail, creditRequested: body?.creditRequested === true,
+    ...(recipientRole ? { recipientRole } : {}),
+    ...(recipientRole === "YOUTH_PLAYER" ? { guardianRecipient: true } : {}) };
+}
+
+// Recipient role hints are advisory except the guardian-only youth pathway.
+export function canUseInvitationRole(invite, user) {
+  return invite?.recipientRole !== "YOUTH_PLAYER" || user?.workspaceType === "FAMILY";
 }
 
 export function makeInvitationToken() { return randomBytes(32).toString("hex"); }

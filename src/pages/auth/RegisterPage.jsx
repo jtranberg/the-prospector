@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { readInvitationSession, suggestedRegistrationRole, INVITATION_ROLE_LABELS } from "../../lib/invitationSession";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
 let turnstileScriptPromise;
@@ -133,10 +134,13 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
+  const [invitationSession] = useState(() => readInvitationSession());
+  const suggestedRole = suggestedRegistrationRole(invitationSession);
+  const youthInvitation = Boolean(invitationSession?.incoming && invitationSession.recipientRole === "YOUTH_PLAYER");
   const [form, setForm] = useState({
     name: "",
     workspaceName: "",
-    workspaceType: "",
+    workspaceType: suggestedRole,
     email: "",
     confirmEmail: "",
     password: "",
@@ -383,13 +387,14 @@ export default function RegisterPage() {
               Select the experience that best matches how you&apos;ll use The
               Prospector.
             </small>
+            {suggestedRole && <small className="muted">{youthInvitation ? "This youth player invitation requires the parent or legal guardian to create a Family Hub account." : "Your invitation suggests " + INVITATION_ROLE_LABELS[suggestedRole] + ". You can change this selection."}</small>}
             <select
               className="scout-input"
               name="workspaceType"
               value={form.workspaceType}
               onChange={updateField}
               required
-              disabled={loading}
+              disabled={loading || youthInvitation}
             >
               <option value="" disabled>
                 Choose your account type...

@@ -4,6 +4,8 @@ const schema = new mongoose.Schema({
   inviterId: { type: String, required: true, index: true },
   inviterName: { type: String, required: true },
   inviterRole: { type: String, required: true },
+  recipientRole: { type: String, enum: ["SCOUT", "PLAYER", "FAMILY", "MEDIA", "FAN", "YOUTH_PLAYER"] },
+  guardianRecipient: Boolean,
   playerName: { type: String, required: true },
   playerKey: { type: String, required: true },
   recipientEmail: { type: String, required: true },

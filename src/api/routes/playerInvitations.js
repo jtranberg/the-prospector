@@ -8,9 +8,10 @@ import PlayerInvitation, { InvitationQuota } from "../models/PlayerInvitation.js
 import PlayerClaim from "../models/PlayerClaim.js";
 import {
   INVITE_LIMIT, INVITE_ROLES, INVITE_TTL_MS, validateInvitation,
-  hasInvitationAccess, makeInvitationToken, hashInvitationToken, canAcceptInvitation, validateInvitationPhoto,
+  hasInvitationAccess, canUseInvitationRole, makeInvitationToken, hashInvitationToken, canAcceptInvitation, validateInvitationPhoto,
 } from "../lib/invitationPolicy.js";
 
+import { buildInvitationEmail } from "../lib/invitationEmail.js";
 import { readClaimConsent } from "../lib/playerConsent.js";
 
 const router = express.Router();
@@ -50,14 +51,15 @@ async function sendEmail(invite, rawToken, attachment) {
   }
   const link = new URL("/invite", process.env.CLIENT_URL);
   // Fragment avoids sending the secret to servers/referrers in URLs.
-  link.hash = "invitation=" + rawToken;
+  const fragment = new URLSearchParams({ invitation: rawToken });
+  if (invite.recipientRole) fragment.set("role", invite.recipientRole);
+  link.hash = fragment.toString();
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { error } = await resend.emails.send({
     from: process.env.EMAIL_FROM,
     to: [invite.recipientEmail],
-    subject: "You have been invited to The Prospector",
+    ...buildInvitationEmail(invite, link, process.env.CLIENT_URL),
     ...(attachment ? { attachments: [attachment] } : {}),
-    text: `${invite.inviterName} invited you to The Prospector for ${invite.playerName}.\n\nAccept your invitation: ${link}\n\nNew members can begin a 14-day trial; pricing and renewal terms are shown before checkout. For a minor, a parent or guardian must manage the profile. This link expires in 14 days. If you did not expect this invitation, ignore it. No account has been created for you.\nUnited Sports Prospects\n${process.env.CLIENT_URL}`,
   });
   if (error) throw new Error("Invitation delivery failed");
 }
@@ -109,7 +111,7 @@ router.post("/preview", async (req, res) => {
   try {
     const invite = await getMatchingInvite(req);
     if (!invite) return res.status(404).json({ error: "Invitation unavailable. Sign in using the invited email, or ask for a new invitation." });
-    return res.json({ playerName: invite.playerName, inviterName: invite.inviterName, creditRequested: invite.creditRequested, accepted: invite.status === "accepted" });
+    return res.json({ playerName: invite.playerName, inviterName: invite.inviterName, creditRequested: invite.creditRequested, recipientRole: invite.recipientRole || null, accepted: invite.status === "accepted" });
   } catch { return res.status(503).json({ error: "Could not load invitation." }); }
 });
 
@@ -117,6 +119,9 @@ router.post("/accept", requireMembership, async (req, res) => {
   try {
     let invite = await getMatchingInvite(req);
     if (!invite) return res.status(404).json({ error: "Invitation unavailable. Check the invited email or ask for a new invitation." });
+    if (!canUseInvitationRole(invite, req.user)) {
+      return res.status(403).json({ error: "A youth player invitation must be accepted by the parent or legal guardian through a Family account." });
+    }
     const requestProfile = req.body.requestProfile === true;
     const { consent, error } = requestProfile ? readClaimConsent(req.body, req.user.workspaceType) : {};
     if (error && invite.status === "sent") return res.status(400).json({ error });
@@ -158,7 +163,7 @@ router.post("/accept", requireMembership, async (req, res) => {
 router.get("/mine", async (req, res) => {
   try {
     const invitations = await PlayerInvitation.find({ inviterId: req.user.id })
-      .sort({ createdAt: -1 }).limit(50).select("playerName recipientEmail status createdAt expiresAt acceptedAt").lean();
+      .sort({ createdAt: -1 }).limit(50).select("playerName recipientEmail recipientRole status createdAt expiresAt acceptedAt").lean();
     return res.json({ invitations });
   } catch { return res.status(503).json({ error: "Could not load invitations." }); }
 });

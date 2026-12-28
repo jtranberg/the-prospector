@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, INVITE_ROLES } from "../src/api/lib/invitationPolicy.js";
+import { hasInvitationAccess, validateInvitation, validateInvitationPhoto, makeInvitationToken, hashInvitationToken, canAcceptInvitation, canUseInvitationRole, INVITE_ROLES, INVITE_RECIPIENT_ROLES } from "../src/api/lib/invitationPolicy.js";
 
 const form = { playerName: "  Alex   Smith  ", recipientEmail: " Parent@Example.com ", permission: true, creditRequested: true };
 describe("Invitation policy", () => {
@@ -21,6 +21,13 @@ describe("Invitation policy", () => {
   it("normalizes names and email without trusting client fields", () => {
     assert.deepEqual(validateInvitation({ ...form, inviterId: "fake", status: "accepted" }, "scout@example.com"),
       { playerName: "Alex Smith", playerKey: "alex smith", recipientEmail: "parent@example.com", creditRequested: true });
+  });
+  it("validates the intended recipient role independently of the sender", () => {
+    for (const recipientRole of INVITE_ROLES) {
+      assert.equal(validateInvitation({ ...form, recipientRole, inviterRole: "MEDIA" }, "scout@example.com").recipientRole, recipientRole);
+    }
+    assert.throws(() => validateInvitation({ ...form, recipientRole: "ADMIN" }, "scout@example.com"));
+    assert.throws(() => validateInvitation({ ...form, recipientRole: ["PLAYER"] }, "scout@example.com"));
   });
   it("rejects self-invitations, missing permission and invalid input", () => {
     assert.throws(() => validateInvitation(form, "PARENT@example.com"));
@@ -56,4 +63,16 @@ describe("Invitation policy", () => {
     assert.throws(() => validateInvitationPhoto({ ...jpeg, base64: "A".repeat(350004) }, true));
     assert.throws(() => validateInvitationPhoto({ ...jpeg, base64: "aGVsbG8=" }, true));
   });
+});
+
+it("requires youth invitations to go to a guardian; blocks youth attachments and non-Family acceptance", () => {
+  assert.equal(INVITE_ROLES.size, 5);
+  assert.equal(INVITE_RECIPIENT_ROLES.size, 6);
+  const youth = {...form, recipientRole: "YOUTH_PLAYER"};
+  assert.throws(() => validateInvitation(youth, "sender@example.com"), /guardian/);
+  assert.equal(validateInvitation({...youth, guardianRecipient:true}, "sender@example.com").guardianRecipient, true);
+  assert.throws(() => validateInvitation({...youth, guardianRecipient:true, photo:{}}, "sender@example.com"), /photos/);
+  assert.equal(canUseInvitationRole(youth, {workspaceType:"FAMILY"}), true);
+  for (const role of ["PLAYER","FAN","SCOUT","MEDIA"]) assert.equal(canUseInvitationRole(youth, {workspaceType:role}), false);
+  assert.equal(canUseInvitationRole({recipientRole:"FAN"}, {workspaceType:"SCOUT"}), true);
 });
