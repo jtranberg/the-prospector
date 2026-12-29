@@ -1,5 +1,6 @@
 import { subscriptionOptions } from "./subscriptionOptions.js";
 
+export const ORACLE_NAME = "The Oracle of Prospects";
 export const ASSISTANT_MAX_MESSAGE = 280;
 export const ASSISTANT_HISTORY_LIMIT = 24;
 
@@ -40,8 +41,8 @@ function billingLink(access) {
 export function assistantGreeting(access = {}) {
   const name = access.role && subscriptionOptions.find((option) => option.plan === access.role)?.label;
   const text = access.signedIn
-    ? `Welcome to your Prospector${name ? " " + name : ""} account. I can answer leaderboard questions, explain scoring and help with membership and account tools.`
-    : "Welcome to The Prospector. I can help you choose a membership, understand the free trial or find your way around.";
+    ? `Welcome to your Prospector${name ? " " + name : ""} account. I’m ${ORACLE_NAME}, your guide to hockey intelligence. Ask me about statistical leaders, scoring or your membership.`
+    : `Welcome to The Prospector. I’m ${ORACLE_NAME}, your guide to hockey intelligence. Ask me about memberships, the free trial or getting started.`;
   return answer("welcome", text, [], access.member
     ? ["Top goalies", "Most goals", "Most penalty minutes", "How does the Prospector Score work?"]
     : ["Which membership should I choose?", "How much does it cost?", "How does the free trial work?"]);

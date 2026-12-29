@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { subscriptionOptions } from "../src/lib/subscriptionOptions.js";
-import { assistantAccess, assistantGreeting, getAssistantReply, ASSISTANT_MAX_MESSAGE } from "../src/lib/prospectorAssistant.js";
+import { assistantAccess, assistantGreeting, getAssistantReply, ASSISTANT_MAX_MESSAGE, ORACLE_NAME } from "../src/lib/prospectorAssistant.js";
 
 const visitor = assistantAccess(null, false);
 const member = assistantAccess({ workspaceType: "MEDIA", subscriptionStatus: "active" }, true);
@@ -86,4 +86,13 @@ test("assistant explains its actual capabilities and does not advertise unsuppor
   assert.match(getAssistantReply("Are you AI?", visitor).text, /not a generative AI model/);
   assert.equal(getAssistantReply("Do you have a team membership?", visitor).topic, "team");
   assert.equal(getAssistantReply("I want to upgrade my subscription", member).links[0].to, "/billing");
+});
+
+test("the Oracle greets visitors and members without changing access", () => {
+  assert.equal(ORACLE_NAME, "The Oracle of Prospects");
+  for (const access of [visitor, member, inactive]) {
+    assert.ok(assistantGreeting(access).text.includes(ORACLE_NAME));
+  }
+  assert.ok(assistantGreeting(member).suggestions.includes("Top goalies"));
+  assert.ok(!assistantGreeting(visitor).suggestions.includes("Top goalies"));
 });

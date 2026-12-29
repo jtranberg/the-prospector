@@ -1,4 +1,9 @@
-# Prospector Assistant — statistical leaderboards
+# The Oracle of Prospects — statistical leaderboards
+
+The Oracle of Prospects is the branded guided assistant in the Prospector.
+Its portrait appears in the chat launcher and header. It uses the existing
+product answers and authenticated statistical engine; it is not a human agent
+or a generative AI model.
 
 Members can ask the existing assistant for top goalies (save percentage),
 most goals, assists, points, points per game, penalty minutes, goalie wins,

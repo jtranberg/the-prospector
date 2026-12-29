@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, X, Send, RotateCcw } from "lucide-react";
+import { X, Send, RotateCcw } from "lucide-react";
 import {
+  ORACLE_NAME,
   assistantAccess,
   assistantGreeting,
   getAssistantReply,
@@ -11,6 +12,7 @@ import {
 import { parseLeaderboardQuestion, googleTriviaUrl, LEADERBOARD_QUESTIONS, LEADERBOARD_METRICS } from "../../lib/assistantLeaderboards.js";
 import "./ProspectorAssistant.css";
 
+const ORACLE_PORTRAIT = "/rink/oracle-of-prospects.webp";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 const redirectText = "Please keep questions related to hockey, athlete statistics or The Prospector.";
 const statisticHelp = () => LEADERBOARD_QUESTIONS.slice(0, 6);
@@ -173,22 +175,22 @@ export default function ProspectorAssistant({ user, token, isAuthenticated }) {
   }
 
   return (
-    <aside className="prospector-assistant" aria-label="Prospector support assistant">
+    <aside className="prospector-assistant" aria-label={ORACLE_NAME}>
       {open && (
         <section className="prospector-assistant-panel" id={panelId} role="dialog" aria-labelledby={titleId}>
           <header className="prospector-assistant-header">
-            <div className="prospector-assistant-avatar" aria-hidden="true"><MessageCircle size={23} /></div>
+            <img className="prospector-assistant-avatar" src={ORACLE_PORTRAIT} alt="" width={48} height={48} />
             <div className="prospector-assistant-heading">
-              <h2 id={titleId}>Prospector Assistant</h2>
+              <h2 id={titleId}>{ORACLE_NAME}</h2>
               <p>{access.member ? "Hockey intelligence · Member" : "Guided support · Hockey"}</p>
             </div>
             <button type="button" className="prospector-assistant-icon" onClick={clearChat} aria-label="Clear conversation" title="Clear conversation"><RotateCcw size={19} /></button>
-            <button type="button" className="prospector-assistant-icon" onClick={close} aria-label="Close assistant" title="Close assistant"><X size={21} /></button>
+            <button type="button" className="prospector-assistant-icon" onClick={close} aria-label="Close Oracle" title="Close Oracle"><X size={21} /></button>
           </header>
           <div className="prospector-assistant-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
             {messages.map((message) => (
               <div key={message.id} className={`prospector-assistant-message prospector-assistant-${message.from}`}>
-                <span className="prospector-assistant-sender">{message.from === "user" ? "You" : "Prospector"}</span>
+                <span className="prospector-assistant-sender">{message.from === "user" ? "You" : "Oracle"}</span>
                 <p>{message.text}</p>
                 {message.leaderboard && <Leaderboard result={message.leaderboard} onNavigate={() => setOpen(false)} />}
                 {message.external?.href && <div className="prospector-assistant-links">
@@ -217,7 +219,7 @@ export default function ProspectorAssistant({ user, token, isAuthenticated }) {
               <label className="prospector-assistant-sr-only" htmlFor={`${panelId}-question`}>Ask a question</label>
               <input ref={inputRef} id={`${panelId}-question`} value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                maxLength={ASSISTANT_MAX_MESSAGE} disabled={busy} placeholder="Ask a question…"
+                maxLength={ASSISTANT_MAX_MESSAGE} disabled={busy} placeholder="Ask the Oracle…"
                 autoComplete="off" autoCorrect="off" spellCheck={false} />
               <button type="submit" disabled={busy || !draft.trim()} aria-label="Send question"><Send size={19} /></button>
             </form>
@@ -228,8 +230,8 @@ export default function ProspectorAssistant({ user, token, isAuthenticated }) {
       <button ref={launcherRef} className="prospector-assistant-launcher" type="button"
         aria-expanded={open} aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((current) => !current)}>
-        {open ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}
-        <span>{open ? "Close assistant" : "Ask Prospector"}</span>
+        {open ? <X size={20} aria-hidden="true" /> : <img className="prospector-assistant-launcher-avatar" src={ORACLE_PORTRAIT} alt="" width={34} height={34} />}
+        <span>{open ? "Close Oracle" : "Ask the Oracle"}</span>
       </button>
     </aside>
   );
