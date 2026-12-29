@@ -19,6 +19,7 @@ import playerClaimsRoutes from "./routes/playerClaims.js";
 import billingRoutes from "./routes/billing.js";
 import prospectsRoutes from "./routes/prospects.js";
 import networkRoutes from "./routes/network.js";
+import assistantRoutes from "./routes/assistant.js";
 import { networkStatus } from "./db/networkDb.js";
 import activityRoutes from "./routes/activity.js";
 import billingWebhookRoutes from "./routes/billingWebhook.js";
@@ -115,6 +116,7 @@ app.use("/api/player-profiles", playerProfileRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/network", networkRoutes);
+app.use("/api/assistant", assistantRoutes);
 app.use("/api/admin/founders", founderAdminRoutes);
 app.use("/api/admin", adminUsersRoutes);
 

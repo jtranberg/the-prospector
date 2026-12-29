@@ -41,6 +41,7 @@ import WorldProspectMap from "./components/WorldProspectMap";
 import WorkspaceSettingsPage from "./pages/workspace/WorkspaceSettingsPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
+import ProspectorAssistant from "./components/common/ProspectorAssistant";
 import AdminClaimsPage from "./pages/admin/AdminClaimsPage";
 import MediaCertificationApprovalsPage from "./pages/admin/MediaCertificationApprovalsPage";
 import { loadCsvProspects } from "./lib/prospectMapper";
@@ -137,7 +138,7 @@ function App() {
   const accountMenuRef = useRef(null);
   const location = useLocation();
   const isLandingPage = location.pathname === "/";
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, token, logout, isAuthenticated } = useAuth();
   useEffect(() => {
     if (!accountMenuOpen) return;
     function handlePointerDown(event) {
@@ -670,6 +671,14 @@ function App() {
         />
       </Routes>
       <PublicSeoLinks path={location.pathname.replace(/\/+$/, "") || "/"} />
+      {!location.pathname.startsWith("/admin/") && (
+        <ProspectorAssistant
+          key={isAuthenticated ? String(user?.id || user?._id || "member") : "visitor"}
+          user={user}
+          token={token}
+          isAuthenticated={isAuthenticated}
+        />
+      )}
       <CookieConsentBanner />
     </>
   );

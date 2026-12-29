@@ -16,6 +16,7 @@ import playerInvitationRoutes from "./routes/playerInvitations.js";
 import { setAuthConnection } from "./db/authDb.js";
 import { connectNetworkDatabase, networkStatus } from "./db/networkDb.js";
 import networkRoutes from "./routes/network.js";
+import assistantRoutes from "./routes/assistant.js";
 
 import billingRoutes from "./routes/billing.js";
 import billingWebhookRoutes from "./routes/billingWebhook.js";
@@ -103,6 +104,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/network", networkRoutes);
+app.use("/api/assistant", assistantRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
 app.use("/api/player-claims", playerClaimsRoutes);
 app.use("/api/billing", billingRoutes);
