@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** SYSTEM_ARCHITECTURE
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -20,25 +20,20 @@ This architecture improves maintainability, scalability, testing, and future fea
 
 # Architecture Overview
 
-```
-                        User
-                         │
-                         ▼
-                React / Vite Frontend
-                         │
-                         ▼
-                Node.js / Express API
-                         │
-         ┌───────────────┼────────────────┐
-         ▼               ▼                ▼
-   Search Engine    Enrichment API   Analytics Engine
-         │               │                │
-         └───────────────┼────────────────┘
-                         ▼
-                   MongoDB Database
-                         │
-                         ▼
-               Global Prospect Dataset
+```text
+                   React / Vite frontend
+                             │
+                     Express REST API
+                    Auth and DTO boundary
+                             │
+          ┌──────────────────┼──────────────────┐
+          ▼                  ▼                  ▼
+   Athlete database     Identity database     Network database
+   Player data          Users / workspaces    Explicit follows
+   Enrichment           Membership / roles    Aggregate reach
+          │                  │                  │
+          └──────────────────┴──────────────────┘
+         Versioned performance models + separate network panel
 ```
 
 ---
@@ -58,6 +53,7 @@ Responsibilities include:
 * Player Cards
 * Trust Center
 * Contact & Documentation
+* Editorial Prospector Network panel (separate from the shareable card)
 
 Primary Technologies
 
@@ -80,6 +76,7 @@ Responsibilities
 * Filtering
 * Pagination
 * Health Monitoring
+* Authenticated, membership-aware network follow/unfollow and aggregate reach
 
 Primary Technologies
 
@@ -105,6 +102,14 @@ Primary Technologies
 
 * MongoDB
 
+| Logical database | Responsibility |
+| --- | --- |
+| Prospect / athlete intelligence | Official athlete records, enrichment, sports statistics |
+| Auth / identity | Users, workspaces, membership and role authorization |
+| Network (optional) | Explicit follows, per-account uniqueness and aggregate reach |
+
+Network initialization is separate from the core athlete and identity connections. No silent fallback is used. If the configured Network store is unavailable, the core API remains available; Network routes return an unavailable response. Server-side credentials remain private. Account deletion includes Network records.
+
 ---
 
 ## 4. Intelligence Layer
@@ -113,7 +118,8 @@ The Intelligence Layer transforms raw data into meaningful scouting information.
 
 Current capabilities include:
 
-* Prospect Scoring
+* Versioned skater screening and separate goaltender beta (not comparable or validated career forecasts)
+* Consistent skater card/pipeline scoring and version-aware cache
 * Player Enrichment
 * Hidden Gem Detection
 * Search Optimization
@@ -136,6 +142,7 @@ Current visualizations
 
 * Analytics Dashboard
 * Player Cards
+* Separate aggregate Network reach and milestones
 * KPI Metrics
 * Country Statistics
 * Trust Center
@@ -232,10 +239,9 @@ Shared layouts, reusable components, and clear separation between frontend and b
 
 Planned architectural enhancements include:
 
-* Organization accounts
-* Multi-user workspaces
-* Scout collaboration
-* Digital player card publishing
+* Historical scoring validation and position/league calibration
+* Separate goaltender pipeline
+* Consent-backed network connections, private collaboration and longitudinal momentum
 * AI-generated scouting reports
 * Real-time synchronization
 * Mobile application support
@@ -243,6 +249,8 @@ Planned architectural enhancements include:
 * Additional licensed data integrations
 
 ---
+
+See [Prospector Score and Prospector Network](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md) for model versions, eligibility and local verification status.
 
 # Conclusion
 

@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** DATA_SOURCES
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -92,6 +92,13 @@ Users may contribute information through platform features such as:
 
 Users remain responsible for the accuracy and appropriateness of information they create.
 
+---
+
+# Platform-generated intelligence and Network activity
+
+The Prospector calculates its own versioned screening scores on recorded player statistics. The source provider supplies statistics, not the Prospector Score. The skater baseline and separate goaltender beta are deterministic, provisional heuristics. Missing or insufficient samples are unscored. They are not validated career predictions or comparable across positions.
+
+Prospector Network uses explicit authenticated follow relationships and aggregate counts rather than provider statistics, private watchlists, estimated reach or user locations. Network reach is separate from player performance. See [Prospector Score and Prospector Network](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md).
 ---
 
 # AI-Assisted Enrichment

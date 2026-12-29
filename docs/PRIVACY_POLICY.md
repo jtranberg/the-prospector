@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** PRIVACY_POLICY
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -77,6 +77,15 @@ Authorized users may create or manage:
 
 These records are intended to remain private to the organization or user that created them unless intentionally shared.
 
+---
+
+# Network relationship information (when enabled)
+
+Explicit follows of eligible official adult player profiles are stored in a separate Network database, using the athlete identifier, authenticated account identifier and relationship creation time. Follower identities, role/location breakdowns and private scout/team watchlists are not disclosed as network reach. Member-facing counts below five, including zero, are grouped. Counts represent member accounts rather than verified unique individuals or professional endorsements.
+
+The initial network excludes youth, unknown-age, restricted/submitted and opted-out profiles. Users can unfollow, including after membership expiration through an authenticated removal operation. Verified athlete opt-out requests can be processed by staff to suppress the profile and remove follows. Account data deletion includes associated follow relationships when the Network feature has been configured; if the configured store is unavailable, deletion must be retried rather than reported as complete. Network reach does not contribute to athlete performance scoring.
+
+See [Prospector Score and Prospector Network](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md). This technical description reflects the December development milestone; review privacy notices and operational procedures before enabling new functionality in production.
 ---
 
 # Player Information

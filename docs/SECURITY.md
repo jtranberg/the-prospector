@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** SECURITY
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -79,7 +79,7 @@ Authentication systems are designed to support secure session management and acc
 
 Platform access is controlled according to user permissions.
 
-Future releases will expand role-based access for multi-organization deployments.
+Existing role and membership checks restrict protected operations; further multi-organization permissions continue to evolve.
 
 ---
 
@@ -93,6 +93,8 @@ Operational safeguards include:
 * Access controls
 * Managed backups
 * Secure connectivity
+* Separate athlete, identity and optional network databases
+* Network unique account/athlete relationship index and isolated connection failure
 
 ---
 
@@ -108,11 +110,17 @@ The Express API is designed with:
 
 Future releases may introduce:
 
-* API authentication
-* Rate limiting
+* Additional rate limiting
 * Audit logging
 * Organization-level API access
 
+---
+
+# Prospector Network safeguards (development milestone)
+
+Network reads and follow writes require authenticated active membership. Follow identity comes from verified authentication rather than request metadata; duplicate follows share a unique index. Removal and account-deletion cleanup are separate operations. Known-adult official profiles only are eligible; staff-approved opt-out suppresses the feature and removes relationships. The API does not expose individual follower identities, private watchlists or small exact counts. Network responses are private/no-store and the member panel stays outside card exports.
+
+The optional connection uses a server-only URI; initial connection failure degrades Network routes without disabling the core API. Verify role gating, deletion, opt-out, index integrity and outage handling in production before claiming live verification. Earlier production security reports remain scoped to their documented validation dates.
 ---
 
 # Data Protection

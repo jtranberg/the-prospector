@@ -3,6 +3,7 @@
 **Version:** 1.0
 **Platform:** The Prospector SaaS
 **Company:** App Intelligence
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -27,7 +28,8 @@ Deployment is **not permitted** unless all automated tests pass.
 Run:
 
 ```bash
-npm test
+npm test -- --run
+npm run build
 ```
 
 Current minimum requirements:
@@ -37,14 +39,14 @@ Current minimum requirements:
 * [x] Prospect API Tests
 * [x] Health Check Tests
 
-**Current Test Count:** 21 Passing Tests
+**Targeted December milestone checks** (run in the application repository):
 
-Expected result:
-
-```text
-Test Files  4 passed
-Tests       21 passed
+```bash
+node --test tests/prospector-score.node.mjs tests/prospector-score-cache.node.mjs tests/prospector-goalie.node.mjs tests/public-read-optimization.node.mjs tests/prospector-network.node.mjs
+npm test -- --run src/api/tests/prospects.test.js src/api/tests/network.test.js
 ```
+
+Record actual full-suite totals from the current run instead of relying on historical counts.
 
 ---
 
@@ -52,7 +54,8 @@ Tests       21 passed
 
 Verify:
 
-* [ ] MongoDB connection
+* [ ] Athlete and auth MongoDB connections
+* [ ] Optional Network database connected when feature enabled; relationship unique index present
 * [ ] JWT authentication
 * [ ] Password reset
 * [ ] Delete My Data
@@ -67,12 +70,13 @@ Health endpoint:
 GET /api/health
 ```
 
-Expected response:
+Expected response after the optional Network feature is configured and enabled:
 
 ```json
 {
   "ok": true,
-  "service": "The Prospector API"
+  "service": "The Prospector API",
+  "networkDatabase": "Connected"
 }
 ```
 
@@ -97,6 +101,11 @@ Confirm:
 * [ ] World Map
 * [ ] Google Search links
 * [ ] Manual prospect data entry
+* [ ] Skater and goalie card, score and export checks
+* [ ] Version-aware database recruiting summary; goalie excluded from skater ranking
+* [ ] Eligible adult follow, refresh persistence, unfollow and refresh
+* [ ] Youth/unknown-age/opted-out profile has no Network panel
+* [ ] Private follower identities and small-count aggregates not exposed
 
 ---
 
@@ -123,8 +132,10 @@ Verify documentation is accessible:
 
 Confirm:
 
-* [ ] JWT_SECRET configured
+* [ ] JWT_AUTH_SECRET configured
 * [ ] MongoDB credentials secured
+* [ ] MONGODB_NETWORK_URI stored server-side only; separate database namespace, no VITE_ URI or Git secret
+* [ ] Network outage is isolated; configured network cleanup failure does not report account deletion as successful
 * [ ] HTTPS enabled
 * [ ] CORS configured
 * [ ] Password hashing (bcrypt)
@@ -171,11 +182,11 @@ Deployment may proceed only if:
 
 ---
 
-# Current Production Status
+# Prior production baseline and December development verification
 
 **Database**
 
-* 233,000+ hockey prospects
+* 261,000+ hockey prospects across 109 countries (December local snapshot)
 * Global prospect intelligence platform
 * World map visualization
 * Elite enrichment
@@ -190,11 +201,11 @@ Deployment may proceed only if:
 * Password change
 * Forgot password
 * Password reset
-* Delete My Data (privacy compliant)
+* Delete My Data (account and associated network cleanup)
 
 **Testing**
 
-* 21 automated integration tests
+* Local targeted scoring, cache and network tests reported passing; full-suite totals and live deployment to be verified
 * API health monitoring
 * Request logging
 * Global error handling

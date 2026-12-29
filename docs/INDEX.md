@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** DOCUMENTATION INDEX
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -26,7 +26,7 @@ Whether you are evaluating the software, contributing to development, or learnin
 | ---------------- | -------------------------------------------- |
 | README.md        | Project overview and repository introduction |
 | ABOUT.md         | Product vision, history, and philosophy      |
-| ROADMAP.md       | Planned platform development                 |
+| [README roadmap](../README.md#product-roadmap) | Planned platform development |
 | CHANGELOG.md     | Historical development log                   |
 | RELEASE_NOTES.md | Version highlights and release summaries     |
 
@@ -38,6 +38,11 @@ Whether you are evaluating the software, contributing to development, or learnin
 | ---------------------- | ------------------------------ |
 | SYSTEM_ARCHITECTURE.md | Complete platform architecture |
 | DATA_SOURCES.md        | Data origins and governance    |
+| [PROSPECTOR_INTELLIGENCE_AND_NETWORK.md](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md) | Score versions, network design, privacy and validation |
+| [PROSPECTOR_SCORE.md](PROSPECTOR_SCORE.md) | Skater scoring formula and validation roadmap |
+| [PROSPECTOR_GOALIE_SCORE.md](PROSPECTOR_GOALIE_SCORE.md) | Goaltender beta methodology |
+| [PROSPECTOR_NETWORK.md](PROSPECTOR_NETWORK.md) | Network operations, milestones and privacy safeguards |
+| [PLAYER_INVITATIONS.md](PLAYER_INVITATIONS.md) | Role-guided invitation flow and Genesis |
 
 Topics include:
 
@@ -100,7 +105,8 @@ Current platform capabilities include:
 * Global prospect database
 * Interactive player intelligence
 * World map visualization
-* Prospect scoring
+* Versioned skater and goaltender screening models
+* Prospector Network (locally verified, adult-only aggregate reach)
 * AI-assisted enrichment
 * Professional Trust Center
 * Enterprise documentation
@@ -131,7 +137,7 @@ For new readers:
 1. README.md
 2. ABOUT.md
 3. SYSTEM_ARCHITECTURE.md
-4. ROADMAP.md
+4. [README roadmap](../README.md#product-roadmap)
 5. CHANGELOG.md
 
 For technical reviewers:
@@ -145,7 +151,7 @@ For technical reviewers:
 For contributors:
 
 1. CONTRIBUTING.md
-2. ROADMAP.md
+2. [README roadmap](../README.md#product-roadmap)
 3. CHANGELOG.md
 
 ---
@@ -154,7 +160,7 @@ For contributors:
 
 Current Release
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Status:** Active Development
 

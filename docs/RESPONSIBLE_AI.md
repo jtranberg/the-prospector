@@ -1,12 +1,12 @@
 # TheProspector
 
-**Version:** 1.0 Professional Edition
+**Version:** 2.0 Professional Edition
 
 **Maintained by:** App Intelligence
 
 **Document:** RESPONSIBLE_AI
 
-**Last Updated:** June 26, 2026
+**Last Updated:** December 28, 2026
 
 ---
 
@@ -73,6 +73,13 @@ Highlighting trends and relationships within prospect data to assist hockey oper
 
 Supporting administrative tasks that allow scouts to spend more time evaluating players.
 
+---
+
+# Deterministic scoring and engagement boundaries
+
+Prospector Score uses explicit, versioned statistical heuristics, not generative AI or a historically validated predictive model. Skater and goalie models are separate; scores depend on the available sample and are not draft probabilities. Missing/invalid data is left unscored. League, age, position and historical outcome calibration still require validation. Review signals must not automate recruiting decisions, especially for youth athletes.
+
+Network reach is an independent measure of account follows, not a talent assessment. The platform must not turn popularity, private scout activity or follower identities into an athletic grade. See [Prospector Score and Prospector Network](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md).
 ---
 
 # Human Oversight

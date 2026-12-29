@@ -1,3 +1,31 @@
+# December 28, 2026 — Intelligence and Network milestone
+
+**Status:** Development milestone; locally verified. This entry does not certify a production deployment.
+
+## Added
+
+- Versioned Prospector Score for hockey skaters (`hockey-skater-1.1.0`), with a common scoring policy, explicit eligibility, sample weighting and consistent card tiers.
+- Position-specific goaltender beta (`hockey-goalie-0.1.0`), using saved regular-season shots and saves with a sample adjustment. Goalie cards expose save percentage, goals against average and other goalkeeping statistics.
+- Prospector Network v1: a third, separately configured MongoDB connection; authenticated follow/unfollow; unique account-to-athlete relationships; editorial reach milestones; account-deletion and staff opt-out cleanup.
+- Guided role-specific invitations, guardian safeguards and consent-backed Genesis contributor attribution, with per-day member/Founder quotas and administrator exemption from the daily quota.
+
+## Improved
+
+- Unified skater recruiting-pipeline thresholds and card scoring, with MongoDB parity tests.
+- Version-aware dashboard session caching; older or incompatible pipeline counts are not displayed as current.
+- Goalies remain separate from skater leaderboards and recruiting-pipeline comparisons.
+- Network engagement is separate from performance; small counts are grouped and follower identities remain private.
+
+## Validation
+
+The developer reported successful focused scoring, API, cache and network test runs and production builds in the local repository. The local dashboard showed the new skater and goalie cards, versioned pipeline counts, and the Network UI. Local startup confirmed all three database connections, including the Network database. These targeted checks overlap and must not be added to an outdated historical test total. Verify a full regression run, follow/unfollow persistence and production health after deployment.
+
+No historically validated predictive score, league-strength calibration, global goalie pipeline, private-watchlist popularity count, public follower identity or youth network profile is claimed by this milestone.
+
+See [Intelligence and Network](PROSPECTOR_INTELLIGENCE_AND_NETWORK.md) for the scope and limitations.
+
+---
+
 # Version 1.1 UAT Candidate
 
 **Release Date:** August 2026
