@@ -94,7 +94,8 @@ const defaults = [
   ["Referrer-Policy", "strict-origin-when-cross-origin"],
 ];
 if (!/^\s+Content-Security-Policy(?:-Report-Only)?:/im.test(headers)) {
-  defaults.push(["Content-Security-Policy-Report-Only", "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'"]);
+  const { productionReportOnlyCsp } = await import("./production-csp.mjs");
+  defaults.push(["Content-Security-Policy-Report-Only", productionReportOnlyCsp]);
 }
 const missing = defaults.filter(([name]) => !new RegExp(`^\\s+${name}:`, "im").test(headers));
 if (missing.length) {

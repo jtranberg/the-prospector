@@ -3,6 +3,7 @@ import Prospect from "../models/Prospect.js";
 import { requireAuth, requireActiveMembership } from "../middleware/authMiddleware.js";
 import { LEADERBOARD_METRICS, validateLeaderboardRequest } from "../../lib/assistantLeaderboards.js";
 import { buildLeaderboardPipeline, leaderboardSample } from "../lib/assistantLeaderboardPipeline.js";
+import { leaderboardFailureDetails } from "../lib/assistantLeaderboardDiagnostics.js";
 
 const router = express.Router();
 const quotas = new Map();
@@ -29,6 +30,7 @@ router.post("/leaderboard", requireAuth, requireActiveMembership, async (req, re
   if (!allow(req.user.id)) return res.status(429).json({ error: "Too many requests. Try again in a minute." });
   if (activeQueries >= 3) return res.status(429).json({ error: "Leaderboard service is busy. Try again shortly." });
   activeQueries++;
+  const startedAt = Date.now();
   try {
     const rows = await Prospect.aggregate(buildLeaderboardPipeline(choice)).option({ maxTimeMS: 5000 });
     const payload = {
@@ -41,8 +43,9 @@ router.post("/leaderboard", requireAuth, requireActiveMembership, async (req, re
       })),
     };
     res.json(payload);
-  } catch {
-    console.error("Assistant leaderboard query failed");
+  } catch (error) {
+    console.error("Assistant leaderboard query failed",
+      leaderboardFailureDetails(choice.metric, error, Date.now() - startedAt));
     res.status(503).json({ error: "Leaderboard unavailable. Try again shortly." });
   } finally {
     activeQueries--;

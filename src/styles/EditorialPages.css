@@ -267,3 +267,17 @@
   .editorial-database .pagination-controls { gap: 8px; }
   .editorial-database .sort-control { flex-basis: 100%; }
 }
+
+/* Copper document accents match the Oracle and the current Prospector cards. */
+.editorial-dashboard.app-shell.editorial-trust {
+  --editorial-accent: #fac894;
+}
+.editorial-trust .trust-card:focus-visible {
+  outline: 2px solid var(--editorial-accent);
+  outline-offset: -3px;
+}
+@media (max-width: 420px) {
+  .editorial-trust .status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

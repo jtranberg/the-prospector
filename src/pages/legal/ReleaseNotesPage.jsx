@@ -65,16 +65,10 @@ export default function ReleaseNotesPage() {
       intro="The Prospector is continuously improved through new features, expanded data coverage, performance enhancements, and responsible platform development."
     >
       {releases.map((release) => (
-        <section key={release.version} style={{ marginBottom: "42px" }}>
+        <section key={release.version} className="legal-release">
           <h2>{release.version}</h2>
 
-          <p
-            style={{
-              color: "#9fd3ff",
-              fontWeight: 700,
-              marginBottom: "16px",
-            }}
-          >
+          <p className="legal-release-date">
             {release.date}
           </p>
 

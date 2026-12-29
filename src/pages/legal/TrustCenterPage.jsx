@@ -15,6 +15,12 @@ const trustItems = [
     to: "/privacy",
   },
   {
+    title: "Cookie Policy",
+    description:
+      "How cookies, optional analytics, and browser preferences are handled.",
+    to: "/cookies",
+  },
+  {
     title: "Security",
     description:
       "Infrastructure, authentication, encryption, and platform protection practices.",
@@ -67,6 +73,12 @@ const trustItems = [
     description:
       "How the frontend, API, database, analytics, enrichment, and trust layers work together.",
     to: "/system-architecture",
+  },
+  {
+    title: "About The Prospector",
+    description:
+      "The founder, mission, and human-centered approach behind the platform.",
+    to: "/about",
   },
 ];
 
