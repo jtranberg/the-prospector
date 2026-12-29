@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "S2zzNByxiwA": {
+    "uploadDate": "2026-12-10T23:00:06Z",
+    "duration": "PT1M25S"
+  },
   "5JCWd36GFB0": {
     "uploadDate": "2026-12-25T18:11:18Z",
     "duration": "PT2M46S"
@@ -37,6 +41,44 @@ const hit = "alex-ovechkin-biggest-hit";
 const junior = "junior-hockey-takes-the-hit-and-scores";
 const signal = "alex-ovechkin-draft-signal";
 export const features = [
+  {
+    slug: "how-to-use-the-prospector", video: "S2zzNByxiwA", series: "Prospector Tutorials", section: "tutorials", runtime: "1:25",
+    datePublished: "2026-12-28",
+    title: "How to Use The Prospector: Hockey Scouting Guide",
+    alt: "The Prospector dashboard demonstration cover showing a hockey player, 261,000 plus players and 109 countries",
+    description: "Learn how to use The Prospector to search hockey players, review profiles, compare stored statistics and build a practical scouting watch list.",
+    lead: "Where do you start when you want to discover a new hockey player, research someone you already follow, or prepare for a night at the rink? This quick demonstration introduces The Prospector dashboard. Use it as a starting point, then follow the steps below to build your own player research workflow.",
+    body: `<h2>What is The Prospector?</h2>
+<p>The Prospector is a hockey scouting and player intelligence platform built by United Sports Prospects. The database contains more than 261,000 player records spanning 109 countries at the time of this feature. The purpose is to bring player discovery, profiles, career information and scouting research together rather than requiring you to start a fresh search every time you hear a new name.</p>
+<p>That matters whether you are a scout preparing for a game, a fan interested in the next generation of hockey talent, a player following development milestones, a family preserving a hockey journey, or a media professional researching a story. Each person starts with a different question, but the same basic principle applies: find the right player, understand the available evidence and decide what to follow up on.</p>
+<p>The short video above is an introduction recorded before several of the platform’s latest improvements. The guide below also explains how to use the current platform. Exact screens, available actions and access may vary by membership and as the application evolves.</p>
+<h2>How do you find a player?</h2>
+<p>Start with the <a href="/prospects">Prospect Database</a>. If you know the athlete’s name, search for it. If you are exploring unfamiliar talent, use the available database filters to narrow your search by the criteria that matter to your question, such as nationality or position.</p>
+<p>Consider a scout preparing to watch a junior hockey game. Rather than entering the rink with only one player in mind, begin with the team roster or the competition you intend to follow. Use the database to identify players you already know and make a note of additional names that deserve a closer look.</p>
+<p>Be careful with similar names. Confirm the player’s team, position and other identifying details before connecting your notes to a particular profile. A clean identification step is especially important when researching younger players moving between teams, leagues or countries.</p>
+<h2>What should you look for in a player profile?</h2>
+<p>Open a profile and review the information available for that athlete. Where recorded, the player’s statistics, team, position and season can give you a useful starting point. The player card organizes information into a more digestible visual format, but the card is not an independent verification of every underlying fact.</p>
+<p>Look for the season and competition attached to the numbers. A player with a strong scoring rate in one league is not automatically equivalent to a player with the same rate in another. The age of the player, role within the team, number of games, available ice time and quality of opposition all matter.</p>
+<p>If you encounter missing information, treat the gap as something to investigate, not as a zero or proof that the player lacks ability. Read the <a href="/data-sources">Data Sources</a> information to understand the origin and limitations of the stored records.</p>
+<h2>How can you compare hockey prospects responsibly?</h2>
+<p>Choose two players and ask a specific question. Perhaps they are forwards of similar age playing in comparable competitions. Instead of looking only at total points, examine the games played and points per game, then ask what the footage and game reports tell you about each player’s role.</p>
+<p>For the current version of The Prospector, the Prospector Score provides an explainable screening indicator for eligible records. Goaltenders use a separate position-specific scoring approach, so their evaluation does not depend on the same scoring statistics as skaters. Some players cannot be scored because the necessary data is missing.</p>
+<p>Neither a high rating nor a low rating should replace a scout’s judgment. Use the indicator to decide what needs further observation, not to declare a player a future professional or dismiss a player without watching them. The platform’s <a href="/responsible-ai">Responsible AI</a> information explains why human review remains important.</p>
+<h2>How do you build a scouting watch list?</h2>
+<p>A watch list is most useful when it records a reason for looking again. A scout might identify a defenceman who moves the puck cleanly under pressure, a forward whose off-puck positioning is interesting, or a goaltender who makes composed decisions in difficult situations.</p>
+<p>Use your available watch-list and note-taking tools to organize the players you are tracking. Record what you actually observed, the date or game context and the question you want answered next time. Separate your observations from assumptions about the player’s potential.</p>
+<p>A family or fan may approach this differently: follow a player’s progression, revisit a memorable game, or keep a record of milestones. Media researchers can organize the names and verified facts behind a story. Use the features available to your role and respect player privacy, particularly when researching youth athletes.</p>
+<h2>Where do the Oracle and digital player cards fit in?</h2>
+<p>The current Prospector includes the Oracle of Prospects, a guided assistant for product questions and supported statistical leaderboards. Eligible members can ask about topics such as goals, assists, points or goaltender save percentage. These answers use eligible stored records and sample requirements, not a comprehensive live league ranking.</p>
+<p>The digital player card offers another way to explore available profile information and present a player's story. Card tools and publishing permissions depend on the account and the data available. Follow the app’s privacy and consent requirements when working with player information or images, and use material you are permitted to share.</p>
+<p>Think of these features as different entry points into the same research process. Start with a question, look at the relevant data, review the player's context and decide whether you have enough information to make your next move.</p>
+<h2>What is a practical first session with the app?</h2>
+<p>Try this simple exercise: search for a player you know, check their position and team, review the available statistics, then find another player who makes a meaningful comparison. Make one observation and write down one question you would like to investigate during the next game.</p>
+<p>That is the beginning of a useful scouting routine. You do not need to analyze the entire database at once. You need a repeatable process for finding, checking and following the players who matter to you.</p>
+<p>Visit <a href="/pricing">membership options</a> to see current access and trial information. Watch the introductory video, then explore The Prospector for yourself.</p>`,
+    question: "What would you research first: a favourite player, a new prospect, or an unfamiliar league?",
+    related: [signal, mcdavid, "nhl-goalie-goals-christmas"],
+  },
   {
     slug: "nhl-goalie-goals-christmas", video: "5JCWd36GFB0", series: "Hockey History", runtime: "2:46",
     datePublished: "2026-12-28",

@@ -20,10 +20,12 @@ const publisher = {
 const social = organizationProfiles.map((url,i)=>
   `<a href="${esc(url)}">${["YouTube","Facebook","Instagram"][i]}</a>`).join(" · ");
 const credit = `<a href="${profile}" rel="author">Jay Tranberg</a>`;
+const tutorials = features.filter(f => f.section === "tutorials");
+const hockeyStories = features.filter(f => f.section !== "tutorials");
 const dateline = date => new Intl.DateTimeFormat("en-CA",{dateStyle:"long",timeZone:"UTC"}).format(new Date(date));
-const cards = items => `<div class="features">${items.map(f=>`<a class="story" href="${path(f)}">
+const cards = (items, tutorialList = false) => `<div class="features">${items.map(f=>`<a class="story" href="${path(f)}">
   <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" loading="lazy"></picture>
-  <span class="series">${esc(f.series)} · ${f.runtime}</span><strong>${esc(f.title)}</strong></a>`).join("")}</div>`;
+  <span class="series">${esc(f.series)} · ${f.runtime}</span><strong>${esc(f.title)}</strong>${tutorialList ? `<p class="story-summary">${esc(f.description)}</p>` : ""}</a>`).join("")}</div>`;
 function page({url,title,description,image,content,node}) {
   return `<!doctype html>
 <html lang="en-CA"><head>
@@ -63,8 +65,10 @@ export async function buildFeatures(root,dates) {
       headline:f.title,description:f.description,author:jay,publisher,image,
       datePublished:publishedOn,dateModified:publishedOn,video};
     const related=f.related.map(slug=>features.find(item=>item.slug===slug));
+    const sectionLink=f.section === "tutorials" ? "/blog/#tutorials" : "/blog/#features";
+    const sectionLabel=f.section === "tutorials" ? "Learn The Prospector" : "Hockey features";
     const content=`<article class="article-body feature">
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/#features">Hockey features</a> / ${esc(f.series)}</nav>
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${sectionLink}">${sectionLabel}</a> / ${esc(f.series)}</nav>
     <h1>${esc(f.title)}</h1>
     <p>${esc(f.lead)}</p>
     <div class="byline">By ${credit} · Published <time datetime="${publishedOn}">${dateline(publishedOn)}</time> · Video ${f.runtime}</div>
@@ -90,11 +94,13 @@ export async function buildFeatures(root,dates) {
       <p>Jay Tranberg is the founder of United Sports Prospects and the developer behind The Prospector. He makes hockey videos about the plays that send him back to the game sheet.</p>
       <p>In <em>Then &amp; Now</em>, Jay pairs early footage with NHL highlights. In <em>The Prospector Files</em>, he opens the app to check the numbers behind a player’s story.</p>
       <p><a href="${jay.sameAs[0]}">jaytranberg.com</a> · <a href="${jay.sameAs[1]}">LinkedIn</a> · <a href="/about">About The Prospector</a></p></div></section>
-      <section class="more"><h2>Jay’s hockey features</h2>${cards(features)}</section>`
+      <section class="more tutorials" id="tutorials"><h2>Learn The Prospector</h2>${cards(tutorials,true)}</section>
+      <section class="more" id="features"><h2>Jay’s hockey features</h2>${cards(hockeyStories)}</section>`
   },latestDate);
   const index=join(root,"blog/index.html");
   const html=await readFile(index,"utf8");
-  const section=`<section id="features" class="more"><h2>Hockey features by ${credit}</h2>${cards(features)}</section>`;
+  const section=`<section id="tutorials" class="more tutorials"><h2>Learn The Prospector</h2>${cards(tutorials,true)}</section>
+  <section id="features" class="more"><h2>Hockey features by ${credit}</h2>${cards(hockeyStories)}</section>`;
   if (!html.includes("<!-- hockey-features -->")) throw Error("Missing blog feature slot");
   await writeFile(index,html.replace("<!-- hockey-features -->",()=>section));
   dates.set("/blog/",latestDate);

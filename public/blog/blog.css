@@ -107,3 +107,33 @@ h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); }
 .ice-note { padding:1rem 1.25rem; border-left:3px solid #d4af65; background:#14283e; margin:2rem 0; }
 .ice-note strong { display:block; margin-bottom:.4rem; }
 @media(max-width:620px){ .bio { flex-direction:column; align-items:start; gap:1rem; } .bio img { width:104px; height:104px; } }
+
+/* Tutorials are a distinct, compact editorial feature rather than an
+   oversized single image in the hockey story grid. */
+.tutorials .features {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tutorials .story {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "cover series" "cover title" "cover summary";
+  align-items: start;
+}
+.tutorials .story picture {
+  grid-area: cover;
+  align-self: center;
+}
+.tutorials .story .series { grid-area: series; margin: 1.5rem 1.5rem .5rem; }
+.tutorials .story strong { grid-area: title; margin: 0 1.5rem .6rem; }
+.tutorials .story-summary {
+  grid-area: summary;
+  color: #c1d3e6;
+  margin: 0 1.5rem 1.4rem;
+}
+@media (max-width: 620px) {
+  .tutorials .story { display: block; }
+  .tutorials .story .series { margin: 1rem 1rem .35rem; }
+  .tutorials .story strong { margin: 0 1rem .6rem; }
+  .tutorials .story-summary { margin: 0 1rem 1rem; }
+}
