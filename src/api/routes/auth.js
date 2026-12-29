@@ -9,6 +9,7 @@ import getWorkspaceModel from "../models/Workspace.js";
 import { createAuthToken } from "../lib/authTokens.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { getAuthConnection } from "../db/authDb.js";
+import { removeNetworkFollowsForUser } from "../db/networkDb.js";
 import getUserActivityModel from "../models/UserActivity.js";
 import PlayerInvitation, { InvitationQuota } from "../models/PlayerInvitation.js";
 import PlayerClaim from "../models/PlayerClaim.js";
@@ -817,6 +818,7 @@ router.delete("/delete-my-data", requireAuth, async (req, res) => {
 
     const Activity = getUserActivityModel(getAuthConnection());
 
+    await removeNetworkFollowsForUser(userId);
     await Activity.deleteMany({ userId });
     // Remove invitation contact data and consent-backed recognition on account deletion.
     const invitationFilter = { $or: [{ inviterId: String(userId) }, { recipientEmail: req.user.email.toLowerCase() }, { acceptedBy: String(userId) }] };

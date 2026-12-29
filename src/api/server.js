@@ -14,6 +14,8 @@ import playerProfileRoutes from "./routes/playerProfiles.js";
 import playerClaimsRoutes from "./routes/playerClaims.js";
 import playerInvitationRoutes from "./routes/playerInvitations.js";
 import { setAuthConnection } from "./db/authDb.js";
+import { connectNetworkDatabase, networkStatus } from "./db/networkDb.js";
+import networkRoutes from "./routes/network.js";
 
 import billingRoutes from "./routes/billing.js";
 import billingWebhookRoutes from "./routes/billingWebhook.js";
@@ -89,6 +91,7 @@ app.get("/api/health", (req, res) => {
     service: "The Prospector API",
     environment: process.env.NODE_ENV || "development",
     database: databaseConnected ? "Connected" : "Disconnected",
+    networkDatabase: networkStatus(),
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
   };
@@ -99,6 +102,7 @@ app.get("/api/health", (req, res) => {
 // API routes.
 app.use("/api/auth", authRoutes);
 app.use("/api/prospects", prospectsRoutes);
+app.use("/api/network", networkRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
 app.use("/api/player-claims", playerClaimsRoutes);
 app.use("/api/billing", billingRoutes);
@@ -121,7 +125,11 @@ async function startServer() {
     setAuthConnection(authConnection);
     console.log("✅ Auth MongoDB connected");
 
-    // Start accepting requests only after both databases are ready.
+    // Network is optional and isolated from the core athlete/auth services.
+    await connectNetworkDatabase(process.env.MONGODB_NETWORK_URI);
+    console.log("Prospector Network database:", networkStatus());
+
+    // Start accepting requests after core databases and optional network initialization.
     app.listen(PORT, () => {
       console.log(`🚀 The Prospector API running on http://localhost:${PORT}`);
     });

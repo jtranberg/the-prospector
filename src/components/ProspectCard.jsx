@@ -1,5 +1,6 @@
 import "./ProspectCard.mobile.css";
 import "./ProspectCard.contrast.css";
+import ProspectNetworkPanel from "./ProspectNetworkPanel";
 import { useState, useEffect } from "react";
 import { getPPG, getProspectAssessment, getProspectTier, getProspectDecision, isHiddenGem } from "../lib/prospectScoring";
 import { getAthleteAssessment, getAthleteScore, isGoalie } from "../lib/goalieScoring";
@@ -463,6 +464,7 @@ useEffect(() => {
   }
 
   return (
+    <>
     <div className={`prospect-card hockey-card ${cardTier}`}>
       <div className="hockey-card-inner">
         <div className="hockey-card-ribbon">{tierLabel}</div>
@@ -1134,6 +1136,10 @@ useEffect(() => {
         </div>
       )}
     </div>
+    {!isSample && !activePlayer.profileVisibility && /^\d{1,20}$/.test(String(eliteId ?? "")) && (
+      <ProspectNetworkPanel key={String(eliteId)} athleteId={String(eliteId)} />
+    )}
+    </>
   );
 }
 

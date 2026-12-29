@@ -183,6 +183,8 @@ profileOrigin: {
 },
 
 profileVisibility: { type: String, enum: ["private", "members"] },
+// Staff can suppress the public-record network feature on verified opt-out requests.
+networkOptOut: { type: Boolean, default: false },
 profileAuthorityVerifiedAt: Date,
 
 profileApprovedAt: {

@@ -17,6 +17,8 @@ import playerProfileRoutes from "./routes/playerProfiles.js";
 import playerClaimsRoutes from "./routes/playerClaims.js";
 import billingRoutes from "./routes/billing.js";
 import prospectsRoutes from "./routes/prospects.js";
+import networkRoutes from "./routes/network.js";
+import { networkStatus } from "./db/networkDb.js";
 import activityRoutes from "./routes/activity.js";
 import billingWebhookRoutes from "./routes/billingWebhook.js";
 import trialAnalyticsRoutes from "./routes/trialAnalytics.js";
@@ -96,6 +98,8 @@ app.get("/api/health", (req, res) => {
 
     database: databaseConnected ? "Connected" : "Disconnected",
 
+    networkDatabase: networkStatus(),
+
     uptimeSeconds: Math.floor(process.uptime()),
 
     timestamp: new Date().toISOString(),
@@ -109,6 +113,7 @@ app.use("/api/player-claims", playerClaimsRoutes);
 app.use("/api/player-profiles", playerProfileRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/prospects", prospectsRoutes);
+app.use("/api/network", networkRoutes);
 app.use("/api/admin/founders", founderAdminRoutes);
 
 /*

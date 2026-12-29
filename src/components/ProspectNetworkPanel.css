@@ -1,0 +1,70 @@
+.prospector-network-panel {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  margin: 18px auto 0;
+  padding: 18px;
+  border: 1px solid rgba(230, 192, 117, .38);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#102337,#0a1828 85%);
+  color:#f1f5f9;
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+}
+.network-panel-header,.network-reach-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.prospector-network-panel h3 {
+  margin:0;
+  color:#f1cc84;
+  font-size:1rem;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+.prospector-network-panel p {
+  margin:6px 0 0;
+  color:#b9c8d7;
+  font-size:.83rem;
+  line-height:1.5;
+}
+.network-milestone {
+  color:#f4d699;
+  background:#e6c07518;
+  border:1px solid #e6c07555;
+  padding:5px 10px;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+.network-reach-row {
+  border-top:1px solid #ffffff1c;
+  margin-top:14px;
+  padding-top:14px;
+}
+.network-reach-count {display:flex; flex-direction:column; gap:3px;}
+.network-reach-count strong {font-size:2rem; color:#fff; line-height:1.15;}
+.network-reach-count span,.network-milestone-progress span {font-size:.8rem; color:#b9c8d7;}
+.network-follow-button {
+  font:inherit;
+  font-size:.84rem;
+  font-weight:700;
+  color:#102337;
+  background:#f0ca83;
+  padding:10px 14px;
+  border:1px solid #f0ca83;
+  border-radius:8px;
+  cursor:pointer;
+}
+.network-follow-button[aria-pressed="true"] {color:#f0ca83; background:transparent;}
+.network-follow-button:disabled {opacity:.65; cursor:wait;}
+.network-follow-button:focus-visible {outline:2px solid #fff; outline-offset:3px;}
+.network-milestone-progress {display:grid; gap:7px; margin-top:14px;}
+.network-milestone-progress progress {
+  width:100%;
+  height:8px;
+  accent-color:#e8c37e;
+}
+.prospector-network-panel .network-footnote {font-size:.72rem; margin-top:14px;}
