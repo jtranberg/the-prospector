@@ -12,7 +12,7 @@ export const productionReportOnlyCsp = [
   // React uses dynamic inline styles; this allowance is for CSS, not JS.
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "frame-src 'self' https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "form-action 'self'",

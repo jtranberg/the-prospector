@@ -106,7 +106,7 @@ await buildBlog(output);
 const featureDates = new Map();
 await buildFeatures(output, featureDates);
 const sourceByUrl = {
-  "/blog/": ["public/blog/index.html"],
+  "/blog/": ["public/blog/index.html", "scripts/hockey-features.mjs", "scripts/build-features.mjs"],
   ...Object.fromEntries(seoFiles.map(([path, page]) => [path, [page.source, "src/lib/publicSeo.mjs"]])),
   "/pricing": ["src/pages/pricing/PricingPage.jsx", "src/lib/subscriptionOptions.js"],
   "/privacy": ["src/pages/legal/PrivacyPolicyPage.jsx"],

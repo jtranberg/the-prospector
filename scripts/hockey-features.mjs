@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "5JCWd36GFB0": {
+    "uploadDate": "2026-12-25T18:11:18Z",
+    "duration": "PT2M46S"
+  },
   "Fmk7a9DLtXs": {
     "uploadDate": "2026-12-19T22:30:02Z",
     "duration": "PT46S"
@@ -33,6 +37,42 @@ const hit = "alex-ovechkin-biggest-hit";
 const junior = "junior-hockey-takes-the-hit-and-scores";
 const signal = "alex-ovechkin-draft-signal";
 export const features = [
+  {
+    slug: "nhl-goalie-goals-christmas", video: "5JCWd36GFB0", series: "Hockey History", runtime: "2:46",
+    datePublished: "2026-12-28",
+    title: "When NHL Goalies Score: The Goalies of Christmas",
+    alt: "The Prospector’s 12 Goalies of Christmas video cover, featuring a goalie in festive gear shooting the puck",
+    description: "Celebrate the NHL’s most unexpected goal scorers, from Ron Hextall to modern goaltenders, and explore the puck-handling skills behind these rare plays.",
+    lead: "A goaltender’s job is to stop the puck, but every so often the last line of defence becomes the offence. From Ron Hextall’s pioneering long-range shot to modern goaltenders finding the empty net, these remarkable moments reveal a different side of the position: awareness, puck control, timing and the courage to take a chance.",
+    body: `<h2>Why are goalie goals so rare?</h2>
+<p>Hockey fans spend most of a game watching goaltenders defend a small space. A successful save, a controlled rebound or a timely outlet pass can change the shape of an entire shift, yet none of those plays usually ends with the goaltender celebrating a goal of their own.</p>
+<p>The opportunity arrives when the opposing team replaces its goaltender with an extra attacker. Suddenly the other end of the rink is open, but the puck still has to travel through traffic and across almost the full length of the ice. An open net is not an automatic goal. A goaltender has to recognize that the opportunity exists, gain control of the puck and choose whether the attempt is worth the risk.</p>
+<p>A missed shot can lead to an icing or an immediate change of possession. A conservative outlet to a teammate may be the better play. The decision belongs to the game situation, not to the desire to make a highlight reel. That is part of what makes these moments so memorable.</p>
+<h2>Who put goaltender scoring on the map?</h2>
+<p>There is an important distinction between the first NHL goaltender credited with a goal and the first to score by shooting the puck into the opposing net.</p>
+<p>On November 28, 1979, Billy Smith of the New York Islanders received credit after Colorado inadvertently put the puck into its own goal. Smith had been the last Islander to touch it.</p>
+<p>On December 8, 1987, Philadelphia’s Ron Hextall became the first NHL goalie to score by directing a shot into the net. His achievement was a milestone for the position because it showed exactly what an accomplished puck-handling goaltender could do when the right opportunity presented itself.</p>
+<p>Hextall’s name is still inseparable from that rare hockey moment. Martin Brodeur is another prominent example: the New Jersey goaltender was credited with three goals over his NHL career, although only one came from a shot he sent into the net himself. Those distinctions matter when researching the history of the game. The score sheet tells you who received credit, but the video can reveal how the play actually happened.</p>
+<p><strong>Source notes:</strong> <a href="https://www.nhl.com/news/this-date-in-nhl-history-december-8-284340322">NHL history: Hextall’s first shot into the net</a> · <a href="https://www.nhl.com/news/predators-rinne-goal-once-in-a-lifetime-thing-313748730">NHL’s list of goalie scoring plays through Rinne’s goal</a>.</p>
+<h2>What can we learn from the modern goalie goal?</h2>
+<p>The modern examples are just as fascinating. Pekka Rinne scored for Nashville against Chicago in January 2020. Linus Ullmark found the empty net for Boston in February 2023. Tristan Jarry later became Pittsburgh’s first goaltender to score, in a win over Tampa Bay in November 2023.</p>
+<p>Each moment starts with a situation that looks like a normal end-of-game sequence. The excitement comes when the goaltender recognizes a window of opportunity and makes a decision before the defending skaters can close it.</p>
+<p>There is another dimension to the story. Alex Nedeljkovic became the first NHL goalie to record both a goal and an assist in one game in January 2025, demonstrating an unusual combination of offensive contributions from a player whose primary responsibility remains stopping the puck.</p>
+<p>For hockey fans, the celebration is often almost as entertaining as the goal. For teammates, it is a rare chance to celebrate a goaltender in the same way they celebrate a forward. For scouts, there are other questions worth asking: how cleanly did the goaltender handle the puck? How quickly did they identify the situation? Was the decision appropriate given the score and the available options?</p>
+<p><strong>Source notes:</strong> <a href="https://www.nhl.com/news/nashville-predators-chicago-blackhawks-game-recap-313710290">Pekka Rinne’s goal</a> · <a href="https://www.nhl.com/video/ullmark-scores-goal-341515564">Linus Ullmark’s goal</a> · <a href="https://www.nhl.com/news/pittsburgh-penguins-tampa-bay-lightning-game-recap-november-30">Tristan Jarry’s goal</a> · <a href="https://www.nhl.com/news/pittsburgh-penguins-buffalo-sabres-game-recap-january-17">Alex Nedeljkovic’s milestone</a>.</p>
+<h2>What should scouts look for beyond the goal?</h2>
+<p>A goal is an exceptional outcome, not a standard evaluation criterion for a goaltender. A single spectacular clip should not outweigh the responsibility of keeping the puck out of the net over an entire season.</p>
+<p>Watch for the work that takes place before the shot. Is the goaltender composed when the puck arrives? Do they understand the pressure around them? Can they make a controlled pass, clear the zone when appropriate or communicate with teammates? Are they able to avoid creating unnecessary risks?</p>
+<p>Those are valuable questions even when a puck never crosses the distant goal line. A goalie who makes intelligent decisions with the puck can help their team manage possessions and transitions. The spectacular moment makes those skills visible, but it is not proof that the same player performs them consistently.</p>
+<p>The same principle applies to video scouting in general. Highlights attract attention. Context and repeated observation make that attention useful. Compare the exceptional play with the routine ones and look for behaviours that translate to the player’s regular responsibilities.</p>
+<h2>How does The Prospector help put the highlight in context?</h2>
+<p>The Prospector brings athlete research, player profiles, stored statistics and scouting tools together in one place. A highlight can be the starting point for investigating a player’s story, but it is not a substitute for the broader record.</p>
+<p>When evaluating goalies, consider save percentage, goals-against average, games played and the level of competition alongside the footage. Check the season and league attached to every statistic. A small sample can be interesting without being representative, and a strong number from one competition is not automatically comparable with the same number from another.</p>
+<p>The Prospector’s position-specific goaltender scoring and the Oracle of Prospects offer ways to explore eligible stored goalie records and statistical leaders. They are screening tools rather than final talent judgments. The goaltender’s environment, workload, technique and decision-making still matter.</p>
+<p>For anyone who loves hockey history, the best part of this Christmas collection is seeing the game turn upside down for a moment. The player who spends the night keeping shots out of the net suddenly sends one into the other end.</p>`,
+    question: "Which NHL goalie goal is your favourite?",
+    related: [mcdavid, junior, signal],
+  },
   {
     slug: mcdavid, video: "Fmk7a9DLtXs", series: "Then & Now", runtime: "0:46",
     title: "Connor McDavid Then & Now: Always a Threat",

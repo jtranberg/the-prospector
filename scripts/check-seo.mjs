@@ -37,6 +37,7 @@ const posts = routes.filter(
 );
 const stories = posts;
 assert.ok(stories.length >= 5 && routes.includes("/author/jay-tranberg/"));
+assert.ok(stories.includes("/blog/nhl-goalie-goals-christmas/"));
 assert.ok(!routes.includes("/author/heycatch/"));
 for (const path of routes) {
   const html = read(
@@ -45,6 +46,8 @@ for (const path of routes) {
       : "seo-pages/" + path.slice(1).replaceAll("/", "-") + ".html",
   );
   if (path.startsWith("/blog/") || path === "/author/jay-tranberg/") {
+    assert.ok(html.includes('href="/rink/prospector-64.png"'), path + " favicon");
+    assert.ok(html.includes('href="/rink/prospector-180.png"'), path + " touch icon");
     const covers = [...html.matchAll(/<source type="image\/webp" srcset="([^"]+)"><img src="[^"]+" alt="[^"]+"/g)];
     assert.equal(covers.length, (html.match(/<picture>/g) || []).length, path);
     assert.ok(covers.length > 0, path);

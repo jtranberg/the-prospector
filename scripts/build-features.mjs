@@ -20,7 +20,7 @@ const publisher = {
 const social = organizationProfiles.map((url,i)=>
   `<a href="${esc(url)}">${["YouTube","Facebook","Instagram"][i]}</a>`).join(" · ");
 const credit = `<a href="${profile}" rel="author">Jay Tranberg</a>`;
-const dateline = new Intl.DateTimeFormat("en-CA",{dateStyle:"long",timeZone:"UTC"}).format(new Date(edition));
+const dateline = date => new Intl.DateTimeFormat("en-CA",{dateStyle:"long",timeZone:"UTC"}).format(new Date(date));
 const cards = items => `<div class="features">${items.map(f=>`<a class="story" href="${path(f)}">
   <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" loading="lazy"></picture>
   <span class="series">${esc(f.series)} · ${f.runtime}</span><strong>${esc(f.title)}</strong></a>`).join("")}</div>`;
@@ -29,7 +29,7 @@ function page({url,title,description,image,content,node}) {
 <html lang="en-CA"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${url}"><link rel="stylesheet" href="/blog/blog.css"><link rel="icon" href="/icon.png">
+<link rel="canonical" href="${url}"><link rel="stylesheet" href="/blog/blog.css"><link rel="icon" type="image/png" sizes="64x64" href="/rink/prospector-64.png"><link rel="apple-touch-icon" sizes="180x180" href="/rink/prospector-180.png">
 <meta property="og:type" content="${node.video ? "article":"profile"}">
 <meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${image}">
@@ -44,14 +44,15 @@ ${node.video ? '<script src="/features/watch.js" defer></script>':""}</head>
 }
 
 export async function buildFeatures(root,dates) {
-  async function publish(route,options) {
+  async function publish(route,options,modifiedOn=edition) {
     const dir=join(root,route);
     await mkdir(dir,{recursive:true});
     await writeFile(join(dir,"index.html"),page({...options,url:siteOrigin+route}));
-    dates.set(route,edition);
+    dates.set(route,modifiedOn);
   }
   for (const f of features) {
     await access(join(root,poster(f)));
+    const publishedOn=f.datePublished || edition;
     const url=siteOrigin+path(f);
     const image=siteOrigin+poster(f);
     const watch="https://www.youtube.com/watch?v="+f.video;
@@ -60,13 +61,13 @@ export async function buildFeatures(root,dates) {
       thumbnailUrl:image,embedUrl,url:watch,...uploads[f.video]};
     const node={"@type":"BlogPosting","@id":url+"#article",url,mainEntityOfPage:url,
       headline:f.title,description:f.description,author:jay,publisher,image,
-      datePublished:edition,dateModified:edition,video};
+      datePublished:publishedOn,dateModified:publishedOn,video};
     const related=f.related.map(slug=>features.find(item=>item.slug===slug));
     const content=`<article class="article-body feature">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/#features">Hockey features</a> / ${esc(f.series)}</nav>
     <h1>${esc(f.title)}</h1>
     <p>${esc(f.lead)}</p>
-    <div class="byline">By ${credit} · Published <time datetime="${edition}">${dateline}</time> · Video ${f.runtime}</div>
+    <div class="byline">By ${credit} · Published <time datetime="${publishedOn}">${dateline(publishedOn)}</time> · Video ${f.runtime}</div>
     <a class="player" href="${watch}" data-embed="${embedUrl}" aria-label="Play video: ${esc(f.title)}">
       <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" fetchpriority="high"></picture>
       <span>▶ Play ${f.runtime}</span></a>
@@ -77,8 +78,9 @@ export async function buildFeatures(root,dates) {
     <p><a href="/">Explore player research in The Prospector</a> · <a href="/data-sources">How to verify a player’s stats</a></p>
     <small>Based on Jay Tranberg’s video for The Prospector. Written with AI assistance.</small></article>
     <section class="more" aria-label="Related features"><h2>More from the rink</h2>${cards(related)}</section>`;
-    await publish(path(f),{...f,image,content,node});
+    await publish(path(f),{...f,image,content,node},publishedOn);
   }
+  const latestDate=features.map(f=>f.datePublished || edition).sort().at(-1) || edition;
   await publish(profile,{
     title:"Jay Tranberg | The Prospector hockey features",
     description:"Meet Jay Tranberg, founder of United Sports Prospects, and watch his hockey videos on player development, scoring and the stories behind the stats.",
@@ -89,10 +91,11 @@ export async function buildFeatures(root,dates) {
       <p>In <em>Then &amp; Now</em>, Jay pairs early footage with NHL highlights. In <em>The Prospector Files</em>, he opens the app to check the numbers behind a player’s story.</p>
       <p><a href="${jay.sameAs[0]}">jaytranberg.com</a> · <a href="${jay.sameAs[1]}">LinkedIn</a> · <a href="/about">About The Prospector</a></p></div></section>
       <section class="more"><h2>Jay’s hockey features</h2>${cards(features)}</section>`
-  });
+  },latestDate);
   const index=join(root,"blog/index.html");
   const html=await readFile(index,"utf8");
   const section=`<section id="features" class="more"><h2>Hockey features by ${credit}</h2>${cards(features)}</section>`;
   if (!html.includes("<!-- hockey-features -->")) throw Error("Missing blog feature slot");
   await writeFile(index,html.replace("<!-- hockey-features -->",()=>section));
+  dates.set("/blog/",latestDate);
 }
