@@ -60,10 +60,10 @@ export async function requireAuth(req, res, next) {
     }
 
     const user = await User.findById(decoded.userId).select(
-      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion lifetimeAccess subscriptionStatus",
+      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion lifetimeAccess subscriptionStatus moderationStatus",
     );
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || ["suspended", "banned", "removed"].includes(user.moderationStatus)) {
       return res.status(401).json({
         error: "Invalid or inactive user",
       });

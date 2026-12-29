@@ -471,7 +471,7 @@ router.post("/login", async (req, res) => {
       "+passwordHash",
     );
 
-    if (!user || !user.isActive) {
+    if (!user) {
       return res.status(401).json({
         error: "Invalid email or password",
       });
@@ -482,6 +482,13 @@ router.post("/login", async (req, res) => {
     if (!passwordMatches) {
       return res.status(401).json({
         error: "Invalid email or password",
+      });
+    }
+
+    if (!user.isActive || ["suspended", "banned", "removed"].includes(user.moderationStatus)) {
+      const locked = ["suspended", "banned", "removed"].includes(user.moderationStatus);
+      return res.status(locked ? 403 : 401).json({
+        error: locked ? "Account access is locked. Contact Prospector support." : "Invalid email or password",
       });
     }
 

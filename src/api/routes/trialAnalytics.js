@@ -160,6 +160,7 @@ router.get(
 
       const match = {
         platformRole: { $ne: "ADMIN" },
+        moderationStatus: { $ne: "removed" },
         lifetimeAccess: { $ne: true },
         plan: { $ne: "founder" },
       };

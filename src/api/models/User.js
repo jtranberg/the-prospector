@@ -247,6 +247,23 @@ const userSchema = new mongoose.Schema(
     // Account Status
     // ==========================
 
+    moderationStatus: {
+      type: String,
+      enum: ["active", "suspended", "banned", "removed"],
+      default: "active",
+      index: true,
+    },
+
+    // Append-only through guarded administrator updates. No credentials or
+    // payment details are stored in these records.
+    moderationHistory: [{
+      _id: false,
+      action: { type: String, required: true },
+      reason: { type: String, required: true, maxlength: 500 },
+      actorId: { type: mongoose.Schema.Types.ObjectId, required: true },
+      at: { type: Date, required: true },
+    }],
+
     isActive: {
       type: Boolean,
       default: true,

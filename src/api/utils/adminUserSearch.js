@@ -3,9 +3,10 @@ const validPlans = new Set([
 ]);
 
 export function parseAdminUserSearch(query = {}) {
-  const { search, email = "", plan = "all", page = "1" } = query;
+  const { search, email = "", plan = "all", page = "1", account = "all" } = query;
   const term = search ?? email;
   if (
+    !["all", "active", "suspended", "banned", "removed"].includes(account) ||
     typeof term !== "string" || term.length > 254 ||
     typeof plan !== "string" || !validPlans.has(plan) ||
     typeof page !== "string" || !/^[1-9]\d{0,8}$/.test(page)
@@ -13,7 +14,13 @@ export function parseAdminUserSearch(query = {}) {
     return null;
   }
 
-  const filter = {};
+  const filter = { moderationStatus: { $ne: "removed" } };
+  if (account === "removed" || account === "banned") {
+    filter.moderationStatus = account;
+  } else if (account === "active" || account === "suspended") {
+    filter.moderationStatus = account === "active" ? { $in: ["active", null] } : { $in: ["active", "suspended", null] };
+    filter.isActive = account === "active" ? { $ne: false } : false;
+  }
   if (term.trim()) {
     const literal = term.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const pattern = new RegExp(literal, "i");

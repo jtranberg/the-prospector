@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 
+import adminUsersRoutes from "./routes/adminUsers.js";
 import founderAdminRoutes from "./routes/admin/founders.js";
 import authRoutes from "./routes/auth.js";
 import playerInvitationRoutes from "./routes/playerInvitations.js";
@@ -115,6 +116,7 @@ app.use("/api/billing", billingRoutes);
 app.use("/api/prospects", prospectsRoutes);
 app.use("/api/network", networkRoutes);
 app.use("/api/admin/founders", founderAdminRoutes);
+app.use("/api/admin", adminUsersRoutes);
 
 /*
  * Error handling must remain last.

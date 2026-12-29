@@ -78,7 +78,7 @@ router.post(
 
           const stripe = getStripe();
 
-          const subscription = await stripe.subscriptions.retrieve(
+          let subscription = await stripe.subscriptions.retrieve(
             session.subscription,
           );
 
@@ -87,7 +87,7 @@ router.post(
           user.plan = requestedPlan;
           user.subscriptionStatus = subscription.status;
           user.stripeCustomerId = session.customer;
-          user.stripeSubscriptionId = session.subscription;
+          user.stripeSubscriptionId = subscription.status === "canceled" ? null : session.subscription;
           user.cancelAtPeriodEnd = Boolean(subscription.cancel_at_period_end);
 
           user.subscriptionEndsAt = subscriptionPeriodEnd
@@ -97,6 +97,27 @@ router.post(
           user.subscriptionUpdatedAt = new Date();
 
           await user.save();
+
+          // A checkout opened before archival can finish on Stripe. Re-read
+          // after attaching the subscription: a concurrent archive either
+          // sees the attached billing and refuses removal or is detected here.
+          const account = await User.findById(userId).select("moderationStatus");
+          if (account?.moderationStatus === "removed" && subscription.status === "trialing") {
+            const customer = typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id;
+            if (subscription.metadata?.userId !== String(userId) || customer !== session.customer) {
+              throw new Error("Archived checkout ownership could not be verified");
+            }
+            subscription = await stripe.subscriptions.cancel(subscription.id, { invoice_now: false, prorate: false });
+            if (subscription.status !== "canceled") throw new Error("Archived checkout trial cancellation not confirmed");
+            await User.updateOne({ _id: userId, stripeSubscriptionId: { $in: [subscription.id, null] } }, {
+              $set: { subscriptionStatus: "canceled", stripeSubscriptionId: null, cancelAtPeriodEnd: false,
+                subscriptionEndsAt: new Date(), subscriptionUpdatedAt: new Date() },
+              $min: { subscriptionCanceledAt: new Date() },
+            });
+          }
+
+          // Unexpected paid billing is retained for manual reconciliation;
+          // never cancel a paid subscription as a side effect of moderation.
           await recordTrialLifecycle(User, subscription, event);
 
           console.log("Stripe subscription connected:", {
