@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { getPPG, getProspectAssessment, getProspectTier, getProspectDecision, isHiddenGem } from "../lib/prospectScoring";
 import { getAthleteAssessment, getAthleteScore, isGoalie } from "../lib/goalieScoring";
 import { API_BASE_URL } from "../lib/apiConfig";
+import { buildPlayerResearchUrl } from "../lib/playerResearch";
 import { getCountryCode } from "../lib/countryFlags";
 import { trackEvent } from "../lib/analytics";
 import { invalidateDashboardTotals } from "../lib/dashboardSession";
@@ -101,7 +102,7 @@ function getDataQuality(player) {
 // Creates a simple human-readable scout recommendation.
 function getScoutNote(player, score, ppg) {
   if (isEliteIdPending(player)) {
-    return "Prospector profile. Elite Prospects ID pending before enrichment.";
+    return "Prospector profile. Official profile ID pending before enrichment.";
   }
 
   if (score === null) return getProspectAssessment(player).message;
@@ -437,18 +438,6 @@ useEffect(() => {
   }
 
   function handleStoryFinder() {
-    const query = encodeURIComponent(
-      [
-        `"${activePlayer.name}"`,
-        "hockey",
-        activePlayer.team,
-        activePlayer.league,
-        "(interview OR biography OR profile OR hometown OR family OR story)",
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-
     trackEvent("external_research_clicked", {
       destination: "google",
       source: "prospect_card",
@@ -457,7 +446,7 @@ useEffect(() => {
     });
 
     window.open(
-      `https://www.google.com/search?q=${query}`,
+      buildPlayerResearchUrl(activePlayer),
       "_blank",
       "noopener,noreferrer",
     );
@@ -624,12 +613,12 @@ useEffect(() => {
             disabled={eliteIdPending || enriching || !onEnrich}
             title={
               eliteIdPending
-                ? "An official Elite ID is required before this record can be preserved."
-                : "Preserve the latest official Elite Prospects record."
+                ? "An official profile ID is required before this record can be preserved."
+                : "Preserve the latest official source record."
             }
           >
             {eliteIdPending
-              ? "Preserve Official Record - Elite ID Required"
+              ? "Preserve Official Record - Profile ID Required"
               : enriching
                 ? "Preserving..."
                 : "Preserve Official Record"}
@@ -643,7 +632,7 @@ useEffect(() => {
             target="_blank"
             rel="noreferrer"
           >
-            Apply for Elite Prospects Profile
+            Apply for Official Profile
           </a>
         )}
 
@@ -732,14 +721,6 @@ useEffect(() => {
               ))}
             </ul>
           </div>
-
-          <button
-            className="story-button"
-            type="button"
-            onClick={handleStoryFinder}
-          >
-            🔍 Research Online
-          </button>
         </div>
       )}
 
@@ -903,7 +884,7 @@ useEffect(() => {
           </div>
 
           <div>
-            <span>Elite ID</span>
+            <span>Official Profile ID</span>
             <strong>
               {isSample ? "N/A" : eliteIdPending
                 ? "Pending"
@@ -917,7 +898,7 @@ useEffect(() => {
               {isSample ? "Sample" : eliteIdPending
                 ? "Prospector"
                 : activePlayer.source === "elite_prospects"
-                  ? "Elite"
+                  ? "External data"
                   : "CSV"}
             </strong>
           </div>

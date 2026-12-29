@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { getAthleteScore, isGoalie } from "../lib/goalieScoring";
 
 function getSourceLabel(source) {
-  if (source === "elite_prospects") return "Elite";
+  if (source === "elite_prospects") return "External data";
   if (source === "player_submission") return "Player";
   return "CSV";
 }

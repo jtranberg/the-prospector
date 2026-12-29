@@ -442,14 +442,14 @@ function DashboardPage({ prospects = [] }) {
       ]);
       setSearchTotal(1);
       setSearchPage(1);
-      setActiveSearchTerm(`Elite ID ${cleanId}`);
+      setActiveSearchTerm(`Profile ID ${cleanId}`);
 
       await loadStats(true);
 
       setManualEliteId("");
     } catch (error) {
       console.error("Unable to import Elite player:", error);
-      setSearchError("Could not import that Elite Prospects ID.");
+      setSearchError("Could not import that official profile ID.");
     } finally {
       setEnrichLoading(false);
     }
@@ -701,7 +701,7 @@ function DashboardPage({ prospects = [] }) {
 
           <p>
             Search the database, select a prospect, enrich the profile, or
-            import a missing player directly by Elite Prospects ID.
+            import a missing player directly by official profile ID.
           </p>
         </div>
 
@@ -733,7 +733,7 @@ function DashboardPage({ prospects = [] }) {
           <input
             className="scout-input"
             disabled={enrichLoading || searchLoading}
-            placeholder="Import by Elite ID, e.g. 201473..."
+            placeholder="Import by Profile ID, e.g. 201473..."
             value={manualEliteId}
             onChange={(event) => setManualEliteId(event.target.value)}
             onKeyDown={(event) => {
@@ -749,7 +749,7 @@ function DashboardPage({ prospects = [] }) {
             onClick={handleImportByEliteId}
             disabled={enrichLoading || searchLoading}
           >
-            {enrichLoading ? "Importing..." : "Import Elite ID"}
+            {enrichLoading ? "Importing..." : "Import Profile ID"}
           </button>
         </div>
 
@@ -904,17 +904,6 @@ function DashboardPage({ prospects = [] }) {
               >
                 Publish Card
               </button>
-
-              {displayPlayer.eliteUrl && (
-                <a
-                  href={displayPlayer.eliteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button-link"
-                >
-                  Elite Profile
-                </a>
-              )}
             </div>
           </div>
 
@@ -1103,7 +1092,7 @@ function DashboardPage({ prospects = [] }) {
               <strong>
                 {statsError && !updated ? "Unavailable" : dbEnriched}
               </strong>
-              <small>Elite detail files</small>
+              <small>Official detail files</small>
             </div>
 
             <div className="rink-zone">

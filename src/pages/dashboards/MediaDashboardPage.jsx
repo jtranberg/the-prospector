@@ -456,7 +456,7 @@ export default function MediaDashboardPage() {
             type="text"
             value={playerQuery}
             onChange={(event) => setPlayerQuery(event.target.value)}
-            placeholder="Search player name or Elite ID"
+            placeholder="Search player name or Profile ID"
           />
 
           <button className="button-link" type="submit" disabled={searching}>

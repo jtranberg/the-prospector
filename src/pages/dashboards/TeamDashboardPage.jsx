@@ -252,7 +252,7 @@ export default function TeamDashboardPage() {
       type="text"
       value={playerQuery}
       onChange={(event) => setPlayerQuery(event.target.value)}
-      placeholder="Search player, country, team, or Elite ID"
+      placeholder="Search player, country, team, or Profile ID"
     />
 
     <button className="button-link" type="submit" disabled={searching}>

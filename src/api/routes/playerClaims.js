@@ -212,7 +212,7 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
 
     if (!eliteId) {
       return res.status(400).json({
-        error: "Enter a valid numeric Elite ID or Elite Prospects player URL.",
+        error: "Enter a valid numeric profile ID or official player profile URL.",
       });
     }
 
@@ -226,7 +226,7 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
 
     if (claim.status !== "approved" || !claim.prospectId) {
       return res.status(400).json({
-        error: "Approve and create the player profile before attaching an Elite ID.",
+        error: "Approve and create the player profile before attaching an official profile ID.",
       });
     }
 
@@ -243,14 +243,14 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
     if (currentEliteId && !currentEliteId.toUpperCase().startsWith("PLAYER-")) {
       if (currentEliteId === eliteId) {
         return res.json({
-          message: "This Elite ID is already attached to the player profile.",
+          message: "This profile ID is already attached to the player profile.",
           claim,
           prospect,
         });
       }
 
       return res.status(409).json({
-        error: "This player profile already has an official Elite ID.",
+        error: "This player profile already has an official profile ID.",
       });
     }
 
@@ -261,7 +261,7 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
 
     if (duplicateProspect) {
       return res.status(409).json({
-        error: "That Elite ID is already attached to another player profile.",
+        error: "That profile ID is already attached to another player profile.",
       });
     }
 
@@ -281,7 +281,7 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
     await claim.save();
 
     res.json({
-      message: "Elite ID attached. Official-record enrichment is now available.",
+      message: "Profile ID attached. Official-record enrichment is now available.",
       claim,
       prospect,
     });
@@ -290,12 +290,12 @@ router.patch("/:id/elite-id", requireAuth, requireAdmin, async (req, res) => {
 
     if (error?.code === 11000) {
       return res.status(409).json({
-        error: "That Elite ID is already attached to another player profile.",
+        error: "That profile ID is already attached to another player profile.",
       });
     }
 
     res.status(500).json({
-      error: "Could not attach the Elite ID.",
+      error: "Could not attach the profile ID.",
     });
   }
 });
@@ -464,7 +464,7 @@ router.patch("/:id/approve", requireAuth, requireAdmin, async (req, res) => {
 
     if (error?.code === 11000) {
       return res.status(409).json({
-        error: "A player profile already exists with this Elite ID.",
+        error: "A player profile already exists with this profile ID.",
       });
     }
 

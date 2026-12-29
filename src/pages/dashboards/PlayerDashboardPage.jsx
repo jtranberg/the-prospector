@@ -334,7 +334,7 @@ export default function PlayerDashboardPage() {
       `Account name: ${user?.name || "Player Member"}`,
       `Account email: ${contactEmail || user?.email || "Not provided"}`,
       `Workspace: ${workspaceName}`,
-      `Elite ID: ${eliteId || "Not provided"}`,
+      `Profile ID: ${eliteId || "Not provided"}`,
       "Request status: Pending Admin approval",
       "",
       "This request has also been recorded in the Prospector Admin dashboard.",
@@ -516,7 +516,7 @@ export default function PlayerDashboardPage() {
             type="text"
             value={playerQuery}
             onChange={(event) => setPlayerQuery(event.target.value)}
-            placeholder="Search your name or Elite ID"
+            placeholder="Search your name or Profile ID"
           />
 
           <button className="button-link" type="submit" disabled={searching}>
@@ -555,7 +555,7 @@ export default function PlayerDashboardPage() {
         <p className="muted">
           Can't find your player profile? Create your own verified player
           profile and begin building your permanent hockey record. If you don't
-          yet have an Elite ID, simply leave it blank &mdash; you can link it
+          yet have a profile ID, simply leave it blank &mdash; you can link it
           later.
         </p>
 
@@ -581,7 +581,7 @@ export default function PlayerDashboardPage() {
                 </label>
 
                 <label>
-                  Elite ID (optional)
+                  Profile ID (optional)
                   <input
                     className="scout-input"
                     type="text"

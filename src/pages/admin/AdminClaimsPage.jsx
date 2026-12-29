@@ -95,7 +95,7 @@ export default function AdminClaimsPage() {
     const eliteId = String(eliteIdInputs[claim._id] || "").trim();
 
     if (!eliteId) {
-      setError("Enter the Elite ID or paste the Elite Prospects player URL.");
+      setError("Enter the Profile ID or paste the official player profile URL.");
       return;
     }
 
@@ -119,7 +119,7 @@ export default function AdminClaimsPage() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || "Could not attach the Elite ID.");
+        throw new Error(data.error || "Could not attach the Profile ID.");
       }
 
       setEliteIdInputs((current) => {
@@ -127,10 +127,10 @@ export default function AdminClaimsPage() {
         delete next[claim._id];
         return next;
       });
-      setActionMessage(data.message || "Elite ID attached successfully.");
+      setActionMessage(data.message || "Profile ID attached successfully.");
       await loadClaims();
     } catch (err) {
-      setError(err.message || "Could not attach the Elite ID.");
+      setError(err.message || "Could not attach the Profile ID.");
     } finally {
       setActiveClaimId("");
     }
@@ -198,7 +198,7 @@ export default function AdminClaimsPage() {
         <h1>Player Claim Approvals</h1>
 
         <p className="muted">
-          Review player verification requests and attach official Elite IDs
+          Review player verification requests and attach official profile IDs
           after they are supplied by approved players.
         </p>
 
@@ -246,7 +246,7 @@ export default function AdminClaimsPage() {
                   </p>
 
                   <p className="muted">
-                    Elite ID:{" "}
+                    Profile ID:{" "}
                     {hasTemporaryEliteId(claim)
                       ? "Pending"
                       : claim.eliteId}
@@ -320,7 +320,7 @@ export default function AdminClaimsPage() {
                     onSubmit={(event) => attachEliteId(event, claim)}
                   >
                     <label htmlFor={`elite-id-${claim._id}`}>
-                      Official Elite ID
+                      Official Profile ID
                     </label>
 
                     <input
@@ -335,7 +335,7 @@ export default function AdminClaimsPage() {
                           [claim._id]: event.target.value,
                         }))
                       }
-                      placeholder="Elite ID or player profile URL"
+                      placeholder="Profile ID or player profile URL"
                       disabled={isWorking}
                     />
 
@@ -344,7 +344,7 @@ export default function AdminClaimsPage() {
                       type="submit"
                       disabled={isWorking}
                     >
-                      {isWorking ? "Attaching..." : "Attach Elite ID"}
+                      {isWorking ? "Attaching..." : "Attach Profile ID"}
                     </button>
                   </form>
                 )}

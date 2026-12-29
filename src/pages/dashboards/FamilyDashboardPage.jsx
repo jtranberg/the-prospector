@@ -197,7 +197,7 @@ export default function FamilyDashboardPage() {
             type="text"
             value={playerQuery}
             onChange={(event) => setPlayerQuery(event.target.value)}
-            placeholder="Search by player name or Elite ID"
+            placeholder="Search by player name or Profile ID"
           />
 
           <button className="button-link" type="submit" disabled={searching}>

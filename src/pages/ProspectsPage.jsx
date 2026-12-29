@@ -201,8 +201,8 @@ function ProspectsPage() {
             type="text"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            aria-label="Search by player, country, team, league, position, or Elite ID"
-            placeholder="Search by player, country, team, league, position, or Elite ID"
+            aria-label="Search by player, country, team, league, position, or Profile ID"
+            placeholder="Search by player, country, team, league, position, or Profile ID"
           />
 
           <button className="button-link" type="submit" disabled={loadingPage}>
