@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "awczjwQMe4g": {
+    "uploadDate": "2026-09-30T07:08:55Z",
+    "duration": "PT1M12S"
+  },
   "S2zzNByxiwA": {
     "uploadDate": "2026-12-10T23:00:06Z",
     "duration": "PT1M25S"
@@ -77,7 +81,44 @@ export const features = [
 <p>That is the beginning of a useful scouting routine. You do not need to analyze the entire database at once. You need a repeatable process for finding, checking and following the players who matter to you.</p>
 <p>Visit <a href="/pricing">membership options</a> to see current access and trial information. Watch the introductory video, then explore The Prospector for yourself.</p>`,
     question: "What would you research first: a favourite player, a new prospect, or an unfamiliar league?",
-    related: [signal, mcdavid, "nhl-goalie-goals-christmas"],
+    related: ["player-prospector-hockey-profile", mcdavid, "nhl-goalie-goals-christmas"],
+  },
+  {
+    slug: "player-prospector-hockey-profile", video: "awczjwQMe4g", series: "Prospector Tutorials", section: "tutorials", runtime: "1:12",
+    datePublished: "2026-12-29",
+    title: "Player Prospector: Build Your Hockey Profile",
+    alt: "Player Prospector video cover with hockey action and the words Track, Achieve, Preserve, Share",
+    description: "Explore Player Prospector: find your hockey profile, build a player card, record career milestones and preserve your hockey journey.",
+    lead: "Every hockey journey has a story, whether you are just starting out or have already played for several teams. This short Player Prospector walkthrough introduces ways to find your athlete profile, organize career information, showcase your development and preserve the memories that make the game personal.",
+    body: `<h2>What is Player Prospector?</h2>
+<p>Player Prospector is the player-focused experience within The Prospector, from United Sports Prospects. While scouts use player information to research and compare talent, the player experience starts with the athlete’s own journey. It brings the idea of a hockey profile, a digital player card, a career timeline and memorable moments into one place.</p>
+<p>In the video above, the walkthrough introduces profile search, player card creation, the global hockey map, career timelines and digital keepsakes. It also introduces ways to build a record using hockey information, school information and links to highlights. The demonstration was published in September 2026; the exact screens and available actions may differ from the current app.</p>
+<p>A useful profile is more than a collection of numbers. It helps someone understand where a player has been, the competitions they have played in and how their experience has changed over time. That makes it a practical starting point for the player, their family and anyone authorized to help preserve their story.</p>
+<h2>How do you find your hockey profile?</h2>
+<p>Begin with the <a href="/prospects">Prospect Database</a>. Search for your name and check the team, position and available season information. If another athlete has a similar name, make sure you have the right record before taking any further action. A team name or a career detail can help distinguish two otherwise similar profiles.</p>
+<p>If you find an existing record, follow the available profile claim process instead of assuming that you need to create a second entry. Claims may require review or verification. If the record is not yours, do not add information to it or attempt to claim it. If you cannot find your profile, follow the current player registration or profile submission process.</p>
+<p>When opening an account, select the membership role that matches how you intend to use the platform. A player and a family member may have different responsibilities and available actions. Read the current <a href="/pricing">membership information</a> before proceeding, and follow the applicable guardian safeguards when a youth athlete is involved.</p>
+<h2>What belongs in a player profile?</h2>
+<p>Start with the details that help identify the athlete and make the hockey record useful: position, team, league, season and the available career statistics. Check the spelling of names and the dates of milestones. When information is missing or out of date, record the question you need to resolve rather than guessing.</p>
+<p>The walkthrough also introduces school information and highlight video links as possible parts of a player's story. Those details should only be included through the appropriate account tools and when the player has permission to share them. For younger players in particular, avoid publishing unnecessary personal details, school schedules, addresses or contact information.</p>
+<p>A highlight link is most useful when it has context. A short description can explain the game, the play and what the viewer should notice. For example, a video of a defender making a controlled outlet pass may show useful decision-making even though the play does not produce a goal. Use footage you are authorized to share.</p>
+<h2>How can a digital player card tell your story?</h2>
+<p>A player card presents available profile information in a compact visual format. It offers a way to recognize an athlete's progress and make an otherwise long record easier to explore. Depending on account access and available information, card tools may help players review or present their hockey details.</p>
+<p>Before sharing a card, take time to check the name, team, season and statistics. Make sure any picture is an authorized image of the correct player. Respect the consent and publishing rules in the app. A visually impressive card is not a substitute for accurate information or permission from the people represented.</p>
+<p>Remember that a card reflects the information available to the platform. A score, where present, is a research indicator rather than a guaranteed prediction of future performance. A player’s contribution to a team also includes qualities that may not be captured by the stored statistics, such as communication, effort and decision-making.</p>
+<h2>Why preserve a career timeline?</h2>
+<p>Hockey careers rarely follow a straight line. Players change teams, move between competitions, learn new positions and return from setbacks. A chronological record can help keep those experiences in perspective. Instead of remembering only the standout performance, it can preserve the steps that made the performance possible.</p>
+<p>Think about the moments you would like to remember a few years from now: a first game in a new league, a personal milestone or a tournament with teammates. Keep the season and event context with each memory and distinguish verified achievements from your own reflections.</p>
+<p>The global hockey map introduced in the video provides another perspective on the game. Hockey connects players across countries and competitions. For an athlete or family exploring a career path, the map can be a starting point for understanding where hockey is played rather than a promise of recruitment or placement.</p>
+<h2>How can players and families share memories responsibly?</h2>
+<p>Digital keepsakes can be meaningful without being public. Decide what should be shared and with whom before publishing any player information. A family might want to preserve a photograph or revisit a memorable season, while a player might want to highlight a particular development milestone. Those are different goals and may call for different sharing decisions.</p>
+<p>Ask permission before using another person's image or footage, and follow the current guardian and consent requirements. Review the platform’s <a href="/privacy">Privacy Policy</a> when deciding what to include. Do not treat an invitation, profile claim or published card as automatic permission to reuse someone else's content.</p>
+<p>There is no need to document an entire hockey career in a single sitting. Begin with the current team and season, check the record and choose one meaningful milestone. Return as new information becomes available. Over time, small accurate updates can become a useful record of the athlete's own experience.</p>
+<h2>Where should you start?</h2>
+<p>Watch the Player Prospector walkthrough, then visit The Prospector to explore the player experience. For a broader introduction to searching the database and interpreting hockey statistics, read the <a href="/blog/how-to-use-the-prospector/">hockey scouting guide</a>. Together, these two tutorials introduce the player’s perspective and the research tools used by the hockey community.</p>
+<p>Your player. Your play. The most important part of the record is the journey it represents. Keep it accurate, make thoughtful choices about what you share and preserve the moments that matter to you.</p>`,
+    question: "Which moment in your hockey journey would you most like to preserve?",
+    related: ["how-to-use-the-prospector", mcdavid, "nhl-goalie-goals-christmas"],
   },
   {
     slug: "nhl-goalie-goals-christmas", video: "5JCWd36GFB0", series: "Hockey History", runtime: "2:46",

@@ -39,7 +39,7 @@ function page({url,title,description,image,content,node}) {
 <script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org",...node}).replaceAll("<","\\u003c")}</script>
 ${node.video ? '<script src="/features/watch.js" defer></script>':""}</head>
 <body><header class="site-header"><div class="container header-inner">
-<a class="brand" href="/"><img src="/icon.png" width="38" height="38" alt=""> United Sports Prospects</a>
+<a class="brand" href="/"><img src="/rink/prospector-64.png" width="38" height="38" alt=""> United Sports Prospects</a>
 <a href="/blog/">Hockey features</a></div></header>
 <main class="container">${content}</main>
 <footer class="site-footer"><nav class="container" aria-label="Follow United Sports Prospects">${social} · <a href="/about">About</a> · <a href="/contact">Contact</a></nav></footer></body></html>`;

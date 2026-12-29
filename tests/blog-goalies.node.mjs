@@ -58,7 +58,7 @@ test("feature generator updates the index and author page without redating old s
     assert.ok(index.includes('href="' + slug + '"'));
     assert.ok(author.includes('href="' + slug + '"'));
     assert.equal(dates.get(slug), "2026-12-28");
-    assert.equal(dates.get("/blog/"), "2026-12-28");
+    assert.equal(dates.get("/blog/"), features.map(f => f.datePublished || edition).sort().at(-1));
     for (const page of [story, index, author]) {
       assert.ok(page.includes(icon));
       assert.ok(page.includes(touchIcon));

@@ -39,6 +39,7 @@ const stories = posts;
 assert.ok(stories.length >= 5 && routes.includes("/author/jay-tranberg/"));
 assert.ok(stories.includes("/blog/nhl-goalie-goals-christmas/"));
 assert.ok(stories.includes("/blog/how-to-use-the-prospector/"));
+assert.ok(stories.includes("/blog/player-prospector-hockey-profile/"));
 assert.ok(!routes.includes("/author/heycatch/"));
 for (const path of routes) {
   const html = read(
@@ -108,6 +109,8 @@ for (const path of routes) {
     const hockey = html.match(/<section id="features"[^>]*>[\s\S]*?<\/section>/)?.[0];
     assert.ok(tutorials?.includes('href="/blog/how-to-use-the-prospector/"'));
     assert.ok(!hockey?.includes('href="/blog/how-to-use-the-prospector/"'));
+    assert.ok(tutorials?.includes('href="/blog/player-prospector-hockey-profile/"'));
+    assert.ok(!hockey?.includes('href="/blog/player-prospector-hockey-profile/"'));
     assert.ok(hockey?.includes('href="/blog/nhl-goalie-goals-christmas/"'));
     for (const story of posts)
       assert.ok(html.includes('href="' + story + '"'), story);
