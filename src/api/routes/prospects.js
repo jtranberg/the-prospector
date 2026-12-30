@@ -312,10 +312,6 @@ router.get("/stats", async (req, res) => {
       Boolean,
     ).length;
 
-    const enriched = await Prospect.countDocuments({
-      ...legacyProspectFilter, enriched: true,
-    });
-
     const countries = (await Prospect.distinct("nationality", legacyProspectFilter)).filter(
       Boolean,
     ).length;
@@ -343,7 +339,6 @@ router.get("/stats", async (req, res) => {
       source: "mongo",
       total,
       uniqueIds,
-      enriched,
       countries,
       duplicateCount: duplicateGroups[0]?.duplicateCount || 0,
     });
@@ -354,6 +349,22 @@ router.get("/stats", async (req, res) => {
       error: "Stats unavailable",
       message: error.message,
     });
+  }
+});
+
+// Operational metric: never send to public stats or shared caches.
+router.get("/stats/enrichment", (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+}, requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const enriched = await Prospect.countDocuments({
+      ...legacyProspectFilter, enriched: true,
+    });
+    res.json({ enriched });
+  } catch (error) {
+    console.error("Admin enrichment stats error:", error.message);
+    res.status(500).json({ error: "Enrichment stats unavailable" });
   }
 });
 

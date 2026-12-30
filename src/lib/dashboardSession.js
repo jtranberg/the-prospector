@@ -4,7 +4,8 @@ import { PROSPECT_SCORE_VERSION } from "./prospectScoring.js";
 
 // Store aggregate counts only in session storage. Fresh individual profiles and scout notes always come
 // from the API. Remember just the selection for this account in this tab.
-const totalsKey = "usp:dashboard:totals:v2";
+const totalsKey = "usp:dashboard:totals:v3";
+const legacyTotalsKeys = ["usp:dashboard:totals:v1", "usp:dashboard:totals:v2"];
 const selectionKey = "usp:dashboard:selection:v1";
 const cacheLife = 5 * 60 * 1000;
 
@@ -45,6 +46,8 @@ export function previousPlayer(owner) {
 }
 
 export function cachedTotals() {
+  // Discard legacy snapshots which could contain the now-private count.
+  legacyTotalsKeys.forEach(key => write(key, null));
   const saved = read(totalsKey);
   const age = Date.now() - saved?.time;
   if (
@@ -61,6 +64,7 @@ export function cachedTotals() {
 let pending;
 export function invalidateDashboardTotals() {
   write(totalsKey, null);
+  legacyTotalsKeys.forEach(key => write(key, null));
   pending = null;
   clearPublicReads();
 }
@@ -94,7 +98,6 @@ export function dashboardTotals(loaders, refresh = false) {
         stats: {
           total: stats.total,
           countries: stats.countries,
-          enriched: stats.enriched,
           duplicateCount: stats.duplicateCount,
         },
         pipeline: {

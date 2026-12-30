@@ -190,11 +190,23 @@ async function fetchProspectStats() {
     throw new Error("Stats unavailable");
   }
 
-  const data = await response.json();
+  // Whitelist public fields even when talking to an older API deployment.
+  const { total, countries, uniqueIds, duplicateCount, source } = await response.json();
+  return { total, countries, uniqueIds, duplicateCount, source };
+}
 
-  console.log("STATS RESPONSE:", data);
-
-  return data;
+export async function loadAdminEnrichmentCount(token) {
+  if (!token) throw new Error("Authentication required");
+  const response = await fetch(`${API_BASE}/api/prospects/stats/enrichment`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Enrichment stats unavailable");
+  const { enriched } = await response.json();
+  if (!Number.isSafeInteger(enriched) || enriched < 0) {
+    throw new Error("Invalid enrichment count");
+  }
+  return enriched;
 }
 
 export function loadNationalityStats() {

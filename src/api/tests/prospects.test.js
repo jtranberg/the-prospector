@@ -1,4 +1,9 @@
 import request from "supertest";
+import mongoose from "mongoose";
+import getUserModel from "../models/User.js";
+import getWorkspaceModel from "../models/Workspace.js";
+import { getAuthConnection } from "../db/authDb.js";
+import { createAuthToken } from "../lib/authTokens.js";
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 
 import app from "../app.js";
@@ -16,6 +21,7 @@ function getList(body) {
 }
 
 beforeAll(async () => {
+  process.env.JWT_AUTH_SECRET ||= "prospect-stats-test-only-secret";
   await connectTestDb();
 });
 
@@ -130,6 +136,47 @@ describe("Prospects API", () => {
       .expect(200);
 
     expect(response.body.total).toBe(3);
+    expect(response.body).not.toHaveProperty("enriched");
+  });
+
+  it("returns enrichment counts only through the authenticated platform-admin route", async () => {
+    await Prospect.updateOne({ eliteId: "1001" }, { enriched: true });
+    const User = getUserModel(getAuthConnection());
+    const Workspace = getWorkspaceModel(getAuthConnection());
+    async function actor(platformRole, workspaceType, lifetimeAccess = false) {
+      const uid = new mongoose.Types.ObjectId();
+      const wid = new mongoose.Types.ObjectId();
+      await Workspace.create({
+        _id: wid, name: "Stats fixture", slug: "stats-" + wid, ownerId: uid,
+        workspaceType, members: [{ userId: uid, role: "OWNER", status: "ACTIVE" }],
+      });
+      const user = await User.create({
+        _id: uid, name: "Stats tester", email: uid + "@example.com",
+        passwordHash: "fixture", workspaceId: wid, platformRole,
+        subscriptionStatus: "active", lifetimeAccess,
+      });
+      return { id: uid, token: createAuthToken(user) };
+    }
+    const admin = await actor("ADMIN", "SCOUT");
+    const scout = await actor("USER", "SCOUT");
+    const founder = await actor("USER", "SCOUT", true);
+    const player = await actor("USER", "PLAYER");
+    const url = "/api/prospects/stats/enrichment";
+    const publicUrl = "/api/prospects/stats";
+    const get = (path, who) => request(app).get(path).set("Authorization", "Bearer " + who.token);
+    await request(app).get(url).expect(401);
+    await request(app).get(url).set("Authorization", "Bearer invalid").expect(401);
+    for (const who of [scout, founder, player]) {
+      await get(url + "?role=ADMIN&q=enriched", who).expect(403);
+      expect((await get(publicUrl, who).expect(200)).body).not.toHaveProperty("enriched");
+    }
+    expect((await get(publicUrl, admin).expect(200)).body).not.toHaveProperty("enriched");
+    expect((await request(app).get(publicUrl + "?summary=counts").expect(200)).body).not.toHaveProperty("enriched");
+    const response = await get(url, admin).expect(200);
+    expect(response.body).toEqual({ enriched: 1 });
+    expect(response.headers["cache-control"]).toContain("no-store");
+    await User.findByIdAndUpdate(admin.id, { platformRole: "USER" });
+    await get(url, admin).expect(403);
   });
 });
 describe("Prospector Score pipeline parity", () => {

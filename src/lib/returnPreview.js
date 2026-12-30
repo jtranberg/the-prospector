@@ -133,6 +133,6 @@ export function getStatsPreview(owner, token) {
 
 export function saveStatsPreview(owner, token, stats) {
   write(owner, token, "stats", stats ? {
-    total: stats.total, countries: stats.countries, enriched: stats.enriched,
+    total: stats.total, countries: stats.countries,
   } : null);
 }

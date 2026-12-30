@@ -48,7 +48,7 @@ test("invalidates previews after enrichment and clears on logout", () => {
   invalidatePlayerPreviews();
   assert.equal(getCardPreview("a", "token", "123"), null);
   assert.equal(getPagePreview("a", "token", "page1"), null);
-  assert.deepEqual(getStatsPreview("a", "token"), {total: 1, countries: 1, enriched: 1});
+  assert.deepEqual(getStatsPreview("a", "token"), {total: 1, countries: 1});
   resetReturnPreviews();
   assert.equal(getStatsPreview("a", "token"), null);
 });

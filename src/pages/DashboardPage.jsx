@@ -31,6 +31,7 @@ import {
   searchProspects,
   enrichProspectById,
   loadProspectStats,
+  loadAdminEnrichmentCount,
   loadNationalityStats,
   loadPositionStats,
   loadPipelineSummary, // <-- add this
@@ -49,19 +50,14 @@ function getDatabaseMilestone(total) {
   return "Prospect Builder";
 }
 
-function getPipelineHealth(coveragePercent) {
-  if (coveragePercent >= 80) return "Game Ready";
-  if (coveragePercent >= 50) return "Strong Board";
-  if (coveragePercent >= 25) return "Building Intel";
-  return "Needs More Enrichment";
-}
-
 function DashboardPage({ prospects = [] }) {
   const { user, token } = useAuth();
   const isAdmin =
     user?.isAdmin === true ||
     String(user?.platformRole || user?.role || "").toUpperCase() === "ADMIN";
 
+  // Match the server's platform-role check, not workspace ownership or scout role.
+  const canViewEnrichment = user?.platformRole === "ADMIN" && Boolean(token);
   const owner = String(user?._id || user?.id || "");
   const [initial] = useState(cachedTotals);
   const [statsBusy, setStatsBusy] = useState(false);
@@ -85,6 +81,7 @@ function DashboardPage({ prospects = [] }) {
   const [detailLoading, setDetailLoading] = useState(false);
 
   const [dbStats, setDbStats] = useState(initial?.stats ?? null);
+  const [adminEnrichment, setAdminEnrichment] = useState(null);
   const [statsError, setStatsError] = useState(false);
 
   const [nationalityStats, setNationalityStats] = useState(
@@ -157,8 +154,6 @@ function DashboardPage({ prospects = [] }) {
       needsData: [],
       hiddenGems: [],
       topProspect: null,
-      enrichedCount: 0,
-      coveragePercent: 0,
     };
 
     prospects.forEach((player) => {
@@ -186,21 +181,13 @@ function DashboardPage({ prospects = [] }) {
         result.hiddenGems.push(scoredPlayer);
       }
 
-      if (player.enriched) {
-        result.enrichedCount += 1;
-      }
-
       if (score !== null && (!result.topProspect || score > result.topProspect.scoutScore)) {
         result.topProspect = scoredPlayer;
       }
     });
 
-    result.coveragePercent = loadedPlayerCount
-      ? Math.round((result.enrichedCount / loadedPlayerCount) * 100)
-      : 0;
-
     return result;
-  }, [prospects, loadedPlayerCount]);
+  }, [prospects]);
 
   const positionSummary = useMemo(() => {
     const summary = {
@@ -235,14 +222,10 @@ function DashboardPage({ prospects = [] }) {
     return summary;
   }, [positionStats]);
 
-  const dbEnriched = dbStats?.enriched ?? 0;
+  const dbEnriched = canViewEnrichment && adminEnrichment?.token === token &&
+    adminEnrichment?.owner === owner ? adminEnrichment.count : null;
   const dbCountries = dbStats?.countries ?? "Loading...";
   const dbDuplicates = dbStats?.duplicateCount ?? 0;
-
-  const dbCoveragePercent =
-    dbPlayerCount && dbEnriched
-      ? Math.round((dbEnriched / dbPlayerCount) * 100)
-      : 0;
 
   const decisionMessage =
     dbPlayerCount && dbPlayerCount >= 70000
@@ -255,7 +238,6 @@ function DashboardPage({ prospects = [] }) {
       : "Search, enrich, and add scout intel to turn the database into a decision board.";
 
   const databaseMilestone = getDatabaseMilestone(dbPlayerCount);
-  const pipelineHealth = getPipelineHealth(dbCoveragePercent);
 
   const globalProgress = dbPlayerCount
     ? Math.min(Math.round((dbPlayerCount / 250000) * 100), 100)
@@ -264,6 +246,17 @@ function DashboardPage({ prospects = [] }) {
   const loadStats = useCallback(async (refresh = false) => {
     const version = ++statsVersion.current;
     setStatsBusy(true);
+    setAdminEnrichment(null);
+    // Private request bypasses public read caches and is scoped to this auth session.
+    const adminRequest = canViewEnrichment
+      ? loadAdminEnrichmentCount(token).then(count => {
+          if (version === statsVersion.current) {
+            setAdminEnrichment({ owner, token, count });
+          }
+        }).catch(() => {
+          // A failure in admin reporting must not interrupt public dashboard totals.
+        })
+      : Promise.resolve();
     try {
       const data = await dashboardTotals(
         [
@@ -284,9 +277,10 @@ function DashboardPage({ prospects = [] }) {
     } catch {
       if (version === statsVersion.current) setStatsError(true);
     } finally {
+      await adminRequest;
       if (version === statsVersion.current) setStatsBusy(false);
     }
-  }, []);
+  }, [canViewEnrichment, owner, token]);
 
   useEffect(() => {
     loadStats();
@@ -666,15 +660,29 @@ function DashboardPage({ prospects = [] }) {
               label="Countries"
               value={statsError && !updated ? "Unavailable" : dbCountries}
             />
-            <StatCard
-              label="DB Enriched"
-              value={statsError && !updated ? "Unavailable" : dbEnriched}
-            />
             <StatCard label="Loaded List" value={loadedPlayerCount} />
             <StatCard label="Search Results" value={searchResultCount} />
           </section>
         </div>
       </div>
+
+      {canViewEnrichment && (
+        <section className="dashboard-card">
+          <div className="section-header">
+            <div>
+              <p className="eyebrow">Admin Operations</p>
+              <h2>Enrichment totals</h2>
+            </div>
+          </div>
+          <div className="selected-stat-grid">
+            <StatCard
+              label="Enriched Players"
+              value={dbEnriched ?? (statsBusy ? "Loading..." : "Unavailable")}
+              compact
+            />
+          </div>
+        </section>
+      )}
 
       {isAdmin && (
         <section className="dashboard-card">
@@ -1016,7 +1024,6 @@ function DashboardPage({ prospects = [] }) {
             </div>
 
             <strong>250k Target</strong>
-            <small>{pipelineHealth}</small>
           </div>
         </div>
       </section>
@@ -1043,16 +1050,6 @@ function DashboardPage({ prospects = [] }) {
             value={statsError && !updated ? "Unavailable" : dbCountries}
             compact
           />
-          <StatCard
-            label="Enriched"
-            value={statsError && !updated ? "Unavailable" : dbEnriched}
-            compact
-          />
-          {/* <StatCard
-            label="DB Coverage"
-            value={`${dbCoveragePercent}%`}
-            compact
-          /> */}
           <StatCard
             label="Duplicates"
             value={statsError && !updated ? "Unavailable" : dbDuplicates}
@@ -1085,14 +1082,6 @@ function DashboardPage({ prospects = [] }) {
               <span>Total Pool</span>
               <strong>{playerCountDisplay}</strong>
               <small>Global database</small>
-            </div>
-
-            <div className="rink-zone">
-              <span>Enriched</span>
-              <strong>
-                {statsError && !updated ? "Unavailable" : dbEnriched}
-              </strong>
-              <small>Official detail files</small>
             </div>
 
             <div className="rink-zone">
@@ -1195,16 +1184,6 @@ function DashboardPage({ prospects = [] }) {
         <div className="selected-stat-grid">
           <StatCard label="Scout XP" value={scoutXP} compact />
           <StatCard label="Scout Level" value={scoutLevel} compact />
-          <StatCard
-            label="Loaded Intel Coverage"
-            value={`${intelligence.coveragePercent}%`}
-            compact
-          />
-          <StatCard
-            label="Enriched Loaded"
-            value={intelligence.enrichedCount}
-            compact
-          />
           <StatCard
             label="Top Skater Score"
             value={
