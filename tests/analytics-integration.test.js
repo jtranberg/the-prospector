@@ -74,6 +74,55 @@ describe("analytics exclusion and user-facing conversion tracking", () => {
     expect(browser[GA_DISABLED]).toBe(true);
   });
 
+  it("sets the membership property before activity and updates it across login, refresh and logout", () => {
+    const commands = () => (browser.dataLayer || []).map(entry => Array.from(entry));
+    const properties = () => commands().filter(entry => entry[0] === "set" && entry[1] === "user_properties").map(entry => entry[2]);
+    const lastEvent = () => commands().filter(entry => entry[0] === "event").at(-1);
+    analytics.initializeAnalytics();
+    analytics.saveConsent("accepted");
+    expect(properties()).toEqual([{ membership_type: "visitor" }]);
+    analytics.trackEvent("page_view");
+    expect(lastEvent()[2].membership_at_event).toBe("visitor");
+
+    storage.set(tokenKey, "member");
+    for (const [index, category] of ["ambassador", "trial", "paid", "free", "unverified"].entries()) {
+      analytics.setAnalyticsAccount("member", {
+        platformRole: "USER", analyticsMembershipType: category, name: "PRIVATE", email: "private@example.com",
+      });
+      analytics.trackEvent("player_search", { context: String(index), membership_at_event: "spoofed" });
+      expect(properties().at(-1)).toEqual({ membership_type: category });
+      expect(lastEvent()[2].membership_at_event).toBe(category);
+    }
+
+    storage.delete(tokenKey);
+    analytics.setAnalyticsAccount(null, null);
+    analytics.trackEvent("page_view", { context: "logout" });
+    expect(properties().at(-1)).toEqual({ membership_type: "visitor" });
+    expect(lastEvent()[2].membership_at_event).toBe("visitor");
+    expect(JSON.stringify(commands())).not.toMatch(/PRIVATE|private@example.com|spoofed/);
+
+    analytics.saveConsent("rejected");
+    const before = commands().length;
+    storage.set(tokenKey, "member");
+    analytics.setAnalyticsAccount("member", { platformRole: "USER", analyticsMembershipType: "ambassador" });
+    analytics.trackEvent("player_search");
+    expect(commands()).toHaveLength(before);
+  });
+
+  it("uses an unverified category for older or malformed API responses and never labels admins", () => {
+    analytics.initializeAnalytics();
+    analytics.saveConsent("accepted");
+    storage.set(tokenKey, "member");
+    analytics.setAnalyticsAccount("member", { platformRole: "USER", analyticsMembershipType: "arbitrary" });
+    const props = () => browser.dataLayer.map(entry => Array.from(entry)).filter(entry => entry[1] === "user_properties");
+    expect(props().at(-1)[2]).toEqual({ membership_type: "unverified" });
+    storage.set(tokenKey, "admin");
+    const count = props().length;
+    analytics.setAnalyticsAccount("admin", { platformRole: "ADMIN", analyticsMembershipType: "ambassador" });
+    expect(props()).toHaveLength(count);
+    expect(browser[GA_DISABLED]).toBe(true);
+  });
+
   it("never starts GA or sends activity for development builds", () => {
     vi.stubEnv("PROD", false);
     analytics.saveConsent("accepted");

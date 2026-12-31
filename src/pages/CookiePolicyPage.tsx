@@ -24,6 +24,15 @@ export default function CookiePolicyPage() {
       </p>
 
       <p>
+        With analytics consent, Google Analytics also receives a broad
+        membership category, such as visitor, Ambassador, trial or paid,
+        to help us understand product usage. We do not send names, email
+        addresses, payment details or account identifiers with this category.
+        Signed-in platform administrators and local development traffic
+        are excluded.
+      </p>
+
+      <p>
         Detailed activity is retained for up to 180 days and is
         available only to platform administrators. Account and
         billing records are maintained separately to operate

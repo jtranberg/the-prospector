@@ -7,6 +7,7 @@ import { Resend } from "resend";
 import getUserModel from "../models/User.js";
 import getWorkspaceModel from "../models/Workspace.js";
 import { createAuthToken } from "../lib/authTokens.js";
+import { analyticsMembershipType } from "../lib/analyticsMembership.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { getAuthConnection } from "../db/authDb.js";
 import { removeNetworkFollowsForUser } from "../db/networkDb.js";
@@ -224,6 +225,7 @@ function getSafeUser(user, workspace = null) {
     plan: user.plan,
     subscriptionStatus: user.subscriptionStatus,
     lifetimeAccess: user.lifetimeAccess,
+    analyticsMembershipType: analyticsMembershipType(user),
     mustChangePassword: user.mustChangePassword,
 
     mediaCertId: user.mediaCertId || "",

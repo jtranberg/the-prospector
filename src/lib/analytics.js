@@ -21,6 +21,9 @@ let configured = false;
 let heyCatchConsent;
 let verifiedToken = null;
 let platformRole = null;
+let membershipType = "visitor";
+let lastSentMembership = null;
+const MEMBERSHIP_TYPES = new Set(["ambassador", "trial", "paid", "free", "unverified"]);
 
 function analyticsEnvironment() {
   return { production: import.meta.env.PROD, hostname: window.location.hostname };
@@ -34,6 +37,9 @@ export function analyticsEnvironmentAllowed() {
 export function setAnalyticsAccount(token, user) {
   verifiedToken = token || null;
   platformRole = user?.platformRole || null;
+  // Old API responses during a split deployment must not fabricate a paid member.
+  membershipType = !token ? "visitor" :
+    MEMBERSHIP_TYPES.has(user?.analyticsMembershipType) ? user.analyticsMembershipType : "unverified";
   if (initialized) syncAnalyticsConsent();
 }
 
@@ -86,6 +92,14 @@ export function saveConsent(choice) {
   return true;
 }
 
+function syncMembershipProperty() {
+  if (!analyticsAllowed() || typeof window.gtag !== "function" || lastSentMembership === membershipType) {
+    return;
+  }
+  window.gtag("set", "user_properties", { membership_type: membershipType });
+  lastSentMembership = membershipType;
+}
+
 function syncAnalyticsConsent() {
   const allowed = analyticsAllowed();
   window[`ga-disable-${GA_ID}`] = !allowed;
@@ -101,10 +115,12 @@ function syncAnalyticsConsent() {
 
   if (!allowed) {
     recent.clear();
+    lastSentMembership = null;
     return;
   }
 
   if (configured) {
+    syncMembershipProperty();
     return;
   }
 
@@ -117,6 +133,7 @@ function syncAnalyticsConsent() {
   };
 
   window.gtag("js", new Date());
+  syncMembershipProperty();
 
   // Keep personal page titles and URL parameters out of analytics.
   window.gtag("config", GA_ID, {
@@ -200,6 +217,8 @@ export function trackEvent(eventName, parameters = {}) {
   }
 
   const safeParameters = {
+    // Event-time snapshot is useful when the same browser changes its membership.
+    membership_at_event: membershipType,
     page_title: "The Prospector",
     page_location: `${window.location.origin}/app`,
     page_referrer: "",
@@ -247,6 +266,7 @@ export function trackEvent(eventName, parameters = {}) {
   }
 
   if (typeof window.gtag === "function") {
+    syncMembershipProperty();
     window.gtag(
       "event",
       eventName,
