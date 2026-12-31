@@ -8,7 +8,7 @@ import EditorialWorkspaceHeader from "../components/EditorialWorkspaceHeader";
 import "../styles/EditorialPages.css";
 import StatCard from "../components/StatCard";
 import { getProspectScore, getPPG } from "../lib/prospectScoring";
-import { loadProspectStats, loadProspectPage } from "../lib/liveProspects";
+import { loadProspectStats, loadProspectPage, loadAdminEnrichmentCount } from "../lib/liveProspects";
 
 import { useAuth } from "../hooks/useAuth";
 import { trackEvent } from "../lib/analytics";
@@ -33,6 +33,8 @@ function ProspectsPage() {
   const initialQueryKey = JSON.stringify([initialListState.page || 1, initialListState.sort || "points", initialListState.activeSearchTerm || ""]);
   const [initialPreview] = useState(() => getPagePreview(owner, token, initialQueryKey));
   const [dbStats, setDbStats] = useState(() => cachedTotals()?.stats ?? getStatsPreview(owner, token));
+  const [adminCount, setAdminCount] = useState(null);
+  const isAdmin = user?.platformRole === "ADMIN" && Boolean(token);
   const [prospects, setProspects] = useState(initialPreview?.players ?? []);
   const [page, setPage] = useState(initialListState.page || 1);
   const [sort, setSort] = useState(initialListState.sort || "points");
@@ -69,6 +71,16 @@ function ProspectsPage() {
     loadStats();
     return () => { active = false; };
   }, [owner, token, refreshVersion]);
+
+  useEffect(() => {
+    setAdminCount(null);
+    if (!isAdmin) return;
+    let active = true;
+    loadAdminEnrichmentCount(token)
+      .then(count => { if (active) setAdminCount({ owner, token, count }); })
+      .catch(() => { if (active) setAdminCount({ owner, token, count: "Unavailable" }); });
+    return () => { active = false; };
+  }, [isAdmin, owner, token, refreshVersion]);
 
   useEffect(() => {
     let active = true;
@@ -238,7 +250,10 @@ function ProspectsPage() {
           value={dbStats?.countries ?? "Loading..."}
         />
 
-        <StatCard label="Preserved" value={dbStats?.enriched ?? "Loading..."} />
+        {isAdmin && (
+          <StatCard label="Preserved" value={adminCount?.owner === owner && adminCount?.token === token
+            ? adminCount.count : "Loading..."} />
+        )}
       </section>
 
       <section className="dashboard-card editorial-database-results">

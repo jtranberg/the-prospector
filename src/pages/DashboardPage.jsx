@@ -102,6 +102,7 @@ function DashboardPage({ prospects = [] }) {
   const [searchError, setSearchError] = useState("");
 
   const [enrichLoading, setEnrichLoading] = useState(false);
+  const [enrichError, setEnrichError] = useState("");
 
   const [showScoutNotes, setShowScoutNotes] = useState(false);
   const [scoutNotes, setScoutNotes] = useState("");
@@ -298,6 +299,7 @@ function DashboardPage({ prospects = [] }) {
     setSelectedPlayerDetail(getFreshCard(owner, token, id));
     setReturnCard(getCardPreview(owner, token, id));
     setDetailError(false);
+    setEnrichError("");
     setSelectedPlayerId(id);
     setShowScoutNotes(false);
     setLoadedNoteEliteId("");
@@ -375,11 +377,11 @@ function DashboardPage({ prospects = [] }) {
     const version = ++detailVersion.current;
     try {
       setEnrichLoading(true);
+      setEnrichError("");
 
-      invalidatePlayerPreviews();
-      await enrichProspectById(selectedPlayerId, token);
+      const result = await enrichProspectById(selectedPlayerId, token);
 
-      const detail = await loadProspectById(selectedPlayerId);
+      const detail = result.prospect || result.player || await loadProspectById(selectedPlayerId);
       if (version === detailVersion.current) {
         saveCardPreview(owner, token, detail);
         setSelectedPlayerDetail(detail);
@@ -394,6 +396,9 @@ function DashboardPage({ prospects = [] }) {
       await loadStats(true);
     } catch (error) {
       console.error("Unable to enrich player:", error);
+      if (version === detailVersion.current) {
+        setEnrichError(error.message || "Unable to enrich this player. Please try again.");
+      }
     } finally {
       setEnrichLoading(false);
     }
@@ -914,6 +919,8 @@ function DashboardPage({ prospects = [] }) {
               </button>
             </div>
           </div>
+
+          {enrichError && <p className="error-text" role="alert">{enrichError}</p>}
 
           {showScoutNotes && (
             <section className="dashboard-card scout-notes-panel">

@@ -1,15 +1,55 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import ProspectCard from "../components/ProspectCard";
-import { loadProspectById } from "../lib/liveProspects";
+import { loadProspectById, enrichProspectById } from "../lib/liveProspects";
 import { getProspectScore } from "../lib/prospectScoring";
+import { useAuth } from "../hooks/useAuth";
+import { trackEvent } from "../lib/analytics";
 
 export default function ProspectProfilePage() {
   const { eliteId } = useParams();
+  const { user, token } = useAuth();
+  return <ProspectProfile key={eliteId + ":" + (user?.id || user?._id || "")} eliteId={eliteId} user={user} token={token} />;
+}
+
+function ProspectProfile({ eliteId, user, token }) {
   const [player, setPlayer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [enriching, setEnriching] = useState(false);
+  const [enrichError, setEnrichError] = useState("");
+  const [enrichMessage, setEnrichMessage] = useState("");
+  const inFlight = useRef(false);
+
+  const playerId = String(player?.eliteId || player?.id || "").trim();
+  const mediaAllowed = user?.platformRole === "ADMIN" ||
+    user?.workspaceType !== "MEDIA" || Boolean(user?.mediaCertId || user?.prospectorCertId);
+  const canEnrich = Boolean(token && player && !player.profileVisibility &&
+    /^\d{1,20}$/.test(playerId) && mediaAllowed);
+
+  async function handleEnrich() {
+    if (!canEnrich || inFlight.current) return;
+    inFlight.current = true;
+    setEnriching(true);
+    setEnrichError("");
+    setEnrichMessage("");
+    try {
+      // The authorized API returns the saved, privacy-filtered prospect and
+      // invalidates public totals and previews through the shared client.
+      const result = await enrichProspectById(playerId, token);
+      const updated = result.prospect || result.player;
+      if (!updated) throw new Error("The record was saved, but the updated profile was not returned. Reload the page to check it.");
+      setPlayer(updated);
+      setEnrichMessage("Official record preserved.");
+      trackEvent("player_enriched");
+    } catch (err) {
+      setEnrichError(err.message || "Unable to preserve this official record. Please try again.");
+    } finally {
+      inFlight.current = false;
+      setEnriching(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -62,10 +102,20 @@ export default function ProspectProfilePage() {
         {error && <p className="error-text">{error}</p>}
 
         {!loading && !error && player && (
-          <ProspectCard
-            player={player}
-            getProspectScore={getProspectScore}
-          />
+          <>
+            {enrichError && <p className="error-text" role="alert">{enrichError}</p>}
+            {enrichMessage && <p className="success-text" role="status">{enrichMessage}</p>}
+            {!mediaAllowed && <p className="muted">Media certification is required to preserve an official record.</p>}
+            {player.profileVisibility && /^\d{1,20}$/.test(playerId) && (
+              <p className="muted">Submitted profiles require review before official-record enrichment.</p>
+            )}
+            <ProspectCard
+              player={player}
+              getProspectScore={getProspectScore}
+              onEnrich={canEnrich ? handleEnrich : undefined}
+              enriching={enriching}
+            />
+          </>
         )}
       </section>
     </main>

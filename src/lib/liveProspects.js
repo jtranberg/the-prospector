@@ -126,7 +126,8 @@ export async function loadProspectPage({
 }
 
 export async function enrichProspectById(id, token) {
-  const response = await fetch(`${API_BASE}/api/prospects/enrich/${id}`, {
+  if (!token) throw new Error("Sign in to preserve an official record.");
+  const response = await fetch(`${API_BASE}/api/prospects/enrich/${encodeURIComponent(id)}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -136,7 +137,12 @@ export async function enrichProspectById(id, token) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(data.error || "Prospect enrich unavailable");
+    let message = data.error || "Prospect enrich unavailable";
+    if (response.status === 429 && data.retryAfter) {
+      const retry = new Date(data.retryAfter);
+      if (Number.isFinite(retry.getTime())) message += ` Next available: ${retry.toLocaleString()}.`;
+    }
+    const error = new Error(message);
     error.status = response.status;
     throw error;
   }
