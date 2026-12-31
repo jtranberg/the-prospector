@@ -1,0 +1,18 @@
+.moment-panel{display:grid;gap:8px;width:100%;margin:6px 0;color:#dceefc;text-align:left}
+.moment-panel small{display:block;line-height:1.5;font-size:.8rem}
+.moment-form{display:grid;gap:10px;padding:12px;background:#112b44;border:1px solid #527793;border-radius:8px}
+.moment-form label{display:grid;gap:4px;font-size:.85rem}
+.moment-form input:not([type=checkbox]){width:100%;box-sizing:border-box;background:#0d2033;color:#fff;border:1px solid #527793;border-radius:5px;padding:8px;min-width:0}
+.moment-form .moment-check{display:flex;align-items:flex-start;gap:8px}
+.moment-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.moment-preview{width:100%;max-height:240px;object-fit:contain}
+.moment-history{padding:7px 0;border-bottom:1px solid #527793}
+.moment-refresh{color:#9ddcf7;background:transparent;border:0;text-decoration:underline;cursor:pointer;justify-self:center}
+.moment-card-credit{display:block;color:#a8d8ec;font-size:.8rem;line-height:1.5}
+.publishing-card .moment-panel{display:none!important}
+.moment-photo-choices{border:1px solid #537b9e;border-radius:8px;padding:8px;display:grid;gap:8px;min-width:0}
+.moment-photo-choices legend{font-size:.85rem;font-weight:700}
+.moment-form .moment-candidate{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:6px;border:1px solid #456780;border-radius:6px}
+.moment-candidate img{display:block;width:100%;max-height:180px;object-fit:contain;grid-column:2}
+.moment-candidate span{grid-column:2}
+.moment-media-edition{display:grid;gap:5px;padding:10px;border-radius:8px;border:1px solid #c39a69;background:#0d2238}

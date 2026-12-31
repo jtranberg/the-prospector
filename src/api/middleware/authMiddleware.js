@@ -60,7 +60,7 @@ export async function requireAuth(req, res, next) {
     }
 
     const user = await User.findById(decoded.userId).select(
-      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion lifetimeAccess subscriptionStatus moderationStatus",
+      "_id name email avatarUrl workspaceId platformRole isActive tokenVersion lifetimeAccess subscriptionStatus moderationStatus mediaCertId mediaCertificationStatus",
     );
 
     if (!user || !user.isActive || ["suspended", "banned", "removed"].includes(user.moderationStatus)) {
@@ -104,6 +104,7 @@ export async function requireAuth(req, res, next) {
       workspaceRole: member.role,
       platformRole: user.platformRole,
       membershipActive: hasInvitationAccess(user),
+      mediaCertified: Boolean(user.mediaCertId && user.mediaCertificationStatus === "approved"),
     };
 
     return next();

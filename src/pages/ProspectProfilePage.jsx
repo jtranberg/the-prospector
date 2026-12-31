@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import ProspectCard from "../components/ProspectCard";
 import { loadProspectById, enrichProspectById } from "../lib/liveProspects";
@@ -10,10 +10,12 @@ import { trackEvent } from "../lib/analytics";
 export default function ProspectProfilePage() {
   const { eliteId } = useParams();
   const { user, token } = useAuth();
-  return <ProspectProfile key={eliteId + ":" + (user?.id || user?._id || "")} eliteId={eliteId} user={user} token={token} />;
+  const [searchParams] = useSearchParams();
+  const mediaMoment=searchParams.get("mediaMoment") || "";
+  return <ProspectProfile key={eliteId + ":" + (user?.id || user?._id || "")} eliteId={eliteId} user={user} token={token} mediaMoment={mediaMoment} />;
 }
 
-function ProspectProfile({ eliteId, user, token }) {
+function ProspectProfile({ eliteId, user, token, mediaMoment }) {
   const [player, setPlayer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -111,6 +113,7 @@ function ProspectProfile({ eliteId, user, token }) {
             )}
             <ProspectCard
               player={player}
+              mediaMoment={mediaMoment}
               getProspectScore={getProspectScore}
               onEnrich={canEnrich ? handleEnrich : undefined}
               enriching={enriching}

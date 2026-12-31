@@ -11,7 +11,34 @@ import { PROSPECT_SCORE_VERSION } from "../../lib/prospectScoring.js";
 import { isGoalie, mapGoalieStats } from "../../lib/goalieScoring.js";
 import { getProspectScoreStages, getProspectSummaryStage } from "../lib/prospectScorePipeline.js";
 
+import momentRoutes from "./moments.js";
+import { mayReceiveMediaAlerts, listMediaOpportunities, approximateLocation, nearbyBoundingFilter } from "../lib/mediaOpportunityPolicy.js";
+import { available, quota, remaining, lease, held } from "../lib/momentPolicy.js";
+
 const router = express.Router();
+router.use("/:eliteId/moments", momentRoutes);
+
+// Certified Media only, opt-in approximate location per request. No coordinates,
+// reservation tokens, private data or member identities are returned.
+let lastVenueCleanup=0;
+router.post("/media-photo-opportunities/search", requireAuth, requireActiveMembership, async (req,res) => {
+  res.set("Cache-Control","private, no-store");
+  if (!mayReceiveMediaAlerts(req.user)) return res.status(403).json({error:"Certified Media access required."});
+  const location=approximateLocation(req.body?.location);
+  if(!location)return res.status(400).json({error:"Enable approximate location to see nearby opportunities."});
+  const now = new Date();
+  // Opportunistically remove expired venue coordinates; no background location tracking.
+  if(+now-lastVenueCleanup>60000){
+    lastVenueCleanup=+now;
+    await Prospect.updateMany({"mediaPhotoOpportunities.expiresAt":{$lte:now}},{$pull:{mediaPhotoOpportunities:{expiresAt:{$lte:now}}}},{timestamps:false}).catch(()=>{});
+  }
+  const candidates = await Prospect.find({
+    ...legacyProspectFilter, networkOptOut: { $ne: true },
+    mediaPhotoOpportunities:{$elemMatch:{expiresAt:{$gt:now},...nearbyBoundingFilter(location)}},
+  }).select("eliteId name team dateOfBirth yearOfBirth profileOrigin source profileVisibility networkOptOut mediaPhotoOpportunities preservationLock")
+    .sort({"mediaPhotoOpportunities.expiresAt":1}).limit(100).lean();
+  res.json({serverNow:now, opportunities:listMediaOpportunities(candidates,location,now).slice(0,100)});
+});
 
 const ELITE_BASE_URL = "https://api.eliteprospects.com/v1";
 
@@ -834,146 +861,41 @@ router.get("/live", async (req, res) => {
   }
 });
 
-// POST /api/prospects/enrich/:id
-// Enriches one player, saves Elite detail to Mongo, and stamps the current user/workspace.
-// Limits:
-// - 1 enrichment per player every 24 hours
-// - 4 enrichments per player per rolling 7-day window
+// One shared player-wide reservation and rolling statistical quota.
 router.post("/enrich/:id", requireAuth, requireActiveMembership, async (req, res) => {
+  const eliteId = String(req.params.id);
+  let lock;
   try {
-    const eliteId = String(req.params.id);
-
-    const WEEKLY_ENRICH_LIMIT = Number(process.env.WEEKLY_ENRICH_LIMIT || 4);
-    const ENRICH_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-    const windowStart = new Date(Date.now() - ENRICH_WINDOW_MS);
-
-    const ENRICH_COOLDOWN_HOURS = Number(
-      process.env.ENRICH_COOLDOWN_HOURS || 24,
-    );
-    const ENRICH_COOLDOWN_MS = ENRICH_COOLDOWN_HOURS * 60 * 60 * 1000;
-
-    const existingProspect = await Prospect.findOne({ eliteId }).lean();
-    // Do not let live enrichment overwrite a user-submitted profile or disclose its data.
-    if (existingProspect && isSubmitted(existingProspect)) {
-      return res.status(403).json({ error: "Submitted profiles require administrator review for official-record enrichment." });
+    const now = new Date();
+    const existing = await Prospect.findOne({eliteId}).lean();
+    if (existing && isSubmitted(existing)) return res.status(403).json({error:"Submitted profiles require administrator review for official-record enrichment."});
+    if (existing) {
+      lock = lease(req.user,"official",now);
+      const reserved = await Prospect.findOneAndUpdate({eliteId,...available(now),...quota(now)},{$set:{preservationLock:lock}},{new:true}).lean();
+      if (!reserved) return res.status(429).json({error:"Player is reserved or has reached four statistical updates in seven days."});
     }
-
-    const recentEnrichments =
-      existingProspect?.enrichmentHistory?.filter((entry) => {
-        return entry.enrichedAt && new Date(entry.enrichedAt) >= windowStart;
-      }) || [];
-
-    if (existingProspect?.enrichedAt) {
-      const lastEnrichedAt = new Date(existingProspect.enrichedAt);
-      const nextAvailableAt = new Date(
-        lastEnrichedAt.getTime() + ENRICH_COOLDOWN_MS,
-      );
-
-      if (Date.now() < nextAvailableAt.getTime()) {
-        return res.status(429).json({
-  error: "Player was recently enriched. Please try again later.",
-  cooldownHours: ENRICH_COOLDOWN_HOURS,
-  retryAfter: nextAvailableAt,
-  lastEnrichedAt,
-  preservedBy: existingProspect.lastEnrichedBy?.name || "Unknown workspace",
-  remainingWeeklyEnrichments: Math.max(
-    WEEKLY_ENRICH_LIMIT - recentEnrichments.length,
-    0,
-  ),
-});
-      }
-    }
-
-    if (recentEnrichments.length >= WEEKLY_ENRICH_LIMIT) {
-      const oldestRecent = recentEnrichments
-        .map((entry) => new Date(entry.enrichedAt))
-        .sort((a, b) => a - b)[0];
-
-      const retryAfter = new Date(oldestRecent.getTime() + ENRICH_WINDOW_MS);
-
-      return res.status(429).json({
-        error: "Weekly enrichment limit reached for this player.",
-        limit: WEEKLY_ENRICH_LIMIT,
-        windowDays: 7,
-        retryAfter,
-      });
-    }
-
-    console.log(`🔎 Enriching Elite player ${eliteId}`);
-
     const response = await fetch(
-      `${ELITE_BASE_URL}/players/${eliteId}?apiKey=${process.env.ELITE_PROSPECTS_API_KEY}`,
-      {
-        headers: { Accept: "application/json" },
-      },
+      `${ELITE_BASE_URL}/players/${encodeURIComponent(eliteId)}?apiKey=${process.env.ELITE_PROSPECTS_API_KEY}`,
+      {headers:{Accept:"application/json"},signal:AbortSignal.timeout(30000)}
     );
-
-    const rawText = await response.text();
-
-    console.log("Elite enrich status:", response.status);
-
-    if (!response.ok) {
-      throw new Error(`Elite API error: ${response.status} ${rawText}`);
-    }
-
-    const data = JSON.parse(rawText);
-    const rawPlayer = data?.data || data;
-
-    console.log("Enriched player keys:", Object.keys(rawPlayer || {}));
-
-    const prospect = normalizeProspectForMongo(rawPlayer);
+    if (!response.ok) throw new Error("Official player lookup failed.");
+    const data = await response.json();
+    const prospect = normalizeProspectForMongo(data?.data || data);
+    if (String(prospect.eliteId) !== eliteId) throw new Error("Official profile ID did not match.");
     const enrichmentTime = new Date();
-
-    const enrichmentEntry = {
-      enrichedAt: enrichmentTime,
-      userId: req.user.id,
-      workspaceId: req.user.workspaceId,
-      name: req.user.name,
-    };
-
-    const saved = await Prospect.findOneAndUpdate(
-      { eliteId: String(prospect.eliteId) },
-      {
-        $set: {
-          ...prospect,
-
-          enriched: true,
-          enrichedAt: enrichmentTime,
-          lastEliteSyncAt: enrichmentTime,
-
-          lastEnrichedBy: enrichmentEntry,
-        },
-
-        $push: {
-          enrichmentHistory: {
-            $each: [enrichmentEntry],
-            $slice: -25,
-          },
-        },
-      },
-      {
-        upsert: true,
-        returnDocument: "after",
-      },
-    ).lean();
-
-    return res.json({
-      success: true,
-      source: "elite_prospects",
-      action: "enriched",
-      remainingWeeklyEnrichments: Math.max(
-        WEEKLY_ENRICH_LIMIT - recentEnrichments.length - 1,
-        0,
-      ),
-      prospect: toProspectDTO(saved, req.user),
-    });
-  } catch (error) {
-    console.error("Prospect enrich error:", error.message);
-
-    return res.status(500).json({
-      error: "Prospect enrich failed",
-      message: error.message,
-    });
+    const entry = {enrichedAt:enrichmentTime,userId:req.user.id,workspaceId:req.user.workspaceId,name:req.user.name,kind:"official"};
+    const fields = {...prospect,enriched:true,enrichedAt:enrichmentTime,lastEliteSyncAt:enrichmentTime,lastEnrichedBy:entry};
+    const saved = existing
+      ? await Prospect.findOneAndUpdate({eliteId,...held(lock,enrichmentTime),...quota(enrichmentTime)},{$set:fields,$push:{enrichmentHistory:entry},$unset:{preservationLock:1}},{new:true}).lean()
+      : (await Prospect.create({...fields,enrichmentHistory:[entry]})).toObject();
+    if (!saved) return res.status(409).json({error:"Reservation expired or quota reached."});
+    return res.json({success:true,source:"elite_prospects",action:"enriched",remainingWeeklyEnrichments:remaining(saved),prospect:toProspectDTO(saved,req.user)});
+  } catch(error) {
+    if (error.code===11000) return res.status(409).json({error:"Player was added by another contributor; try again."});
+    console.error("Official record preservation failed:",error.message);
+    return res.status(500).json({error:"Prospect enrich failed"});
+  } finally {
+    if (lock) await Prospect.updateOne({eliteId,"preservationLock.token":lock.token},{$unset:{preservationLock:1}}).catch(()=>{});
   }
 });
 

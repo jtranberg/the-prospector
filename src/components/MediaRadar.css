@@ -1,0 +1,15 @@
+.media-radar{max-width:1050px;margin:12px auto;padding:10px 14px;background:#10263e;border:1px solid #40749e;border-radius:10px;color:#eaf3ff}
+.media-radar-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.media-radar-bar strong{margin-right:auto}
+.media-radar-bar button{border:1px solid #7296b6;border-radius:6px;background:#1a4268;color:#fff;padding:7px 12px;cursor:pointer}
+.media-radar small{font-size:.78rem;color:#c4d8e8;line-height:1.4}
+.media-radar-announcement{display:block;font-size:.82rem;margin:5px 0}
+.media-radar-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;max-height:380px;overflow:auto}
+.media-radar-card{display:grid;gap:6px;padding:12px;border-radius:9px;background:linear-gradient(145deg,#0a2137,#163a59);border:1px solid #c39a69}
+.media-radar-card header{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:.78rem;color:#ffd49c}
+.radar-zone{color:#a9edbd;font-weight:700}
+.radar-time{display:flex;align-items:center;justify-content:space-between}
+.radar-time strong{color:#88e4a9;font-variant-numeric:tabular-nums;font-size:1.4rem}
+.radar-progress{height:5px;border-radius:10px;background:#294259;overflow:hidden}
+.radar-progress div{background:#53cf8a;height:100%;border-radius:10px;transition:width .5s linear}
+.media-radar-card .button-link{text-align:center;background:#1d527f;color:white}

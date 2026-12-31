@@ -69,10 +69,12 @@ export async function publishPlayerCard(
       ? totalProspects.toLocaleString()
       : totalProspects;
 
-  const isVerified = Boolean(player?.enriched || player?.imageUrl);
+  const momentStats = card.dataset.momentStats;
+  const preservedPhoto = card.querySelector(".hockey-card-photo img")?.dataset.preservedPhoto;
+  const isVerified = !momentStats && Boolean(player?.enriched || player?.imageUrl);
 
   const sourceText =
-    player?.source === "elite_prospects" || eliteProfileUrl
+    momentStats === "finalized" ? "Player/guardian final season totals" : momentStats ? "Community-preserved season totals" : player?.source === "elite_prospects" || eliteProfileUrl
       ? "Elite Prospects Data"
       : "Local Data";
 
@@ -98,7 +100,7 @@ export async function publishPlayerCard(
     // Add player photo attribution.
     photoCredit = document.createElement("small");
     photoCredit.className = "publish-photo-credit";
-    photoCredit.textContent = player?.imageUrl
+    photoCredit.textContent = preservedPhoto ? "Photo preserved by " + preservedPhoto : player?.imageUrl
       ? "Elite Prospects player photo"
       : "Player photo unavailable";
 
@@ -129,7 +131,7 @@ export async function publishPlayerCard(
 
         <div>
           <span>Intel Quality</span>
-          <strong>${isVerified ? "Verified Intel" : "Basic File"}</strong>
+          <strong>${momentStats ? "Preserved Intel" : isVerified ? "Verified Intel" : "Basic File"}</strong>
           <small>${sourceText}</small>
         </div>
 
@@ -175,7 +177,7 @@ export async function publishPlayerCard(
     playerImage = card.querySelector(".hockey-card-photo img");
     originalImageSrc = playerImage?.src || null;
 
-    if (playerImage && playerId) {
+    if (playerImage && playerId && !preservedPhoto) {
       playerImage.src = getPublishImageUrl(playerId);
 
       try {

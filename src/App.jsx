@@ -62,6 +62,7 @@ import PlayerTimelinePage from "./pages/PlayerTimelinePage";
 import { hasProductAccess } from "./utils/productAccess";
 import ActivityTracker from "./components/common/ActivityTracker";
 import TrialAnalyticsPage from "./pages/admin/TrialAnalyticsPage";
+import MediaRadar from "./components/MediaRadar";
 
 // Local Vite development only. Production builds always use the real guards.
 const LOCAL_DEV_ACCESS =
@@ -448,6 +449,7 @@ function App() {
           </button>
         </nav>
       )}
+      {isAuthenticated && token && user?.workspaceType==="MEDIA" && user?.mediaCertId && user?.mediaCertificationStatus==="approved" && (user?.lifetimeAccess || user?.platformRole==="ADMIN" || ["active","trialing"].includes(user?.subscriptionStatus)) && <MediaRadar key={user.id} token={token}/>}
       {LOCAL_DEV_ACCESS && <DevDashboardMenu />}
       <Routes>
         {LOCAL_DEV_ACCESS && (

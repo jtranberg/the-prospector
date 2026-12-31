@@ -1,5 +1,7 @@
 import "./ProspectCard.mobile.css";
 import "./ProspectCard.contrast.css";
+import PreserveMoment from "./PreserveMoment";
+import {momentRequest} from "../lib/momentClient";
 import ProspectNetworkPanel from "./ProspectNetworkPanel";
 import { useState, useEffect } from "react";
 import { getPPG, getProspectAssessment, getProspectTier, getProspectDecision, isHiddenGem } from "../lib/prospectScoring";
@@ -245,6 +247,7 @@ function ProspectCard({
 
   cardMode = "SCOUT",
   isSample = false,
+  mediaMoment = "",
 
   showScoutIntel,
   showPodcastBrief,
@@ -259,6 +262,15 @@ function ProspectCard({
   const [briefOpen, setBriefOpen] = useState(false);
   const [manualSaving, setManualSaving] = useState(false);
   const [savedManual, setSavedManual] = useState(null);
+  const [momentState, setMomentState] = useState(null);
+  const momentId = !isSample && (player?.eliteId || player?.id);
+  useEffect(() => {
+    if (!momentId || !localStorage.getItem("prospector-auth-token")) return;
+    let cancelled = false;
+    momentRequest(momentId).then(data => { if (!cancelled) setMomentState(data); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [momentId, player?.enrichedAt, player?.games, player?.goals, player?.assists, player?.pim]);
+  const currentMoment = String(momentState?.playerId) === String(momentId) ? momentState : null;
   const [manualForm, setManualForm] = useState(() => buildManualForm(player));
 
   const viewedPlayerId = isSample || player?.profileVisibility ? null : player?.eliteId || player?.id;
@@ -316,6 +328,8 @@ useEffect(() => {
   const activePlayer = {
     ...player,
     ...(savedManual || {}),
+    ...(currentMoment?.totals || {}),
+    ...(currentMoment?.photo ? {imageUrl:currentMoment.photo.imageUrl} : {}),
   };
 
   // Converts nationality name into a country code, then builds the FlagCDN image URL.
@@ -454,7 +468,7 @@ useEffect(() => {
 
   return (
     <>
-    <div className={`prospect-card hockey-card ${cardTier}`}>
+    <div className={`prospect-card hockey-card ${cardTier}`} data-moment-stats={currentMoment?.totals ? (currentMoment.reconciled ? "finalized" : "community") : undefined}>
       <div className="hockey-card-inner">
         <div className="hockey-card-ribbon">{tierLabel}</div>
 
@@ -466,6 +480,7 @@ useEffect(() => {
           {activePlayer.imageUrl?.length > 0 ? (
             <img
               src={activePlayer.imageUrl}
+              data-preserved-photo={currentMoment?.photo ? currentMoment.photo.contributorName : undefined}
               alt={activePlayer.name || "Player"}
             />
           ) : (
@@ -571,6 +586,8 @@ useEffect(() => {
         </div>
         )}
 
+        {currentMoment?.totals && <small className="moment-card-credit">{currentMoment.reconciled ? "Player/guardian final season totals" : "Community-preserved season totals"}</small>}
+        {currentMoment?.games?.length > 0 && <small className="moment-card-credit">Latest game preserved by {currentMoment.games[0].contributorName} · {currentMoment.games[0].date}</small>}
         <div className="hockey-card-badges">
           <span>{intelBadge}</span>
           <span>{decision}</span>
@@ -582,6 +599,7 @@ useEffect(() => {
           <p>{scoutNote}</p>
         </div>
 
+        {currentMoment && <PreserveMoment key={String(momentId)+":"+mediaMoment} id={momentId} state={currentMoment} setState={setMomentState} mediaMoment={mediaMoment} />}
         {/* SCOUT / TEAM / ADMIN only: manual scouting controls. */}
         {canShowPreserveMoment && (
           <button
@@ -589,7 +607,7 @@ useEffect(() => {
             type="button"
             onClick={() => setManualFormOpen((open) => !open)}
           >
-            {manualFormOpen ? "Close Moment" : "Preserve Moment"}
+            {manualFormOpen ? "Close Profile Details" : "Edit Profile Details"}
           </button>
         )}
 
@@ -966,7 +984,7 @@ useEffect(() => {
 
       {canShowPreserveMoment && manualFormOpen && (
         <div className="scout-intel-panel">
-          <span className="scout-intel-title">Preserve Moment</span>
+          <span className="scout-intel-title">Edit Profile Details</span>
 
           {canUpdateStats && (
             <>

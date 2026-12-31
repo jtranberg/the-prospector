@@ -96,8 +96,18 @@ const prospectSchema = new mongoose.Schema(
       },
     },
 
+    preservationLock: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    mediaPhotoOpportunities: {
+      type: [{ _id: false, id: String, startsAt: Date, expiresAt: Date, venue: { lat: Number, lon: Number } }],
+      default: undefined,
+    },
+    preservationTotals: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    preservedGames: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    preservationReconciliations: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    currentPreservedPhoto: { type: String, default: undefined },
     enrichmentHistory: [
       {
+        kind: String,
         enrichedAt: {
           type: Date,
           default: Date.now,
@@ -207,6 +217,8 @@ profileApprovedAt: {
   },
   { timestamps: true },
 );
+
+prospectSchema.index({ "mediaPhotoOpportunities.expiresAt": 1 }, { sparse: true });
 
 export default mongoose.models.Prospect ||
   mongoose.model("Prospect", prospectSchema);
