@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "MIK3jy979R0": {
+    "uploadDate": "2026-12-31T06:00:09Z",
+    "duration": "PT1M34S"
+  },
   "awczjwQMe4g": {
     "uploadDate": "2026-09-30T07:08:55Z",
     "duration": "PT1M12S"
@@ -119,6 +123,41 @@ export const features = [
 <p>Your player. Your play. The most important part of the record is the journey it represents. Keep it accurate, make thoughtful choices about what you share and preserve the moments that matter to you.</p>`,
     question: "Which moment in your hockey journey would you most like to preserve?",
     related: ["how-to-use-the-prospector", mcdavid, "nhl-goalie-goals-christmas"],
+  },
+  {
+    slug: "hockey-stats-player-development", video: "MIK3jy979R0", series: "Player Development", runtime: "1:34",
+    datePublished: "2026-12-31",
+    title: "How Knowing Your Hockey Stats Can Help Build Your Hockey Career",
+    alt: "Know your stats, build your future: a young hockey player with a supportive adult beside the rink",
+    description: "Learn how hockey statistics, points per game, training and a season-by-season record can help young players and parents understand progress and build confidence.",
+    lead: "A young hockey player’s journey is about far more than the numbers on a game sheet. But learning what those numbers mean can help players recognize progress, ask better questions and build confidence. This short video is for the players and families who want to understand the game behind the statistics.",
+    body: `<h2>Hockey confidence starts with understanding your own game</h2>
+<p>It is tempting to judge a good game by whether you scored a goal. Goals are exciting, and they deserve to be celebrated. But a winger who gets into a better position, a defenceman who makes a clean first pass and a centre who comes back to help in their own zone are all making progress. Some of those contributions never appear on the scoresheet.</p>
+<p>Start by asking yourself what went well in a game and what you want to work on next. Then look at your statistics for context. Over a few weeks, those two pieces of information can help you remember how you were playing instead of relying only on how you felt after the last game.</p>
+<p>Parents can be part of that process simply by asking the player what they noticed. A conversation about one improvement is often more useful than immediately comparing the child’s numbers with a teammate’s.</p>
+<h2>What do the basic hockey statistics tell you?</h2>
+<p>Games played (GP) tells you how many games are represented in a record. Goals (G) and assists (A) add up to points (P). Points per game (PPG) divides total points by games played. It gives you a simple way to compare production across different numbers of games, provided the game count is greater than zero.</p>
+<p>Imagine a player puts up six goals and four assists across ten games. That is ten points, or one point per game. Another player records nine goals and six assists in twenty games. That is fifteen points, or 0.75 points per game. The second player has more total points, while the first has a higher rate. Neither number tells us who is the better player.</p>
+<p>Check the league, age group, position, season and role before comparing any two records. A short stretch of games can be especially misleading. A player may also have incomplete or unrecorded statistics. Missing information is a reason to check the original records, not an automatic zero.</p>
+<h2>Use your season as a record of development</h2>
+<p>Try keeping a simple season log. Record the games and available statistics, along with a note about one skill you were working on. Maybe you're concentrating on receiving passes in motion or getting a shot away without stopping. When you look back a month later, you have something more valuable than a pile of disconnected numbers.</p>
+<p>Pick one manageable goal for the next few practices. It could be improving a backhand pass or recognizing a teammate’s movement earlier. Talk it through with your coach and look for evidence of progress. A new skill can take time to show up in scoring totals, so don't wait for a goal before recognizing an improvement.</p>
+<p>When the season ends, preserve a few meaningful milestones. A first goal, a first game at a new level or a particularly memorable team performance can become part of your hockey story. Include accurate dates and the game context wherever possible.</p>
+<h2>Hockey training and technology</h2>
+<p>Connected training tools, video review and wearable sensors can offer additional perspectives on performance. Depending on the equipment, a coach may be able to review movement, timing or other training measures. Those tools have limitations, and their readings don't replace good coaching or firsthand observation.</p>
+<p>Video is a useful starting point even without specialized equipment. Watch a short sequence of play and look beyond the puck. Where were you when the play developed? Did you create a passing option? What choices were available before the next touch?</p>
+<p>For youth athletes, be thoughtful about what you collect and who can see it. A player does not need to publish private training data, personal information or footage to benefit from reviewing it. Get permission before sharing other players' images, and involve the appropriate parent or guardian where needed.</p>
+<h2>How can The Prospector help players and families?</h2>
+<p>The Prospector brings stored hockey profiles and career statistics together in one place. Players and families can start by exploring the <a href="/prospects">Prospect Database</a>, checking the available information against their own records and learning how the platform presents a player’s journey.</p>
+<p>The Prospector Score is a screening indicator for eligible records. It is not a grade for a child, a promise of recruitment or a prediction of how far a player will go. Use it as an invitation to learn about the available statistics and their limitations, rather than as a label for the athlete.</p>
+<p>If you would like to build or preserve a profile, the <a href="/blog/player-prospector-hockey-profile/">Player Prospector guide</a> explains how to get started. The <a href="/blog/how-to-use-the-prospector/">dashboard walkthrough</a> introduces the database and player research workflow. Always check the source, season and permissions before sharing a player’s information.</p>
+<h2>Remember the team behind every statistic</h2>
+<p>The best part of hockey isn't always on the scoreboard. It's the teammates who celebrate your first goal, the coach who helps you work through a difficult practice and the friends you make along the way. A career record should help preserve those memories, not turn the game into a competition over numbers.</p>
+<p>Know your stats. Build your confidence. Create your own path to success. Your player. Your play.</p>
+<h2>Watch the video: hockey confidence and player development</h2>
+<ul><li><a href="https://www.youtube.com/watch?v=MIK3jy979R0&amp;t=0s">0:00 — Building hockey confidence</a></li><li><a href="https://www.youtube.com/watch?v=MIK3jy979R0&amp;t=33s">0:33 — Hockey training and technology</a></li><li><a href="https://www.youtube.com/watch?v=MIK3jy979R0&amp;t=56s">0:56 — Understanding your hockey stats</a></li><li><a href="https://www.youtube.com/watch?v=MIK3jy979R0&amp;t=67s">1:07 — Confidence and team spirit</a></li></ul>`,
+    question: "What is one part of your hockey game you would like to see improve next season?",
+    related: ["player-prospector-hockey-profile", "how-to-use-the-prospector", junior],
   },
   {
     slug: "nhl-goalie-goals-christmas", video: "5JCWd36GFB0", series: "Hockey History", runtime: "2:46",

@@ -4,6 +4,7 @@ import {
 } from "./activityEvents";
 
 import { analytics as heyCatch } from "@heycatch/sdk";
+import { isAnalyticsEnvironment, isAnalyticsTrafficAllowed } from "./analyticsTraffic.js";
 
 export const CONSENT_KEY = "prospector-cookie-consent";
 
@@ -18,6 +19,23 @@ const recent = new Map();
 let initialized = false;
 let configured = false;
 let heyCatchConsent;
+let verifiedToken = null;
+let platformRole = null;
+
+function analyticsEnvironment() {
+  return { production: import.meta.env.PROD, hostname: window.location.hostname };
+}
+
+export function analyticsEnvironmentAllowed() {
+  return isAnalyticsEnvironment(analyticsEnvironment());
+}
+
+// Called synchronously as login, session restore, refresh and logout complete.
+export function setAnalyticsAccount(token, user) {
+  verifiedToken = token || null;
+  platformRole = user?.platformRole || null;
+  if (initialized) syncAnalyticsConsent();
+}
 
 export function readConsent() {
   try {
@@ -34,7 +52,16 @@ export function readConsent() {
 }
 
 export function analyticsAllowed() {
-  return readConsent()?.choice === "accepted";
+  try {
+    return readConsent()?.choice === "accepted" && isAnalyticsTrafficAllowed({
+      ...analyticsEnvironment(),
+      token: localStorage.getItem("prospector-auth-token"),
+      verifiedToken,
+      platformRole,
+    });
+  } catch {
+    return false;
+  }
 }
 
 export function saveConsent(choice) {
@@ -61,7 +88,8 @@ export function saveConsent(choice) {
 
 function syncAnalyticsConsent() {
   const allowed = analyticsAllowed();
-   if (heyCatchConsent !== allowed) {
+  window[`ga-disable-${GA_ID}`] = !allowed;
+  if (analyticsEnvironmentAllowed() && heyCatchConsent !== allowed) {
     heyCatchConsent = allowed;
 
     if (allowed) {
@@ -70,8 +98,6 @@ function syncAnalyticsConsent() {
       heyCatch.optOutCapturing();
     }
   }
-
-  window[`ga-disable-${GA_ID}`] = !allowed;
 
   if (!allowed) {
     recent.clear();
@@ -133,7 +159,7 @@ export function initializeAnalytics() {
 export function trackEvent(eventName, parameters = {}) {
   const supported =
     ACTIVITY_EVENTS.includes(eventName) ||
-    eventName === "page_view";
+    eventName === "page_view" || eventName === "sign_up";
 
   if (!analyticsAllowed() || !supported) {
     return;
@@ -190,6 +216,13 @@ export function trackEvent(eventName, parameters = {}) {
 
   if (roles.includes(parameters.card_mode)) {
     safeParameters.card_mode = parameters.card_mode;
+  }
+
+  if (eventName === "sign_up") {
+    safeParameters.method = "email";
+    if (roles.includes(parameters.account_type)) {
+      safeParameters.account_type = parameters.account_type;
+    }
   }
 
   if (eventName === "page_view") {

@@ -295,7 +295,7 @@ describe("Billing API", () => {
       .expect(400);
 
     expect(response.body.error).toBe(
-      "Founder accounts do not have a Stripe subscription to cancel.",
+      "Ambassador accounts do not have a Stripe subscription to cancel.",
     );
 
     expect(stripeMocks.subscriptionUpdate).not.toHaveBeenCalled();

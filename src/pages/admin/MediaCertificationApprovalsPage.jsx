@@ -2,6 +2,7 @@ import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "../../hooks/useAuth";
+import { membershipLabel } from "../../lib/membershipLabel.js";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -159,7 +160,7 @@ export default function MediaCertificationApprovalsPage() {
                 <p className="eyebrow">Media Certification</p>
                 <h2>{request.name}</h2>
                 <p>Email: {request.email}</p>
-                <p>Plan: {request.plan || "media"}</p>
+                <p>Plan: {membershipLabel(request.plan || "media")}</p>
                 <p>
                   Requested:{" "}
                   {request.requestedAt

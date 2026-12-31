@@ -14,7 +14,7 @@ on the current result page.
   archived accounts in this release.
 - A linked Stripe trial must be canceled explicitly. The API retrieves the
   subscription and verifies trial status, subscription ID, customer and user
-  metadata before sending immediate cancellation. Paid, founder, lifetime and
+  metadata before sending immediate cancellation. Paid, Ambassador, lifetime and
   linked-subscription accounts are not eligible for archival.
 - For abandoned registrations with no linked subscription, staff should check
   Stripe if payment history is uncertain. An outstanding hosted checkout can

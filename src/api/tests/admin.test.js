@@ -130,7 +130,7 @@ describe("Admin Founder API", () => {
       .expect(201);
 
     expect(response.body.message).toBe(
-      "Founder account created.",
+      "Ambassador account created.",
     );
 
     expect(response.body.founder).toEqual(

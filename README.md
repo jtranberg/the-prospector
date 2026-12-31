@@ -510,7 +510,7 @@ Current automated coverage includes:
 * Authorization
 * Workspace management
 * Role-based permissions
-* Founder administration
+* Ambassador administration
 * Stripe billing
 * Subscription lifecycle
 * Prospect APIs

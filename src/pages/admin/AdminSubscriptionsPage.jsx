@@ -1,6 +1,7 @@
 import EditorialAdminNav from "../../components/EditorialAdminNav";
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { membershipLabel } from "../../lib/membershipLabel.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 
@@ -56,14 +57,14 @@ export default function AdminSubscriptionsPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Could not create founder.");
+        throw new Error(data.error || "Could not create Ambassador account.");
       }
 
       setMessage(data.message);
       setTemporaryPassword(data.temporaryPassword);
       setFounderForm({ name: "", email: "", workspaceName: "" });
     } catch (err) {
-      setError(err.message || "Could not create founder.");
+      setError(err.message || "Could not create Ambassador account.");
     } finally {
       setLoading(false);
     }
@@ -237,15 +238,15 @@ export default function AdminSubscriptionsPage() {
       <header className="editorial-operations-header">
         <p className="eyebrow">Platform administration</p>
         <h1>Subscription Manager</h1>
-        <p>Manage member access, founder accounts and subscription status.</p>
+        <p>Manage member access, Ambassador accounts and subscription status.</p>
       </header>
       <div className="editorial-admin-tools">
         <section className="dashboard-card">
-          <p className="eyebrow">Founder Access</p>
-          <h2>Create Founder Account</h2>
+          <p className="eyebrow">Ambassador Access</p>
+          <h2>Create Ambassador Account</h2>
 
           <p className="muted">
-            Create a full-access founder account without Stripe billing.
+            Create a full-access Ambassador account without Stripe billing.
           </p>
 
           <form className="auth-form" onSubmit={createFounder}>
@@ -277,7 +278,7 @@ export default function AdminSubscriptionsPage() {
                     email: event.target.value,
                   }))
                 }
-                placeholder="founder@example.com"
+                placeholder="ambassador@example.com"
                 required
               />
             </label>
@@ -299,7 +300,7 @@ export default function AdminSubscriptionsPage() {
             </label>
 
             <button className="button-link" type="submit" disabled={loading}>
-              {loading ? "Creating..." : "Create Founder"}
+              {loading ? "Creating..." : "Create Ambassador"}
             </button>
           </form>
 
@@ -342,11 +343,11 @@ export default function AdminSubscriptionsPage() {
                 onChange={(event) => setPlanFilter(event.target.value)}
               >
                 <option value="all">All memberships</option>
-                <option value="founder">Founders</option>
+                <option value="founder">Ambassadors</option>
                 <option value="lifetime">Lifetime access</option>
                 {plans.filter((plan) => plan !== "founder").map((plan) => (
                   <option key={plan} value={plan}>
-                    {plan.charAt(0).toUpperCase() + plan.slice(1)}
+                    {membershipLabel(plan)}
                   </option>
                 ))}
               </select>
@@ -413,7 +414,8 @@ export default function AdminSubscriptionsPage() {
                       event.target.checked ? [...current, targetUser._id] : current.filter((id) => id !== targetUser._id))} /> Select for removal</label>
                 )}
                 <p className="muted">Email: {targetUser.email}</p>
-                <p className="muted">Role: {targetUser.workspaceType || targetUser.plan || "Unknown"} · {targetUser.platformRole}</p>
+                {targetUser.plan === "founder" && <p className="success-text">Ambassador</p>}
+                <p className="muted">Role: {targetUser.workspaceType || membershipLabel(targetUser.plan)} · {targetUser.platformRole}</p>
                 <p className="muted">
                   Stripe Customer: {targetUser.stripeCustomerId || "None"}
                 </p>
@@ -456,7 +458,7 @@ export default function AdminSubscriptionsPage() {
                   >
                     {plans.map((plan) => (
                       <option key={plan} value={plan}>
-                        {plan}
+                        {membershipLabel(plan)}
                       </option>
                     ))}
                   </select>
@@ -505,7 +507,7 @@ export default function AdminSubscriptionsPage() {
                     })
                   }
                 >
-                  Grant Founder Access
+                  Grant Ambassador Access
                 </button>
                 </fieldset>
               </div>

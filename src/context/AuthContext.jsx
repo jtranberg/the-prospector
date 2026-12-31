@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { analytics as heyCatch } from "@heycatch/sdk";
 
 import { AuthContext } from "./authContextObject";
-import { analyticsAllowed, CONSENT_KEY } from "../lib/analytics";
+import { analyticsAllowed, analyticsEnvironmentAllowed, setAnalyticsAccount, CONSENT_KEY } from "../lib/analytics";
 
 import {
   changePassword as changePasswordRequest,
@@ -65,6 +65,7 @@ export function AuthProvider({ children }) {
     async function restoreSession() {
       if (!token) {
         if (!cancelled) {
+          setAnalyticsAccount(null, null);
           setUser(null);
           setAuthError("");
           setAuthLoading(false);
@@ -80,6 +81,7 @@ export function AuthProvider({ children }) {
         const currentUser = await getCurrentUser(token);
 
         if (!cancelled) {
+          setAnalyticsAccount(token, currentUser);
           setUser(currentUser);
         }
       } catch (error) {
@@ -92,11 +94,13 @@ export function AuthProvider({ children }) {
           if (error.status === 401 || error.status === 403) {
             clearSelection();
             localStorage.removeItem(TOKEN_KEY);
+            setAnalyticsAccount(null, null);
             setToken(null);
             setUser(null);
             setAuthError("");
-            heyCatch.resetIdentity();
+            if (analyticsEnvironmentAllowed()) heyCatch.resetIdentity();
           } else {
+            setAnalyticsAccount(token, null);
             setUser(null);
             setAuthError(
               "The Prospector server could not restore your session. Please try again.",
@@ -121,6 +125,7 @@ export function AuthProvider({ children }) {
     const data = await registerRequest(credentials);
 
     localStorage.setItem(TOKEN_KEY, data.token);
+    setAnalyticsAccount(data.token, data.user);
     setToken(data.token);
     setUser(data.user);
     setAuthError("");
@@ -132,6 +137,7 @@ export function AuthProvider({ children }) {
     const data = await loginRequest(credentials);
 
     localStorage.setItem(TOKEN_KEY, data.token);
+    setAnalyticsAccount(data.token, data.user);
     setToken(data.token);
     setUser(data.user);
     setAuthError("");
@@ -142,10 +148,11 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     clearSelection();
     localStorage.removeItem(TOKEN_KEY);
+    setAnalyticsAccount(null, null);
     setToken(null);
     setUser(null);
     setAuthError("");
-    heyCatch.resetIdentity();
+    if (analyticsEnvironmentAllowed()) heyCatch.resetIdentity();
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -157,6 +164,7 @@ export function AuthProvider({ children }) {
 
     const currentUser = await getCurrentUser(activeToken);
 
+    setAnalyticsAccount(activeToken, currentUser);
     setUser(currentUser);
     setAuthError("");
 
@@ -192,6 +200,7 @@ export function AuthProvider({ children }) {
 
       const currentUser = await getCurrentUser(activeToken);
 
+      setAnalyticsAccount(activeToken, currentUser);
       setUser(currentUser);
       setAuthError("");
 

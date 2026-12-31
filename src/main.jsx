@@ -5,7 +5,7 @@ import { analytics as heyCatch } from "@heycatch/sdk";
 
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
-import { analyticsAllowed, initializeAnalytics } from "./lib/analytics";
+import { analyticsAllowed, analyticsEnvironmentAllowed, initializeAnalytics } from "./lib/analytics";
 
 import "./index.css";
 
@@ -18,7 +18,7 @@ const heyCatchAppPaths = new Set([
   "/billing",
 ]);
 
-heyCatch.init({
+if (analyticsEnvironmentAllowed()) heyCatch.init({
   projectKey: "hck_pk_or3M1qzoWwL1nZNgqP400OKi7DP_1CNb",
   install: {
     framework: "vite-react",

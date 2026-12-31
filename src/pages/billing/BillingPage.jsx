@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { membershipLabel } from "../../lib/membershipLabel.js";
 import { subscriptionOptions } from "../../lib/subscriptionOptions";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
@@ -233,9 +234,7 @@ export default function BillingPage() {
     Boolean(billing?.stripeSubscriptionId);
 
   const currentPlanLabel =
-    billing?.plan && billing.plan !== "free"
-      ? billing.plan.charAt(0).toUpperCase() + billing.plan.slice(1)
-      : "Free";
+    membershipLabel(billing?.plan || "free");
 
   const currentPlanLevel = PLAN_LEVELS[billing?.plan] || 0;
 
@@ -269,7 +268,7 @@ export default function BillingPage() {
 
               {billing.lifetimeAccess && (
                 <p className="success-text">
-                  Founder lifetime access is active. No Stripe billing is
+                  {billing.plan === "founder" ? "Ambassador lifetime" : "Lifetime"} access is active. No Stripe billing is
                   required.
                 </p>
               )}

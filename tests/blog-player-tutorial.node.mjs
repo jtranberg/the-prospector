@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, copyFile, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { features, uploads } from "../scripts/hockey-features.mjs";
+import { features, uploads, edition } from "../scripts/hockey-features.mjs";
 import { buildFeatures } from "../scripts/build-features.mjs";
 
 const id = "awczjwQMe4g";
@@ -58,7 +58,7 @@ test("player tutorial is generated beside the existing tutorial on both indexes,
     assert.ok(html.includes('href="/blog/#tutorials"'));
     assert.equal(dates.get(route), "2026-12-29");
     assert.equal(dates.get(first), "2026-12-28");
-    assert.equal(dates.get("/blog/"), "2026-12-29");
+    assert.equal(dates.get("/blog/"), features.map(f => f.datePublished || edition).sort().at(-1));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

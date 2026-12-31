@@ -199,7 +199,7 @@ router.post("/upgrade-subscription", requireAuth, async (req, res) => {
 
     if (user.lifetimeAccess || user.plan === "founder") {
       return res.status(400).json({
-        error: "Founder accounts do not require subscription upgrades.",
+        error: "Ambassador accounts do not require subscription upgrades.",
       });
     }
 
@@ -357,7 +357,7 @@ router.post("/cancel-subscription", requireAuth, async (req, res) => {
 
     if (user.lifetimeAccess || user.plan === "founder") {
       return res.status(400).json({
-        error: "Founder accounts do not have a Stripe subscription to cancel.",
+        error: "Ambassador accounts do not have a Stripe subscription to cancel.",
       });
     }
 

@@ -72,7 +72,9 @@ export default function ChangePasswordPage() {
     <main className="app-shell editorial-dashboard editorial-account editorial-security">
       <section className="dashboard-card auth-card">
         <p className="eyebrow">
-          {mustChangePassword ? "Founder Account Setup" : "Account Security"}
+          {mustChangePassword
+            ? (user?.plan === "founder" ? "Ambassador Account Setup" : "Account Setup")
+            : "Account Security"}
         </p>
 
         <h1>{mustChangePassword ? "Set Your Password" : "Change Password"}</h1>

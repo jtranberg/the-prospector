@@ -68,7 +68,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const workspace = await Workspace.create({
       name:
         workspaceName.trim() ||
-        (cleanName ? `${cleanName}'s Prospector` : "Founder Prospector"),
+        (cleanName ? `${cleanName}'s Prospector` : "Ambassador Prospector"),
       slug: `${cleanEmail.split("@")[0]}-${founder._id.toString().slice(-6)}`,
       ownerId: founder._id,
       plan: "SCOUT",
@@ -86,7 +86,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     await founder.save();
 
     res.status(201).json({
-      message: "Founder account created.",
+      message: "Ambassador account created.",
       founder: {
         id: founder._id,
         name: founder.name,
@@ -99,8 +99,8 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       temporaryPassword,
     });
   } catch (error) {
-    console.error("Create founder error:", error);
-    res.status(500).json({ error: "Could not create founder account." });
+    console.error("Create Ambassador error:", error);
+    res.status(500).json({ error: "Could not create Ambassador account." });
   }
 });
 

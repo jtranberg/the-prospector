@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { trackEvent } from "../../lib/analytics";
 import { readInvitationSession, suggestedRegistrationRole, INVITATION_ROLE_LABELS } from "../../lib/invitationSession";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
@@ -290,12 +291,9 @@ export default function RegisterPage() {
         turnstileToken,
       });
 
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "sign_up", {
-          method: "email",
-          account_type: form.workspaceType.toLowerCase(),
-        });
-      }
+      trackEvent("sign_up", {
+        account_type: form.workspaceType.toLowerCase(),
+      });
 
       const subscriptionRoutes = {
         SCOUT: "/subscribe/scout",
