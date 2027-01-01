@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "npn6qhmGwBY": {
+    "uploadDate": "2027-01-01",
+    "duration": "PT3M36S"
+  },
   "MIK3jy979R0": {
     "uploadDate": "2026-12-31T06:00:09Z",
     "duration": "PT1M34S"
@@ -49,6 +53,34 @@ const hit = "alex-ovechkin-biggest-hit";
 const junior = "junior-hockey-takes-the-hit-and-scores";
 const signal = "alex-ovechkin-draft-signal";
 export const features = [
+  {
+    slug: "master-four-skate-edges", video: "npn6qhmGwBY", series: "Hockey Magic", runtime: "3:36",
+    datePublished: "2027-01-01",
+    title: "How to Master All 4 Edges of Your Skates",
+    alt: "A hockey skate carving the ice beside an illustration of the inside and outside edges of a single blade",
+    description: "Learn how inside and outside skate edges, balance and weight transfer help hockey players turn, protect the puck and change direction with confidence.",
+    lead: "Two skates, four edges. Watch a good skater change direction and notice what happens beneath their feet. The first episode of Hockey Magic explores the connection between blade angle, balance and weight transfer, and why getting comfortable on all four edges matters on the ice.",
+    body: `<h2>Why do two skates have four edges?</h2>
+<p>A conventional hollow-ground hockey skate blade has two edges along its length. The inside edge faces the other foot; the outside edge faces away from it. The groove between them is called the hollow. Each skate has both edges, so a player has four in total.</p>
+<p>As you tilt the skate, the pressure shifts toward one edge or the other. Watch the blade angle in the video rather than just the direction the skater travels. Learning how the blade responds to small changes in angle is a useful starting point for controlled turns.</p>
+<h2>Learn to feel the edge before adding speed</h2>
+<p>Start with gentle two-foot curves in an open area of the rink. Keep your knees comfortably bent and your head up, and notice how pressure changes under each foot as you turn. Practise in both directions. Work on single-foot arcs only when you can do them with control, and use appropriate protective equipment and a coach's guidance if you are learning.</p>
+<p>Most players have a preferred turning direction. Pay attention to the less comfortable side and give it some extra practice. The goal is not to lean as far as possible but to stay balanced through the movement.</p>
+<h2>Watch the skater's balance and weight transfer</h2>
+<p>In the demonstrations, look at how the knees, hips and upper body work together. The skater lowers into turns and changes where the weight is supported as the direction changes. Try watching one pass through the exercise with your attention on the feet, then replay it and follow the hips.</p>
+<p>Those observations can help explain why two players with similar straight-line speed may look quite different when they need to negotiate a tight turn.</p>
+<h2>Where does edge control show up in a hockey game?</h2>
+<p>A forward can use a controlled change of direction to protect the puck along the boards. A defenceman can adjust their route to stay in position. A player looking for a passing lane may need to slow down, turn and accelerate again while keeping their head up.</p>
+<p>Once the movement is comfortable without a puck, practise it with one at a manageable pace. The objective is to maintain balance and control without having to think about every small movement of the feet.</p>
+<h2>What should a player or scout watch for?</h2>
+<p>Look for controlled transitions in both directions, the ability to keep possession through a turn, and how quickly a player regains balance after changing direction. One impressive drill is not a complete scouting evaluation. Watch how the same skill appears under pressure during a game.</p>
+<p>If you are following a player's development, save a dated observation in your <a href="/prospects">Prospector player research</a>. Compare the same type of movement over time rather than relying on one highlight.</p>
+<h2>Small improvements add up</h2>
+<p>Give yourself time to build confidence on each edge. Repetition with good technique is more useful than rushing a difficult movement. What looks like hockey magic is often the result of balance, coordination and practice working together.</p>
+<p>Every great player was once a prospect. Keep learning, keep practising and keep evolving.</p>`,
+    question: "Which edge feels least comfortable for you, and which hockey skill should we explore next?",
+    related: ["hockey-stats-player-development", "player-prospector-hockey-profile", junior],
+  },
   {
     slug: "how-to-use-the-prospector", video: "S2zzNByxiwA", series: "Prospector Tutorials", section: "tutorials", runtime: "1:25",
     datePublished: "2026-12-28",
