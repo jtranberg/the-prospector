@@ -103,6 +103,8 @@ h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); }
 .feature nav, .byline, .direct-video, .feature small { font-size:.9rem; }
 .byline,.feature small { color:#c1d3e6; }
 .player { display:block; position:relative; width:100%; aspect-ratio:16/9; border:0; margin:1.5rem 0 .4rem; border-radius:10px; overflow:hidden; background:#050d17; }
+/* Keep the editorial cover widescreen; use portrait proportions when a Short is playing. */
+iframe.player--portrait { width:min(100%, 420px); aspect-ratio:9/16; margin-inline:auto; }
 .player span { position:absolute; bottom:5%; left:3%; background:#ffe3a4; padding:.5rem 1rem; color:#071522; border-radius:2rem; font-size:.92rem; font-weight:700; }
 .ice-note { padding:1rem 1.25rem; border-left:3px solid #d4af65; background:#14283e; margin:2rem 0; }
 .ice-note strong { display:block; margin-bottom:.4rem; }

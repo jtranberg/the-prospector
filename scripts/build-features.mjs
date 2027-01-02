@@ -72,7 +72,7 @@ export async function buildFeatures(root,dates) {
     <h1>${esc(f.title)}</h1>
     <p>${esc(f.lead)}</p>
     <div class="byline">By ${credit} · Published <time datetime="${publishedOn}">${dateline(publishedOn)}</time> · Video ${f.runtime}</div>
-    <a class="player" href="${watch}" data-embed="${embedUrl}" aria-label="Play video: ${esc(f.title)}">
+    <a class="player" href="${watch}" data-embed="${embedUrl}"${f.orientation === "portrait" ? ' data-orientation="portrait"' : ""} aria-label="Play video: ${esc(f.title)}">
       <picture><source type="image/webp" srcset="${poster(f).replace(".jpg",".webp")}"><img src="${poster(f)}" alt="${esc(f.alt)}" width="1280" height="720" fetchpriority="high"></picture>
       <span>▶ Play ${f.runtime}</span></a>
     <a class="direct-video" href="${watch}">Watch on YouTube</a>

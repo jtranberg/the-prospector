@@ -9,7 +9,7 @@ document.querySelectorAll("a[data-embed]").forEach((link) => {
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.allowFullscreen = true;
-    frame.className = "player";
+    frame.className = link.dataset.orientation === "portrait" ? "player player--portrait" : "player";
     link.replaceWith(frame);
     frame.focus();
   });

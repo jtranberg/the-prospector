@@ -1,6 +1,10 @@
 // Set once for this edition. Article publication and YouTube upload dates are separate.
 export const edition = "2026-12-20";
 export const uploads = {
+  "SXljZRHTLEs": {
+    "uploadDate": "2027-01-01",
+    "duration": "PT15S"
+  },
   "npn6qhmGwBY": {
     "uploadDate": "2027-01-01",
     "duration": "PT3M36S"
@@ -53,6 +57,30 @@ const hit = "alex-ovechkin-biggest-hit";
 const junior = "junior-hockey-takes-the-hit-and-scores";
 const signal = "alex-ovechkin-draft-signal";
 export const features = [
+  {
+    slug: "a-season-to-remember", video: "SXljZRHTLEs", series: "Hockey Families", runtime: "0:15",
+    orientation: "portrait", datePublished: "2027-01-01",
+    title: "A Season to Remember: Preserving Your Child’s Hockey Journey",
+    alt: "A proud parent celebrates with hockey player number 17 through the rink glass, alongside a fictional breakthrough-season hockey card",
+    description: "Celebrate your young hockey player’s breakthrough season with a digital hockey card and preserve the memories behind their development.",
+    lead: "The final buzzer sounds, the season is over, and somewhere in your phone are the photographs, the game-day memories and the moments that made it special. A player card is one way to bring those memories together, with a little more of the story behind the season.",
+    body: `<h2>What makes a season worth remembering?</h2>
+<p>It might be the first goal in a new league, the first time a young goalie earns a shutout, or the season a player finally finds their confidence. It might be a road trip, an encouraging word from a coach or a teammate who made a difficult year a little easier.</p>
+<p>For a family, the season is so much more than the number of goals and assists on a game sheet. It is the early mornings, the long drives and the familiar faces behind the glass. Those are details that can become hard to recall when another season begins.</p>
+<h2>A hockey card with a story behind it</h2>
+<p>Our short video introduces that idea through Eli Mercer, a fictional example player from The Prospector. The illustrated breakthrough-season card combines a player photograph, the team and season, games played, goals, assists and points. His name, team and numbers are sample data used to demonstrate what a player card can represent.</p>
+<p>For your own player, begin with a photograph you have permission to use and confirm the season's statistics with the team or league. The numbers give the card context, but a photograph and a personal note can make the memory meaningful years later.</p>
+<h2>What would you want to remember in twenty years?</h2>
+<p>Ask the player which moment mattered most to them. It may not be the game in which they scored the most points. Write down the date, the opponent and what made the moment special. Save a copy of the photograph and any verified statistics that help tell the story.</p>
+<p>For a young player, involve their parent or guardian in any decision to publish a photograph or share personal information. A family memory does not have to be public to be worth preserving.</p>
+<h2>Follow the journey with The Prospector</h2>
+<p>The Prospector brings player discovery, season records and digital player cards into one place. Families can follow a player's progress and share a card with the people cheering them on. Features and access depend on the membership selected.</p>
+<p>To see what a player card can look like, <a href="/#family">explore The Prospector for families</a> or <a href="/pricing">view the membership options</a>. If you are looking for an existing player record, start in the <a href="/prospects">Prospect Database</a>.</p>
+<p>A breakthrough season comes and goes. The goal is to preserve a little of what made it special.</p>
+<blockquote>Preserve the moment. Celebrate the journey.</blockquote>`,
+    question: "What moment from your player’s season would you want to preserve?",
+    related: ["hockey-stats-player-development", "player-prospector-hockey-profile", "master-four-skate-edges"],
+  },
   {
     slug: "master-four-skate-edges", video: "npn6qhmGwBY", series: "Hockey Magic", runtime: "3:36",
     datePublished: "2027-01-01",
